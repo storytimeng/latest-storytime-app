@@ -6,7 +6,7 @@ import { PasswordField } from "@/components/reusables/form";
 import { Button } from "@/components/ui/button";
 import { z } from "zod";
 import { showToast } from "@/lib/showNotification";
-import { useResetPassword } from "@/src/hooks/useAuth";
+import { useResetPassword, useChangePassword } from "@/src/hooks/useAuth";
 import { useAuthStore } from "@/src/stores/useAuthStore";
 import PasswordTipsModal from "@/components/reusables/customUI/passwordTipsModal";
 import { useLoadingStore } from "@/src/stores/useLoadingStore";
@@ -185,6 +185,7 @@ export default function UpdatePasswordView() {
   };
 
   const { trigger: resetTrigger } = useResetPassword();
+  const { trigger: changeTrigger } = useChangePassword();
 
   const handleSubmit = async () => {
     const isValid = validateForm();
@@ -194,14 +195,27 @@ export default function UpdatePasswordView() {
 
     try {
       if (isFromSettings) {
-        // TODO: When backend adds change password endpoint, use it here
-        // For now, show message that user needs to use forgot password flow
-        showToast({
-          type: "info",
-          message: "Please use the Forgot Password link to reset your password",
-          duration: 4000,
+        // Authenticated change-password flow
+        if (!formData.currentPassword) {
+          showToast({
+            type: "error",
+            message: "Please enter your current password",
+            duration: 3000,
+          });
+          hideLoading();
+          return;
+        }
+        await changeTrigger({
+          currentPassword: formData.currentPassword,
+          newPassword: formData.newPassword,
         });
-        hideLoading();
+        showToast({
+          type: "success",
+          message: "Password changed successfully",
+          duration: 2000,
+        });
+        // Navigate back to settings after change
+        router.back();
         return;
       }
 

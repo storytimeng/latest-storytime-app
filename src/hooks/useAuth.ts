@@ -17,6 +17,7 @@ import {
   authControllerResetPassword,
   authControllerLogout,
 } from "../client/sdk.gen";
+import { getApiBaseUrl } from "../lib/apiBase";
 import {
   setAuthToken,
   setRememberMePreference,
@@ -257,4 +258,53 @@ export function useLogout() {
   }, [mutate]);
 
   return { logout };
+}
+
+/**
+ * Change Password hook (authenticated user)
+ * Calls POST /auth/change-password with the user's current and new password.
+ */
+export function useChangePassword() {
+  const mutation = useSWRMutation(
+    "auth/change-password",
+    async (
+      _key: string,
+      {
+        arg,
+      }: { arg: { currentPassword: string; newPassword: string } },
+    ) => {
+      const baseUrl = getApiBaseUrl().replace(/\/+$/, "");
+      const token =
+        useAuthStore.getState().token || Cookies.get("authToken");
+
+      const response = await fetch(`${baseUrl}/auth/change-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(arg),
+      });
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message =
+          data?.message ||
+          (Array.isArray(data?.message)
+            ? data.message.join(", ")
+            : null) ||
+          "Password change failed";
+        throw new Error(message);
+      }
+
+      return data as { message: string };
+    },
+    { throwOnError: true },
+  );
+
+  return {
+    trigger: mutation.trigger,
+    isMutating: mutation.isMutating,
+    error: mutation.error,
+  };
 }
