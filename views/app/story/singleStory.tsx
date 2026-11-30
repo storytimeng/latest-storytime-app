@@ -1376,7 +1376,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           )}
         </div>
 
-        <div className="mb-4">
+       {structure != "single" && <div className="mb-4">
           <p
             className={cn(
               "text-primary/70 text-sm line-clamp-2 leading-relaxed",
@@ -1394,7 +1394,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                 More
               </button>
             )}
-        </div>
+        </div>}
 
         <button
           onClick={onOpenCollaborators}
@@ -1811,7 +1811,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
 
             <div className="space-y-4">
               <h3 className="font-bold text-primary text-lg">
-                About the Story
+                Story Blurb
               </h3>
               <p className="text-primary/70 text-sm leading-relaxed whitespace-pre-wrap">
                 {effectiveStory.description}

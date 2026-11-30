@@ -129,7 +129,7 @@ const RichTextEditor = ({
     const isEditorEmpty = editor.getText().trim() === "";
     // User is actively editing non-empty content; ignore external prop changes.
     if (editor.isFocused && !isEditorEmpty) return;
-
+if (!value && !isEditorEmpty) return; // never let an empty prop wipe real content
     const nextValue = value || "";
     const currentHtml = editor.getHTML();
 
