@@ -169,7 +169,7 @@ export function useUpdateStory() {
 
 export function useFetchStory(storyId: string | undefined) {
   const [story, setStory] = React.useState<any>(null);
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState<boolean>(Boolean(storyId));
   const [error, setError] = React.useState<Error | null>(null);
 
   React.useEffect(() => {

@@ -398,7 +398,22 @@ const StoryForm: React.FC<StoryFormProps> = ({
   // doesn't always fire before the Publish button's onClick.
   // The blur -> click event order guarantees this ref is up-to-date by the
   // time any submit handler reads it.
-  const latestContentRef = useRef<string>("");
+  const latestContentRef = useRef<string>(formData.content || "");
+
+  // Keep latestContentRef aligned when initialData loads or step changes
+  useEffect(() => {
+    if (formData.content && !latestContentRef.current) {
+      latestContentRef.current = formData.content;
+    }
+  }, [formData.content, initialData?.id]);
+
+  const resolveCurrentContent = useCallback(() => {
+    const strip = (html?: string) =>
+      (html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").trim();
+    if (strip(latestContentRef.current)) return latestContentRef.current;
+    if (strip(formData.content)) return formData.content || "";
+    return latestContentRef.current || formData.content || "";
+  }, [formData.content]);
 
   // Error modal state
   const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -695,24 +710,16 @@ const StoryForm: React.FC<StoryFormProps> = ({
     }
   }, [chapters, parts, autoSave]);
 
-  // Update form data when initialData changes (for edit mode)
-  React.useEffect(() => {
-    if (mode === "edit" && initialData) {
-      setFormData(getInitialFormData(initialData));
-      // Update story structure based on chapter/episodes flags
-      setStoryStructure({
-        hasChapters: initialData.chapter || false,
-        hasEpisodes: initialData.episodes || false,
-      });
-      // Always stay on form step in edit mode - user can navigate to writing
-      setCurrentStep("form");
-    }
-  }, [mode, initialData]);
-
   // Form validation is now handled by formStateHook.validateForm
 
   // Handle form submission
   const handleSubmit = useCallback(() => {
+    const currentContent = resolveCurrentContent();
+    const submissionData = {
+      ...formData,
+      content: currentContent,
+    };
+
     if (!validateForm()) return;
 
     if (mode === "create" && currentStep === "form") {
@@ -720,10 +727,12 @@ const StoryForm: React.FC<StoryFormProps> = ({
       return;
     }
 
-    // For edit mode, only send edited chapters/episodes
+    // For edit mode, only send edited chapters/episodes and deleted ones
     // For create mode, send all
     let contentData: Chapter[] | undefined;
     let partsData: Part[] | undefined;
+    let deletedChaptersData: Chapter[] | undefined;
+    let deletedPartsData: Part[] | undefined;
 
     if (mode === "edit") {
       // Only send edited items
@@ -732,6 +741,12 @@ const StoryForm: React.FC<StoryFormProps> = ({
         : undefined;
       partsData = !storyStructure.hasChapters
         ? getAllModifiedParts()
+        : undefined;
+      deletedChaptersData = storyStructure.hasChapters
+        ? getDeletedChapters()
+        : undefined;
+      deletedPartsData = !storyStructure.hasChapters
+        ? getDeletedParts()
         : undefined;
 
       console.log("[storyForm] Submitting edited items:", {
@@ -744,11 +759,18 @@ const StoryForm: React.FC<StoryFormProps> = ({
       partsData = !storyStructure.hasChapters ? parts : undefined;
     }
 
-    onSubmit(formData, contentData, partsData);
+    onSubmit(
+      submissionData,
+      contentData,
+      partsData,
+      deletedChaptersData,
+      deletedPartsData,
+    );
   }, [
     mode,
     currentStep,
     formData,
+    resolveCurrentContent,
     validateForm,
     onSubmit,
     storyStructure,
@@ -756,6 +778,8 @@ const StoryForm: React.FC<StoryFormProps> = ({
     parts,
     getAllModifiedChapters,
     getAllModifiedParts,
+    getDeletedChapters,
+    getDeletedParts,
   ]);
 
   // Wrap submission with error handling (defined after handleSubmit)
@@ -776,7 +800,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
       if (isLoading) return;
 
       // latestContentRef is always current (refs bypass React batching)
-      const currentContent = latestContentRef.current || formData.content;
+      const currentContent = resolveCurrentContent();
       const finalData = {
         ...formData,
         authorNote,
@@ -818,6 +842,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
     },
     [
       formData,
+      resolveCurrentContent,
       storyStructure,
       chapters,
       parts,
@@ -834,7 +859,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
   // Convert a standalone story (no chapters/episodes) into chapters or episodes
   const convertStandaloneToStructure = useCallback(
     (target: "chapters" | "episodes", navigateToWriting = false) => {
-      const existingBody = latestContentRef.current || formData.content || "";
+      const existingBody = resolveCurrentContent();
       const isChapters = target === "chapters";
       setStoryStructure({
         hasChapters: isChapters,
@@ -883,7 +908,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
     },
     [
       contentStateHook,
-      formData.content,
+      resolveCurrentContent,
       formData.storyStatus,
       setChapters,
       setCurrentStep,
@@ -1006,7 +1031,10 @@ const StoryForm: React.FC<StoryFormProps> = ({
         id="content"
         placeholder="Write your story content here..."
         value={formData.content || ""}
-        onChange={(value) => handleFieldChange("content", value)}
+        onChange={(value) => {
+          latestContentRef.current = value;
+          handleFieldChange("content", value);
+        }}
         isInvalid={!!formErrors.content}
         errorMessage={formErrors.content || ""}
         required={!storyStructure.hasChapters && !storyStructure.hasEpisodes}
@@ -1076,6 +1104,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
 
                   return (
                     <button
+                      type="button"
                       key={item.id}
                       onClick={() => {
                         console.log("[storyForm] Chapter/Episode clicked:", {
@@ -1166,6 +1195,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
               const isSelected = formData.selectedGenres.includes(genre);
               return (
                 <button
+                  type="button"
                   key={genre}
                   onClick={() => handleGenreToggle(genre)}
                   disabled={!isSelected && formData.selectedGenres.length >= 3}
@@ -1418,6 +1448,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
                         )}
                       </div>
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           if (!isDeleted) {
@@ -1444,6 +1475,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
                         {chapter.isDraft !== false ? "Draft" : "Published"}
                       </button>
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           if (isDeleted) {
@@ -1524,6 +1556,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
 
                     <div className="relative">
                       <TextAreaField
+                        key={chapter.uuid || `chapter-${chapter.id}`}
                         label="Content"
                         htmlFor={`chapter-${chapter.id}-body`}
                         id={`chapter-${chapter.id}-body`}
@@ -1670,6 +1703,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
                         )}
                       </div>
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           if (!isDeleted) {
@@ -1696,6 +1730,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
                         {part.isDraft !== false ? "Draft" : "Published"}
                       </button>
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           if (isDeleted) {
@@ -1747,6 +1782,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
 
                     <div className="relative">
                       <TextAreaField
+                        key={part.uuid || `episode-${part.id}`}
                         label="Content"
                         htmlFor={`part-${part.id}-body`}
                         id={`part-${part.id}-body`}
@@ -1865,8 +1901,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
 
       const submitAsDraft = () => {
         if (isLoading) return;
-        const currentContent =
-          latestContentRef.current || formData.content || "";
+        const currentContent = resolveCurrentContent();
         const draftData = {
           ...formData,
           storyStatus: "Draft" as const,
@@ -1899,12 +1934,9 @@ const StoryForm: React.FC<StoryFormProps> = ({
 
       const submitPublish = () => {
         if (isLoading) return;
-        // Use latestContentRef as authoritative source — it's updated
-        // synchronously by the RichTextEditor's onBlur (which fires
-        // before this onClick in browser event order). This fixes a
-        // tablet bug where onUpdate doesn't fire before the click.
-        const currentContent =
-          latestContentRef.current || formData.content || "";
+        // Use resolveCurrentContent() as authoritative source — it checks
+        // latestContentRef (updated synchronously on blur) and formData.content.
+        const currentContent = resolveCurrentContent();
 
         // Guard: standalone stories must have actual content before proceeding
         if (!storyStructure.hasChapters && !storyStructure.hasEpisodes) {
@@ -2033,8 +2065,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
             isLoading={isLoading}
             onSkip={() => {
               if (isLoading) return;
-              const currentContent =
-                latestContentRef.current || formData.content;
+              const currentContent = resolveCurrentContent();
               onSubmit(
                 { ...formData, content: currentContent },
                 storyStructure.hasChapters ? chapters : undefined,
@@ -2069,6 +2100,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
         <ModalContent>
           <ModalHeader className="flex justify-between items-center px-6 pt-6 pb-4">
             <button
+              type="button"
               onClick={handleDeleteCancel}
               className="text-primary-colour"
             >
@@ -2080,6 +2112,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
               Delete {itemToDelete?.type === "chapter" ? "Chapter" : "Episode"}
             </h2>
             <button
+              type="button"
               onClick={handleDeleteCancel}
               className="text-primary-colour"
             >

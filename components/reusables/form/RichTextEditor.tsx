@@ -24,7 +24,13 @@ import { Button } from "@heroui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@heroui/popover";
 import { cn } from "@/lib/utils";
 import { Magnetik_Regular, Magnetik_Medium } from "@/lib/font";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+
+/** Returns true when an HTML string has no meaningful text (e.g. "", "<p></p>", "<p><br></p>"). */
+function isEmptyRichHtml(html?: string | null): boolean {
+  if (!html) return true;
+  return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").trim() === "";
+}
 
 interface RichTextEditorProps {
   value: string;
@@ -72,11 +78,13 @@ const RichTextEditor = ({
   const bubbleMenuRef = useRef<HTMLDivElement>(null);
   /** Tracks the last HTML emitted via onChange so prop round-trips don't reset the editor. */
   const lastEmittedHtmlRef = useRef(value);
+  /** Always calls the latest onChange callback from Tiptap handlers and unmount flush. */
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
 
-  const editor = useEditor({
-    immediatelyRender: false,
-    extensions: [
-      StarterKit,
+  const extensions = useMemo(
+    () => [
+      StarterKit.configure({ link: false }),
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
@@ -92,8 +100,11 @@ const RichTextEditor = ({
         element: bubbleMenuRef.current,
       }),
     ],
-    content: value,
-    editorProps: {
+    [placeholder],
+  );
+
+  const editorProps = useMemo(
+    () => ({
       attributes: {
         class: cn(
           "prose prose-sm sm:prose-base overflow-auto max-w-none focus:outline-none px-4 py-3",
@@ -101,23 +112,48 @@ const RichTextEditor = ({
           minHeight,
         ),
       },
-    },
+    }),
+    [minHeight],
+  );
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions,
+    content: value,
+    editorProps,
     onUpdate: ({ editor }) => {
       const html = editor.getHTML();
       lastEmittedHtmlRef.current = html;
-      onChange(html);
+      onChangeRef.current(html);
     },
     // Tablet safety net: blur fires before click in the browser event order,
-    // so tapping "Publish" will capture the latest content even if onUpdate
-    // didn't fire (common on iPad Safari / some Android tablet browsers).
+    // so tapping "Publish" or opening a modal captures the latest content even
+    // if onUpdate didn't fire (common on iPad Safari / some Android browsers).
     onBlur: ({ editor }) => {
       const html = editor.getHTML();
       if (html !== lastEmittedHtmlRef.current) {
         lastEmittedHtmlRef.current = html;
-        onChange(html);
+        onChangeRef.current(html);
       }
     },
   });
+
+  // Keep a ref to the live editor instance so unmount cleanup can flush any pending edits
+  // (e.g. when collapsing an Accordion chapter/episode or switching wizard steps).
+  const editorRef = useRef(editor);
+  editorRef.current = editor;
+  useEffect(() => {
+    return () => {
+      const ed = editorRef.current;
+      if (!ed || ed.isDestroyed) return;
+      const html = ed.getHTML();
+      const hasContent = ed.getText().trim() !== "";
+      if (hasContent && html !== lastEmittedHtmlRef.current) {
+        lastEmittedHtmlRef.current = html;
+        onChangeRef.current(html);
+      }
+    };
+  }, []);
 
   // Sync external value changes (e.g. async chapter load) without clobbering active edits.
   useEffect(() => {
@@ -129,17 +165,22 @@ const RichTextEditor = ({
     const isEditorEmpty = editor.getText().trim() === "";
     // User is actively editing non-empty content; ignore external prop changes.
     if (editor.isFocused && !isEditorEmpty) return;
-if (!value && !isEditorEmpty) return; // never let an empty prop wipe real content
+
+    // Never let an empty/placeholder prop ("", null, "<p></p>") wipe real content
+    // already in the editor (e.g. when opening a modal steals focus).
+    if (isEmptyRichHtml(value) && !isEditorEmpty) return;
+
     const nextValue = value || "";
     const currentHtml = editor.getHTML();
 
     if (nextValue === currentHtml) {
-      lastEmittedHtmlRef.current = nextValue;
+      lastEmittedHtmlRef.current = currentHtml;
       return;
     }
 
     editor.commands.setContent(nextValue, { emitUpdate: false });
-    lastEmittedHtmlRef.current = nextValue;
+    // Store the normalized HTML that TipTap produced so blur won't fire a false dirty diff.
+    lastEmittedHtmlRef.current = editor.getHTML();
   }, [value, editor]);
 
   if (!editor) {

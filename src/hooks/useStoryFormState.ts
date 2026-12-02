@@ -1,6 +1,7 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import type { StoryFormData, StoryStructure } from "@/types/story";
 import { getStoryBlurbValidationError } from "@/lib/storyBlurb";
+import { stripHtmlForWordCount } from "@/lib/storyContentFormat";
 
 interface UseStoryFormStateProps {
   initialData?: Partial<StoryFormData>;
@@ -91,9 +92,19 @@ export function useStoryFormState({
     };
   });
 
+  // Track which initialData payload (story id) has been synced into form state
+  // so unrelated parent re-renders don't reset user edits mid-session.
+  const syncedStoryIdRef = useRef<string | null>(null);
+
   // Update form data when initialData changes (for edit mode)
   useEffect(() => {
     if (mode === "edit" && initialData) {
+      const incomingId = initialData.id || "__edit_loaded__";
+      if (syncedStoryIdRef.current === incomingId) {
+        return;
+      }
+      syncedStoryIdRef.current = incomingId;
+
       setFormData(getInitialFormData(initialData));
       // Update story structure based on actual data
       const hasChapters = initialData.chapter === true;
@@ -157,7 +168,7 @@ export function useStoryFormState({
     if (
       !storyStructure.hasChapters &&
       !storyStructure.hasEpisodes &&
-      !formData.content?.trim()
+      !stripHtmlForWordCount(formData.content)
     ) {
       errors.content =
         "Story content is required when not using chapters or episodes.";
@@ -178,7 +189,7 @@ export function useStoryFormState({
       if (
         !structure.hasChapters &&
         !structure.hasEpisodes &&
-        !formData.content?.trim()
+        !stripHtmlForWordCount(formData.content)
       ) {
         const { showToast } = require("@/lib/showNotification");
         showToast({

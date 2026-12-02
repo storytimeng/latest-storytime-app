@@ -290,45 +290,52 @@ export function useStoryContent({
 
   // Add chapter
   const addChapter = useCallback(() => {
-    const newChapterId = chapters.length + 1;
+    const newChapterId =
+      chapters.reduce((max, ch) => Math.max(max, ch.id), 0) + 1;
     const newChapterKey = `chapter-${newChapterId}`;
-    setChapters((prev) => [
-      ...prev,
-      {
-        id: newChapterId,
-        title: `Chapter ${newChapterId}`,
-        body: "",
-        isDraft: true,
-        episodes: storyStructure.hasEpisodes
-          ? [{ id: 1, title: "Episode 1", body: "", isDraft: true }]
-          : undefined,
-      },
-    ]);
+    setChapters((prev) => {
+      const nextId = prev.reduce((max, ch) => Math.max(max, ch.id), 0) + 1;
+      return [
+        ...prev,
+        {
+          id: nextId,
+          title: `Chapter ${nextId}`,
+          body: "",
+          isDraft: true,
+          episodes: storyStructure.hasEpisodes
+            ? [{ id: 1, title: "Episode 1", body: "", isDraft: true }]
+            : undefined,
+        },
+      ];
+    });
     // Expand the newly added chapter (add to existing set, don't replace)
     setExpandedChapters((prev) => new Set(prev).add(newChapterKey));
     // Mark as edited (it's new)
     setEditedChapterIds((prev) => new Set(prev).add(newChapterId));
     // Focus on the new chapter
-    setSelectedChapterIndex(newChapterId - 1);
+    setSelectedChapterIndex(chapters.length);
     console.log(`[useStoryContent] Chapter ${newChapterId} added and expanded`);
-  }, [chapters.length, storyStructure.hasEpisodes]);
+  }, [chapters, storyStructure.hasEpisodes]);
 
   // Add part/episode
   const addPart = useCallback(() => {
-    const newPartId = parts.length + 1;
+    const newPartId = parts.reduce((max, p) => Math.max(max, p.id), 0) + 1;
     const newPartKey = `episode-${newPartId}`;
-    setParts((prev) => [
-      ...prev,
-      { id: newPartId, title: `Episode ${newPartId}`, body: "", isDraft: true },
-    ]);
+    setParts((prev) => {
+      const nextId = prev.reduce((max, p) => Math.max(max, p.id), 0) + 1;
+      return [
+        ...prev,
+        { id: nextId, title: `Episode ${nextId}`, body: "", isDraft: true },
+      ];
+    });
     // Expand the newly added episode (add to existing set, don't replace)
     setExpandedEpisodes((prev) => new Set(prev).add(newPartKey));
     // Mark as edited (it's new)
     setEditedPartIds((prev) => new Set(prev).add(newPartId));
     // Focus on the new episode
-    setSelectedPartIndex(newPartId - 1);
+    setSelectedPartIndex(parts.length);
     console.log(`[useStoryContent] Episode ${newPartId} added and expanded`);
-  }, [parts.length]);
+  }, [parts]);
 
   // Helper to find unique chapter number (adds .1, .2, etc. if number exists)
   const findUniqueChapterNumber = useCallback(
@@ -721,22 +728,31 @@ export function useStoryContent({
             },
           );
 
-          // Update the chapter in state - map 'content' from API to 'body' in state
+          // Update the chapter in state by UUID (never by positional index) -
+          // map 'content' from API to 'body' without clobbering active user edits.
           setChapters((prev) => {
-            const updated = prev.map((ch, idx) =>
-              idx === chapterIndex
-                ? {
-                    ...ch,
-                    title: chapterData.title || ch.title,
-                    body: chapterData.content || ch.body || "",
-                    createdAt: chapterData.createdAt,
-                    updatedAt: chapterData.updatedAt,
-                    chapterNumber:
-                      chapterData.chapterNumber ?? ch.chapterNumber,
-                    isDraft: chapterData.isDraft ?? ch.isDraft,
-                  }
-                : ch,
-            );
+            const updated = prev.map((ch) => {
+              if (ch.uuid !== chapterId) return ch;
+              const resolvedBody =
+                editedChapterIds.has(ch.id) && ch.body
+                  ? ch.body
+                  : chapterData.content || ch.body || "";
+              const merged = {
+                ...ch,
+                title: chapterData.title || ch.title,
+                body: resolvedBody,
+                createdAt: chapterData.createdAt,
+                updatedAt: chapterData.updatedAt,
+                chapterNumber:
+                  chapterData.chapterNumber ?? ch.chapterNumber,
+                isDraft: chapterData.isDraft ?? ch.isDraft,
+              };
+              initialChaptersData.current.set(ch.id, {
+                ...merged,
+                body: chapterData.content || "",
+              });
+              return merged;
+            });
             console.log(`[useStoryContent] Chapters after update:`, {
               beforeCount: prev.length,
               afterCount: updated.length,
@@ -768,7 +784,7 @@ export function useStoryContent({
         });
       }
     },
-    [loadingChapterIds],
+    [editedChapterIds, loadingChapterIds],
   );
 
   // Lazy load episode content by ID
@@ -819,21 +835,30 @@ export function useStoryContent({
             },
           );
 
-          // Update the episode in state - map 'content' from API to 'body' in state
+          // Update the episode in state by UUID (never by positional index) -
+          // map 'content' from API to 'body' without clobbering active user edits.
           setParts((prev) => {
-            const updated = prev.map((p, idx) =>
-              idx === episodeIndex
-                ? {
-                    ...p,
-                    title: episodeData.title || p.title,
-                    body: episodeData.content || p.body || "",
-                    createdAt: episodeData.createdAt,
-                    updatedAt: episodeData.updatedAt,
-                    episodeNumber: episodeData.episodeNumber ?? p.episodeNumber,
-                    isDraft: episodeData.isDraft ?? p.isDraft,
-                  }
-                : p,
-            );
+            const updated = prev.map((p) => {
+              if (p.uuid !== episodeId) return p;
+              const resolvedBody =
+                editedPartIds.has(p.id) && p.body
+                  ? p.body
+                  : episodeData.content || p.body || "";
+              const merged = {
+                ...p,
+                title: episodeData.title || p.title,
+                body: resolvedBody,
+                createdAt: episodeData.createdAt,
+                updatedAt: episodeData.updatedAt,
+                episodeNumber: episodeData.episodeNumber ?? p.episodeNumber,
+                isDraft: episodeData.isDraft ?? p.isDraft,
+              };
+              initialPartsData.current.set(p.id, {
+                ...merged,
+                body: episodeData.content || "",
+              });
+              return merged;
+            });
             console.log(`[useStoryContent] Episodes after update:`, {
               beforeCount: prev.length,
               afterCount: updated.length,
@@ -865,7 +890,7 @@ export function useStoryContent({
         });
       }
     },
-    [loadingPartIds],
+    [editedPartIds, loadingPartIds],
   );
 
   return {

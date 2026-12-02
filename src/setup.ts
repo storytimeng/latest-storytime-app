@@ -41,16 +41,29 @@ try {
     },
   });
 
-  // Request Interceptor: Attach x-refresh-token header when Remember Me is enabled
-  client.interceptors.request.use((options: any) => {
+  // Request Interceptor: Attach auth bearer on optional-auth routes & x-refresh-token when Remember Me is enabled
+  client.interceptors.request.use(async (options: any) => {
+    const headers = new Headers(options?.headers);
+    const isAuthRoute =
+      typeof options?.url === "string" && options.url.startsWith("/auth/");
+
+    if (!isAuthRoute && !headers.has("Authorization")) {
+      const validToken =
+        (await ensureValidToken()) ||
+        (getAuthToken() || Cookies.get("authToken"));
+      if (validToken && !isTokenExpired()) {
+        headers.set("Authorization", `Bearer ${validToken}`);
+      }
+    }
+
     if (getRememberMePreference()) {
       const refresh = getRefreshToken();
       if (refresh) {
-        const headers = new Headers(options?.headers);
         headers.set("x-refresh-token", refresh);
-        options.headers = headers;
       }
     }
+
+    options.headers = headers;
     return options;
   });
 

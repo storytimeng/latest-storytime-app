@@ -453,7 +453,11 @@ export function useStoryViewLogic({
         }
 
         // Content validation for stories without chapters/episodes
-        if (!hasChapters && !hasEpisodes && !formData.content?.trim()) {
+        const plainContent = (formData.content || "")
+          .replace(/<[^>]*>/g, "")
+          .replace(/&nbsp;/gi, " ")
+          .trim();
+        if (!hasChapters && !hasEpisodes && !plainContent) {
           showToast({
             type: "error",
             message:
@@ -943,15 +947,21 @@ export function useStoryViewLogic({
     [
       mode,
       storyId,
+      initialData,
       storeUser,
       swrUser,
       createStory,
       updateStory,
       createMultipleChapters,
       createMultipleEpisodes,
+      updateMultipleChapters,
+      updateMultipleEpisodes,
+      deleteMultipleChapters,
+      deleteMultipleEpisodes,
       createdStoryId,
       updateError,
       router,
+      routes,
     ],
   );
 
