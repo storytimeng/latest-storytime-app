@@ -1,9 +1,10 @@
 import React, { Suspense } from "react";
 import { ProfileView } from "@/views";
+import { ProfilePageSkeleton } from "@/components/skeletons/AppSkeletons";
 
 const ProfilePage = () => {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<ProfilePageSkeleton />}>
       <ProfileView />
     </Suspense>
   );

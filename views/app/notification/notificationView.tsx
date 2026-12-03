@@ -12,6 +12,7 @@ import {
 import { Button } from "@heroui/button";
 import { Skeleton } from "@heroui/skeleton";
 import { Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
+import { NotificationsListSkeleton } from "@/components/skeletons/AppSkeletons";
 import {
   getNotificationPreview,
   isHtmlContent,
@@ -146,22 +147,7 @@ const NotificationView = () => {
           className="mb-3"
         />
         {isLoading ? (
-          Array(5)
-            .fill(0)
-            .map((_, i) => (
-              <div
-                key={i}
-                className="p-4 bg-white rounded-xl border border-gray-100"
-              >
-                <div className="flex gap-3">
-                  <Skeleton className="w-6 h-6 rounded-full" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="w-3/4 h-4 rounded" />
-                    <Skeleton className="w-full h-3 rounded" />
-                  </div>
-                </div>
-              </div>
-            ))
+          <NotificationsListSkeleton count={5} />
         ) : notifications.length === 0 ? (
           <div className="text-center py-12 text-gray-500">
             <p>No notifications yet</p>

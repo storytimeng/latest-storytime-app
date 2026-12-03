@@ -28,6 +28,7 @@ import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { useStateCachedFetch } from "@/src/hooks/useStateCachedFetch";
 import { useRoutePrefetch } from "@/src/hooks/useStateCachePrefetch";
 import { APP_CACHE_KEYS } from "@/src/stores/dataCacheKeys";
+import { StoryRowSkeleton } from "@/components/skeletons/AppSkeletons";
 
 // Stable cache keys for the home-screen lists. Centralised in
 // `@/src/stores/dataCacheKeys` so the global AppDataPreloader and
@@ -190,21 +191,6 @@ const HomeView = () => {
     );
   }, [popularStoriesData, hasMounted, popularCache.cachedValue]);
 
-  // Loading state — only show the skeleton on a TRULY cold start
-  // (no cache, no data). If we have cached data, render it and let
-  // the network call revalidate silently in the background.
-  const hasAnyHomeData =
-    !!genres.length ||
-    !!exclusiveStories.length ||
-    !!(recentStories.length || recentCache.cachedValue?.length) ||
-    !!(trendingStories.length || trendingCache.cachedValue?.length) ||
-    !!(popularStories.length || popularCache.cachedValue?.length);
-  const storiesLoading =
-    !hasAnyHomeData &&
-    (selectedGenres.length > 0
-      ? filteredLoading
-      : exclusiveLoading || recentLoading || trendingLoading || popularLoading);
-
   // Effective lists: live data preferred, cached fallback otherwise.
   const effectiveRecent = recentStories.length
     ? recentStories
@@ -215,7 +201,9 @@ const HomeView = () => {
 
   // Memoize story sections to prevent whole view re-render
   const RecentStoriesSection = useMemo(() => {
-    if (!effectiveRecent.length) return null;
+    if (!effectiveRecent.length) {
+      return recentLoading ? <StoryRowSkeleton /> : null;
+    }
     return (
       <StoryGroup
         title="Recently Added Stories"
@@ -226,10 +214,18 @@ const HomeView = () => {
         isLoadingMore={isLoadingMoreRecent}
       />
     );
-  }, [effectiveRecent, hasMoreRecent, isLoadingMoreRecent, loadMoreRecent]);
+  }, [
+    effectiveRecent,
+    recentLoading,
+    hasMoreRecent,
+    isLoadingMoreRecent,
+    loadMoreRecent,
+  ]);
 
   const TrendingStoriesSection = useMemo(() => {
-    if (!effectiveTrending.length) return null;
+    if (!effectiveTrending.length) {
+      return trendingLoading ? <StoryRowSkeleton /> : null;
+    }
     return (
       <StoryGroup
         title="Trending Now"
@@ -242,13 +238,16 @@ const HomeView = () => {
     );
   }, [
     effectiveTrending,
+    trendingLoading,
     hasMoreTrending,
     isLoadingMoreTrending,
     loadMoreTrending,
   ]);
 
   const PopularStoriesSection = useMemo(() => {
-    if (!popularStories.length) return null;
+    if (!popularStories.length) {
+      return popularLoading ? <StoryRowSkeleton /> : null;
+    }
     return (
       <StoryGroup
         title="Popular This Week"
@@ -259,7 +258,13 @@ const HomeView = () => {
         isLoadingMore={isLoadingMorePopular}
       />
     );
-  }, [popularStories, hasMorePopular, isLoadingMorePopular, loadMorePopular]);
+  }, [
+    popularStories,
+    popularLoading,
+    hasMorePopular,
+    isLoadingMorePopular,
+    loadMorePopular,
+  ]);
 
   if (!isOnline) {
     return <OfflineIndicator />;
@@ -316,7 +321,7 @@ const HomeView = () => {
       <PremiumBanner />
 
       {/* Only on Storytime - Carousel */}
-      {exclusiveStories.length > 0 && !selectedGenres.length && (
+      {!selectedGenres.length && (exclusiveLoading && exclusiveStories.length === 0 || exclusiveStories.length > 0) && (
         <div className="">
           <div className="flex items-center justify-between mb-2 h-fit">
             <h2 className={`body-text-small-medium-auto primary-colour`}>
@@ -332,7 +337,7 @@ const HomeView = () => {
             </Link>
           </div>
 
-          {exclusiveLoading ? (
+          {exclusiveLoading && exclusiveStories.length === 0 ? (
             <div className="relative h-52 md:h-80 rounded-xl bg-accent-colour animate-pulse" />
           ) : (
             <StoriesCarousel
@@ -364,12 +369,12 @@ const HomeView = () => {
         </div>
 
         <div className="relative">
-          {genresLoading ? (
-            <div className="flex gap-3 pb-2">
+          {genresLoading && genres.length === 0 ? (
+            <div className="flex gap-3 pb-2 overflow-x-hidden">
               {[...Array(6)].map((_, i) => (
                 <div
                   key={i}
-                  className="w-24 h-10 rounded-lg bg-accent-colour animate-pulse"
+                  className="flex-shrink-0 w-24 h-10 rounded-lg bg-accent-colour animate-pulse"
                 />
               ))}
             </div>
@@ -390,23 +395,7 @@ const HomeView = () => {
 
       {/* Story Sections */}
       <div className="pb-20 md:pb-6 space-y-4">
-        {storiesLoading ? (
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="space-y-2">
-                <div className="w-48 h-6 rounded bg-accent-colour animate-pulse" />
-                <div className="flex gap-3 overflow-x-auto">
-                  {[...Array(3)].map((_, j) => (
-                    <div
-                      key={j}
-                      className="flex-shrink-0 w-32 h-48 rounded-lg bg-accent-colour animate-pulse"
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : selectedGenres.length > 0 ? (
+        {selectedGenres.length > 0 ? (
           <>
             {/* Show filtered results - separate section for each selected genre */}
             {selectedGenres.map((genre) => (

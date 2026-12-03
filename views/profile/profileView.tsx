@@ -63,7 +63,7 @@ const ProfileView = () => {
   const { user } = useUserProfile();
   const { badges, certificates } = useUserAchievements();
   const { stats } = useApiUserStats();
-  const { genres: apiGenres } = useGenres();
+  const { genres: apiGenres, isLoading: genresLoading } = useGenres();
   const { overview: ambassadorOverview, isLoading: ambassadorLoading } =
     useAmbassadorOverview();
 
@@ -353,11 +353,18 @@ const ProfileView = () => {
                 </button>
               </div>
               <div className="grid grid-cols-3 gap-2">
-                {genres.slice(0, 6).map((genre: string) => (
-                  <GenreButton
-                    key={genre}
-                    genre={genre}
-                    isSelected={false}
+                {genresLoading && genres.length === 0
+                  ? Array.from({ length: 6 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="h-10 rounded-lg bg-accent-colour animate-pulse"
+                      />
+                    ))
+                  : genres.slice(0, 6).map((genre: string) => (
+                      <GenreButton
+                        key={genre}
+                        genre={genre}
+                        isSelected={false}
                     onClick={() => handleGenreClick(genre)}
                   />
                 ))}

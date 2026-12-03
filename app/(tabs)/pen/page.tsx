@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import { Metadata } from "next";
 import PenView from "@/views/app/pen/penView";
 import TabLayout from "@/views/app/TabLayout";
+import { PenPageSkeleton } from "@/components/skeletons/AppSkeletons";
 import { APP_CONFIG } from "@/config/app";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 const PenPage = () => {
   return (
     <TabLayout>
-      <Suspense fallback={<div className="min-h-screen bg-accent-shade-1" />}>
+      <Suspense fallback={<PenPageSkeleton />}>
         <PenView />
       </Suspense>
     </TabLayout>

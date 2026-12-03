@@ -15,6 +15,7 @@ import { useAuthGate } from "@/src/hooks/useAuthGate";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { ensureValidToken } from "@/src/lib/tokenManager";
 import { getApiBaseUrl } from "@/src/lib/apiBase";
+import { StoryGridSkeleton } from "@/components/skeletons/AppSkeletons";
 
 type LibraryTab = "library" | "liked" | "downloads";
 
@@ -256,15 +257,7 @@ const NewLibraryView = () => {
         (isLoadingLiked && activeTab === "liked" && isOnline) ||
         (isLoadingOffline && activeTab === "downloads")) && (
         <div className="px-4">
-          <div className="gap-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="space-y-2">
-                <div className="rounded-lg w-full h-48 animate-pulse bg-accent-colour" />
-                <div className="rounded w-3/4 h-4 animate-pulse bg-accent-colour" />
-                <div className="rounded w-1/2 h-3 animate-pulse bg-accent-colour" />
-              </div>
-            ))}
-          </div>
+          <StoryGridSkeleton count={6} />
         </div>
       )}
 

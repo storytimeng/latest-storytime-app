@@ -17,6 +17,7 @@ import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { StoryCard } from "@/components/reusables/customUI";
 import { normalizeStoryStatus } from "@/components/reusables/customUI/StoryStatusIcon";
 import { useLibrary } from "@/src/hooks/useLibrary";
+import { StoryGridSkeleton } from "@/components/skeletons/AppSkeletons";
 import { useDeleteStory } from "@/src/hooks/useStoryMutations";
 import type { StoryResponseDto } from "@/src/client/types.gen";
 
@@ -241,14 +242,7 @@ const MyStoriesView = () => {
 
         {/* Stories Grid */}
         {isLoading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-[230px] rounded-xl bg-black/5 animate-pulse"
-              />
-            ))}
-          </div>
+          <StoryGridSkeleton count={8} />
         ) : filteredStories.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredStories.map((story: ExtendedStory, idx: number) => (

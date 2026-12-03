@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import { Metadata } from "next";
 import { searchView as SearchView } from "@/views";
+import { SearchPageSkeleton } from "@/components/skeletons/AppSkeletons";
 import { APP_CONFIG } from "@/config/app";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 const SearchPage = () => {
   return (
     <div>
-      <Suspense fallback={<div className="min-h-screen bg-accent-shade-1" />}>
+      <Suspense fallback={<SearchPageSkeleton />}>
         <SearchView />
       </Suspense>
     </div>

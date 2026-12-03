@@ -24,6 +24,7 @@ import { StoryCard } from "@/components/reusables/customUI";
 import { normalizeStoryStatus } from "@/components/reusables/customUI/StoryStatusIcon";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Skeleton } from "@heroui/skeleton";
+import { PenPageSkeleton } from "@/components/skeletons/AppSkeletons";
 import { rewriteForCapacitor } from "@/lib/linkRewrite";
 
 import { useUserProfile } from "@/src/hooks/useUserProfile";
@@ -413,16 +414,7 @@ const PenView = () => {
 
   // Render appropriate view based on state — never flash EmptyState while loading
   if (isLoading && !hasStories) {
-    return (
-      <div className="space-y-4 mx-auto px-4 md:px-6 lg:px-8 pt-6 max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl min-h-screen bg-accent-shade-1">
-        <Skeleton className="rounded-xl w-full h-14" />
-        <div className="gap-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {[...Array(4)].map((_, i) => (
-            <Skeleton key={i} className="rounded-lg w-full h-48" />
-          ))}
-        </div>
-      </div>
-    );
+    return <PenPageSkeleton />;
   }
 
   if (!hasStories) {
