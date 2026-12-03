@@ -5,6 +5,7 @@ import { Modal, ModalContent } from "@heroui/modal";
 
 import { ChevronRight, LogOut } from "lucide-react";
 import { LogoutModal } from "@/components/reusables/customUI";
+import { DeletionRequestsModal } from "@/components/reusables/customUI/DeletionRequestsModal";
 import {
   PageHeader,
   GenreButton,
@@ -150,6 +151,12 @@ const ProfileView = () => {
       icon: "📜",
       type: "page",
       path: "/library?tab=History",
+    },
+    {
+      id: "deletion-requests",
+      label: "Deletion Requests",
+      icon: "🗑️",
+      type: "modal",
     },
   ];
 
@@ -411,7 +418,7 @@ const ProfileView = () => {
 
       {/* Bottom Sheet / Responsive Modal */}
       <Modal
-        isOpen={!!activeModal}
+        isOpen={!!activeModal && activeModal !== "deletion-requests"}
         onClose={handleModalClose}
         scrollBehavior="inside"
         className="m-0"
@@ -423,6 +430,11 @@ const ProfileView = () => {
       >
         <ModalContent>{renderModalContent()}</ModalContent>
       </Modal>
+
+      <DeletionRequestsModal
+        isOpen={activeModal === "deletion-requests"}
+        onClose={handleModalClose}
+      />
 
       {/* Logout Modal */}
       <Modal

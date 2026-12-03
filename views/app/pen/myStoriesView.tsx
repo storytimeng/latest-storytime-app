@@ -1,20 +1,13 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
-import { Button } from "@heroui/button";
-import { ArrowLeft, X, BookOpen } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { rewriteForCapacitor } from "@/lib/linkRewrite";
 import PageHeader from "@/components/reusables/customUI/pageHeader";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { StoryCard } from "@/components/reusables/customUI";
+import { DeleteStoryModal } from "@/components/reusables/customUI/DeleteStoryModal";
 import { normalizeStoryStatus } from "@/components/reusables/customUI/StoryStatusIcon";
 import { useLibrary } from "@/src/hooks/useLibrary";
 import { StoryGridSkeleton } from "@/components/skeletons/AppSkeletons";
@@ -173,11 +166,12 @@ const MyStoriesView = () => {
     };
   }, [isDeleteModalOpen]);
 
-  const confirmDelete = async () => {
+  const confirmDelete = async (reason?: string) => {
     if (storyToDelete) {
       const deletedId = String(storyToDelete.id);
       const success = await deleteStory(deletedId, {
         isDraft: storyToDelete.isDraft,
+        reason,
       });
 
       if (success) {
@@ -270,60 +264,15 @@ const MyStoriesView = () => {
         )}
       </div>
 
-      {/* Delete Confirmation Modal */}
-      <Modal
+      <DeleteStoryModal
         isOpen={isDeleteModalOpen}
-        onClose={cancelDelete}
-        placement="bottom"
-        classNames={{
-          backdrop: "bg-black/50",
-          base: "bg-universal-white rounded-t-3xl md:rounded-3xl m-0 md:m-auto mb-0 max-w-[28rem] mx-auto",
-          closeButton: "hidden",
-        }}
-      >
-        <ModalContent>
-          <ModalHeader className="flex items-center justify-between px-6 pt-6 pb-4">
-            <button onClick={cancelDelete} className="text-primary-colour">
-              <ArrowLeft size={20} />
-            </button>
-            <h2 className="flex-1 text-center body-text-small-medium-auto text-primary-colour">
-              Delete Story
-            </h2>
-            <button onClick={cancelDelete} className="text-primary-colour">
-              <X size={20} />
-            </button>
-          </ModalHeader>
-
-          <ModalBody className="px-6 py-8">
-            <p className="text-center body-text-small-medium-auto text-primary-colour">
-              Are you sure you want to delete &ldquo;{storyToDelete?.title}
-              &rdquo;?
-            </p>
-            <p className="mt-4 text-center text-sm text-red-600 font-medium">
-              {storyToDelete?.isDraft
-                ? "This action cannot be undone."
-                : "Your story will be hidden immediately and submitted for admin deletion review."}
-            </p>
-          </ModalBody>
-
-          <ModalFooter className="flex gap-4 px-6 pt-0 pb-8">
-            <Button
-              onPress={confirmDelete}
-              isLoading={isDeleting}
-              isDisabled={!canDelete || isDeleting}
-              className="flex-1 py-7 text-base rounded-full bg-red-600 hover:bg-red-700 text-white body-text-small-medium-auto disabled:opacity-50 disabled:bg-red-400"
-            >
-              {canDelete ? "Yes, Delete" : `Yes (${countdownDisplay})`}
-            </Button>
-            <Button
-              onPress={cancelDelete}
-              className="flex-1 py-7 text-base bg-transparent border-2 rounded-full border-primary-colour text-primary-colour body-text-small-medium-auto"
-            >
-              No
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+        story={storyToDelete}
+        isDeleting={isDeleting}
+        canDelete={canDelete}
+        countdownDisplay={countdownDisplay}
+        onCancel={cancelDelete}
+        onConfirm={confirmDelete}
+      />
     </>
   );
 };

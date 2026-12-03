@@ -1,35 +1,28 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
-import { Tabs, Tab } from "@heroui/tabs";
 import { Button } from "@heroui/button";
 import {
   ArrowLeft,
-  X,
   Plus,
   BookOpen,
   Library,
-  NotebookPenIcon,
+  Trash2,
 } from "lucide-react";
 
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { StoryCard } from "@/components/reusables/customUI";
+import { DeleteStoryModal } from "@/components/reusables/customUI/DeleteStoryModal";
+import { DeletionRequestsModal } from "@/components/reusables/customUI/DeletionRequestsModal";
 import { normalizeStoryStatus } from "@/components/reusables/customUI/StoryStatusIcon";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Skeleton } from "@heroui/skeleton";
 import { PenPageSkeleton } from "@/components/skeletons/AppSkeletons";
 import { rewriteForCapacitor } from "@/lib/linkRewrite";
 
 import { useUserProfile } from "@/src/hooks/useUserProfile";
 import { useLibrary } from "@/src/hooks/useLibrary";
 import { useDeleteStory } from "@/src/hooks/useStoryMutations";
+import { useDeletionRequests } from "@/src/hooks/useDeletionRequests";
 import { useStateCachedFetch } from "@/src/hooks/useStateCachedFetch";
 import { useRoutePrefetch } from "@/src/hooks/useStateCachePrefetch";
 import { APP_CACHE_KEYS } from "@/src/stores/dataCacheKeys";
@@ -103,11 +96,14 @@ const PenView = () => {
     router.replace(qs ? `/pen?${qs}` : "/pen", { scroll: false });
   };
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeletionHistoryOpen, setIsDeletionHistoryOpen] = useState(false);
   const [storyToDelete, setStoryToDelete] = useState<{
     id: string | number;
     title: string;
     isDraft: boolean;
   } | null>(null);
+  const { pendingCount, mutate: mutateDeletionRequests } =
+    useDeletionRequests();
   const deleteCountdown = useRef(5);
   const countdownInterval = useRef<NodeJS.Timeout | null>(null);
   const [canDelete, setCanDelete] = useState(false);
@@ -212,11 +208,12 @@ const PenView = () => {
     };
   }, [isDeleteModalOpen]);
 
-  const confirmDelete = async () => {
+  const confirmDelete = async (reason?: string) => {
     if (storyToDelete) {
       const deletedId = String(storyToDelete.id);
       const success = await deleteStory(deletedId, {
         isDraft: storyToDelete.isDraft,
+        reason,
       });
 
       if (success) {
@@ -225,6 +222,9 @@ const PenView = () => {
         );
         penCache.writeBack(nextStories);
         await mutate(nextStories, { revalidate: true });
+        if (!storyToDelete.isDraft) {
+          void mutateDeletionRequests();
+        }
       }
 
       setIsDeleteModalOpen(false);
@@ -307,8 +307,16 @@ const PenView = () => {
         </Button>
       </div>
 
-      {/* Library Button */}
-      <div className="flex justify-end mt-2">
+      {/* Library & Deletion Requests */}
+      <div className="flex justify-end gap-2 mt-2">
+        <Button
+          className={`bg-accent-shade-2 text-primary-colour border border-light-grey-2 px-3 rounded-full text-[10px] ${Magnetik_Regular.className}`}
+          size="sm"
+          onPress={() => setIsDeletionHistoryOpen(true)}
+        >
+          <Trash2 className="w-3 h-3" />
+          Deletion Requests{pendingCount > 0 ? ` (${pendingCount})` : ""}
+        </Button>
         <Button
           className={`bg-primary-shade-6 text-universal-white px-4 rounded-full text-[10px] ${Magnetik_Regular.className}`}
           size="sm"
@@ -445,51 +453,30 @@ const PenView = () => {
           <AllStoriesView />
         </div>
 
-        {/* Delete Confirmation Modal */}
-        <Modal
+        <DeleteStoryModal
           isOpen={isDeleteModalOpen}
-          onClose={cancelDelete}
-          classNames={{
-            backdrop: "bg-black/50",
-            closeButton: "hidden",
+          story={storyToDelete}
+          isDeleting={isDeleting}
+          canDelete={canDelete}
+          countdownDisplay={countdownDisplay}
+          onCancel={cancelDelete}
+          onConfirm={confirmDelete}
+        />
+        <DeletionRequestsModal
+          isOpen={isDeletionHistoryOpen}
+          onClose={() => setIsDeletionHistoryOpen(false)}
+          onRequestAgain={(story) => {
+            setStoryToDelete({
+              id: story.id,
+              title: story.title,
+              isDraft: normalizeStoryStatus(story.storyStatus) === "draft",
+            });
+            deleteCountdown.current = 5;
+            setCountdownDisplay(5);
+            setCanDelete(false);
+            setIsDeleteModalOpen(true);
           }}
-        >
-          <ModalContent>
-            <ModalHeader className="flex justify-between items-center px-6 pt-6 pb-4">
-              <button onClick={cancelDelete} className="text-primary-colour">
-                <ArrowLeft size={20} />
-              </button>
-              <h2 className="flex-1 body-text-small-medium-auto text-primary-colour text-center">
-                Delete Story
-              </h2>
-              <button onClick={cancelDelete} className="text-primary-colour">
-                <X size={20} />
-              </button>
-            </ModalHeader>
-
-            <ModalBody className="px-6 py-8">
-              <p className="body-text-small-medium-auto text-primary-colour text-center">
-                Are you sure you want to delete &ldquo;{storyToDelete?.title}
-                &rdquo;
-              </p>
-            </ModalBody>
-
-            <ModalFooter className="flex gap-4 px-6 pt-0 pb-6">
-              <Button
-                onPress={cancelDelete}
-                className="flex-1 bg-transparent py-6 border-2 border-primary-colour rounded-full body-text-small-medium-auto text-primary-colour"
-              >
-                No
-              </Button>
-              <Button
-                onPress={confirmDelete}
-                className="flex-1 bg-primary-shade-6 py-6 rounded-full body-text-small-medium-auto text-universal-white"
-              >
-                Yes
-              </Button>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
+        />
       </>
     );
   }
@@ -501,60 +488,30 @@ const PenView = () => {
         <MyStoriesPreview />
       </div>
 
-      {/* Delete Confirmation Modal */}
-      <Modal
+      <DeleteStoryModal
         isOpen={isDeleteModalOpen}
-        onClose={cancelDelete}
-        placement="bottom"
-        classNames={{
-          backdrop: "bg-black/50",
-          base: "bg-universal-white rounded-t-3xl m-0 mb-0 max-w-[28rem] md:max-w-xl mx-auto",
-          closeButton: "hidden",
+        story={storyToDelete}
+        isDeleting={isDeleting}
+        canDelete={canDelete}
+        countdownDisplay={countdownDisplay}
+        onCancel={cancelDelete}
+        onConfirm={confirmDelete}
+      />
+      <DeletionRequestsModal
+        isOpen={isDeletionHistoryOpen}
+        onClose={() => setIsDeletionHistoryOpen(false)}
+        onRequestAgain={(story) => {
+          setStoryToDelete({
+            id: story.id,
+            title: story.title,
+            isDraft: normalizeStoryStatus(story.storyStatus) === "draft",
+          });
+          deleteCountdown.current = 5;
+          setCountdownDisplay(5);
+          setCanDelete(false);
+          setIsDeleteModalOpen(true);
         }}
-      >
-        <ModalContent>
-          <ModalHeader className="flex justify-between items-center px-6 pt-6 pb-4">
-            <button onClick={cancelDelete} className="text-primary-colour">
-              <ArrowLeft size={20} />
-            </button>
-            <h2 className="flex-1 body-text-small-medium-auto text-primary-colour text-center">
-              Delete Story
-            </h2>
-            <button onClick={cancelDelete} className="text-primary-colour">
-              <X size={20} />
-            </button>
-          </ModalHeader>
-
-          <ModalBody className="px-6 py-8">
-            <p className="body-text-small-medium-auto text-primary-colour text-center">
-              Are you sure you want to delete &ldquo;{storyToDelete?.title}
-              &rdquo;?
-            </p>
-            <p className="mt-4 font-medium text-red-600 text-sm text-center">
-              {storyToDelete?.isDraft
-                ? "This action cannot be undone."
-                : "Your story will be hidden immediately and submitted for admin deletion review."}
-            </p>
-          </ModalBody>
-
-          <ModalFooter className="flex gap-4 px-6 pt-0 pb-8">
-            <Button
-              onPress={confirmDelete}
-              isLoading={isDeleting}
-              isDisabled={!canDelete || isDeleting}
-              className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-red-400 disabled:opacity-50 py-7 rounded-full body-text-small-medium-auto text-white text-base"
-            >
-              {canDelete ? "Yes, Delete" : `Yes (${countdownDisplay})`}
-            </Button>
-            <Button
-              onPress={cancelDelete}
-              className="flex-1 bg-transparent py-7 border-2 border-primary-colour rounded-full body-text-small-medium-auto text-primary-colour text-base"
-            >
-              No
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+      />
     </>
   );
 };

@@ -14,6 +14,9 @@ import {
 import { getApiErrorMessage } from "@/lib/apiError";
 import { showToast } from "@/lib/showNotification";
 import type { CreateStoryDto, UpdateStoryDto } from "@/src/client/types.gen";
+import { dataStateCache, getCachedValue } from "@/src/stores/useDataStateCache";
+import { APP_CACHE_KEYS } from "@/src/stores/dataCacheKeys";
+import { useReadingHistoryStore } from "@/src/stores/useReadingHistoryStore";
 
 function extractApiErrorMessage(err: any, fallback: string): string {
   const msg =
@@ -27,6 +30,66 @@ function extractApiErrorMessage(err: any, fallback: string): string {
     return msg;
   }
   return fallback;
+}
+
+function removeStoryFromClientCaches(storyId: string) {
+  const filterStories = (list: any[]) =>
+    list.filter((s: any) => String(s?.id ?? s?.storyId) !== storyId);
+
+  const arrayKeys = [
+    APP_CACHE_KEYS.homeExclusive,
+    APP_CACHE_KEYS.homeRecent,
+    APP_CACHE_KEYS.homeTrending,
+    APP_CACHE_KEYS.homePopular,
+  ];
+  for (const key of arrayKeys) {
+    const cached = getCachedValue<any[]>(key);
+    if (Array.isArray(cached)) {
+      dataStateCache.set(key, filterStories(cached));
+    }
+  }
+
+  const myLibCached = getCachedValue<any>(APP_CACHE_KEYS.myLibrary);
+  if (Array.isArray(myLibCached)) {
+    dataStateCache.set(APP_CACHE_KEYS.myLibrary, filterStories(myLibCached));
+  } else if (myLibCached && Array.isArray(myLibCached.stories)) {
+    dataStateCache.set(APP_CACHE_KEYS.myLibrary, {
+      ...myLibCached,
+      stories: filterStories(myLibCached.stories),
+    });
+  }
+
+  const historyCached = getCachedValue<any>(APP_CACHE_KEYS.readingHistory);
+  if (historyCached && Array.isArray(historyCached.history)) {
+    dataStateCache.set(APP_CACHE_KEYS.readingHistory, {
+      ...historyCached,
+      history: historyCached.history.filter(
+        (item: any) => String(item?.story?.id ?? item?.storyId ?? item?.id) !== storyId,
+      ),
+    });
+  }
+
+  const historyStore = useReadingHistoryStore.getState();
+  if (Array.isArray(historyStore.history) && historyStore.history.length > 0) {
+    historyStore.setHistory({
+      history: historyStore.history.filter(
+        (item: any) => String(item?.story?.id ?? item?.storyId ?? item?.id) !== storyId,
+      ),
+      total: Math.max(0, historyStore.total - 1),
+      page: 1,
+      limit: 20,
+      totalPages: historyStore.totalPages,
+    });
+  }
+
+  void globalMutate(
+    (key) =>
+      typeof key === "string" &&
+      (key.startsWith("/stories/") ||
+        key.startsWith("/users/reading-history") ||
+        key.startsWith("/users/liked-stories") ||
+        key.startsWith("/notifications")),
+  );
 }
 
 export function useDeleteStory() {
@@ -49,6 +112,7 @@ export function useDeleteStory() {
       if (reqRes?.error) {
         throw reqRes.error;
       }
+      removeStoryFromClientCaches(storyId);
       showToast({
         type: "success",
         message:
@@ -70,6 +134,7 @@ export function useDeleteStory() {
         if (res?.error) {
           throw res.error;
         }
+        removeStoryFromClientCaches(storyId);
         showToast({
           type: "success",
           message: "Story deleted successfully!",
