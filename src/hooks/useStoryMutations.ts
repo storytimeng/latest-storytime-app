@@ -2,6 +2,7 @@ import React from "react";
 import { mutate as globalMutate } from "swr";
 import {
   storiesControllerRemove,
+  storiesControllerRequestDeletion,
   storiesControllerCreate,
   storiesControllerUpdate,
   storiesControllerFindOne,
@@ -32,27 +33,66 @@ export function useDeleteStory() {
   const [isDeleting, setIsDeleting] = React.useState(false);
   const [error, setError] = React.useState<Error | null>(null);
 
-  const deleteStory = async (storyId: string): Promise<boolean> => {
+  const deleteStory = async (
+    storyId: string,
+    options?: { isDraft?: boolean; reason?: string },
+  ): Promise<boolean> => {
     setIsDeleting(true);
     setError(null);
 
-    try {
-      await storiesControllerRemove({
+    const submitDeletionRequest = async () => {
+      const reqRes: any = await storiesControllerRequestDeletion({
         path: { id: storyId },
+        body: options?.reason ? { reason: options.reason } : {},
+        throwOnError: true,
       });
-
+      if (reqRes?.error) {
+        throw reqRes.error;
+      }
       showToast({
         type: "success",
-        message: "Story deleted successfully!",
+        message:
+          "Deletion request sent for admin review. It will remain hidden while under review.",
       });
-      return true;
+    };
+
+    try {
+      if (options?.isDraft === false) {
+        await submitDeletionRequest();
+        return true;
+      }
+
+      try {
+        const res: any = await storiesControllerRemove({
+          path: { id: storyId },
+          throwOnError: true,
+        });
+        if (res?.error) {
+          throw res.error;
+        }
+        showToast({
+          type: "success",
+          message: "Story deleted successfully!",
+        });
+        return true;
+      } catch (removeErr: any) {
+        const removeMessage = getApiErrorMessage(removeErr, "");
+        if (/draft/i.test(removeMessage) && /deletion review/i.test(removeMessage)) {
+          await submitDeletionRequest();
+          return true;
+        }
+        throw removeErr;
+      }
     } catch (err) {
-      const error =
-        err instanceof Error ? err : new Error("Failed to delete story");
+      const errorMessage = getApiErrorMessage(
+        err,
+        "Failed to delete story. Please try again.",
+      );
+      const error = new Error(errorMessage);
       setError(error);
       showToast({
         type: "error",
-        message: "Failed to delete story. Please try again.",
+        message: errorMessage,
       });
       return false;
     } finally {

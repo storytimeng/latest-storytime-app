@@ -105,6 +105,7 @@ const PenView = () => {
   const [storyToDelete, setStoryToDelete] = useState<{
     id: string | number;
     title: string;
+    isDraft: boolean;
   } | null>(null);
   const deleteCountdown = useRef(5);
   const countdownInterval = useRef<NodeJS.Timeout | null>(null);
@@ -172,7 +173,11 @@ const PenView = () => {
   const handleDeleteStory = (storyId: string | number) => {
     const story = filteredStories.find((s: ExtendedStory) => s.id === storyId);
     if (story) {
-      setStoryToDelete({ id: storyId, title: (story as ExtendedStory).title });
+      setStoryToDelete({
+        id: storyId,
+        title: (story as ExtendedStory).title,
+        isDraft: storyStatusKind(story) === "draft",
+      });
       deleteCountdown.current = 5;
       setCountdownDisplay(5);
       setCanDelete(false);
@@ -208,12 +213,17 @@ const PenView = () => {
 
   const confirmDelete = async () => {
     if (storyToDelete) {
-      const success = await deleteStory(String(storyToDelete.id));
+      const deletedId = String(storyToDelete.id);
+      const success = await deleteStory(deletedId, {
+        isDraft: storyToDelete.isDraft,
+      });
 
       if (success) {
-        // Optimistically update the UI by refetching stories
-        mutate();
-        console.log("✅ Story deleted and list refreshed");
+        const nextStories = (stories ?? []).filter(
+          (s: ExtendedStory) => String(s.id) !== deletedId,
+        );
+        penCache.writeBack(nextStories);
+        await mutate(nextStories, { revalidate: true });
       }
 
       setIsDeleteModalOpen(false);
@@ -529,7 +539,9 @@ const PenView = () => {
               &rdquo;?
             </p>
             <p className="mt-4 font-medium text-red-600 text-sm text-center">
-              This action cannot be undone.
+              {storyToDelete?.isDraft
+                ? "This action cannot be undone."
+                : "Your story will be hidden immediately and submitted for admin deletion review."}
             </p>
           </ModalBody>
 
