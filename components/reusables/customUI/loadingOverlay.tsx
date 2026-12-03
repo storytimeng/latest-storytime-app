@@ -24,7 +24,7 @@ export default function LoadingOverlay() {
   };
 
   return (
-    <div className="fixed inset-0 bg-[#101010CC] flex flex-col items-center justify-center z-50 px-6">
+    <div className="fixed inset-0 bg-[#101010CC] flex flex-col items-center justify-center z-[9999] px-6">
       {/* Spinner */}
       <div className="w-8 h-8 mb-4">
         <svg

@@ -241,11 +241,21 @@ const PenView = () => {
     router.push(rewriteForCapacitor(`/story/${storyId}`));
   };
 
-  // Empty State Component (when user has no stories at all)
-  const EmptyState = () => (
+  // Empty State renderer (when user has no stories at all)
+  const renderEmptyState = () => (
     <div className="relative mx-auto max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl min-h-screen bg-accent-shade-1">
-      {/* Library Button */}
-      <div className="top-4 right-4 z-10 absolute">
+      {/* Library & Deletion Requests Buttons */}
+      <div className="top-4 right-4 z-10 absolute flex items-center gap-2">
+        {pendingCount > 0 && (
+          <Button
+            className={`bg-accent-shade-2 text-primary-colour border border-light-grey-2 px-3 rounded-full text-[10px] ${Magnetik_Regular.className}`}
+            size="sm"
+            onPress={() => setIsDeletionHistoryOpen(true)}
+          >
+            <Trash2 className="w-3 h-3" />
+            Deletion Requests ({pendingCount})
+          </Button>
+        )}
         <Button
           className={`bg-primary-shade-6 text-universal-white px-4 rounded-full text-[10px] ${Magnetik_Regular.className}`}
           size="sm"
@@ -288,8 +298,8 @@ const PenView = () => {
     </div>
   );
 
-  // My Stories Preview Component (when user has stories but not in "see all" view)
-  const MyStoriesPreview = () => (
+  // My Stories Preview renderer (when user has stories but not in "see all" view)
+  const renderMyStoriesPreview = () => (
     <div className="space-y-6">
       {/* Create New Story Button */}
       <div className="pt-8">
@@ -364,8 +374,8 @@ const PenView = () => {
     </div>
   );
 
-  // Full Stories List Component (when "See all" is clicked - with library-style underline tabs)
-  const AllStoriesView = () => (
+  // Full Stories List renderer (when "See all" is clicked - with library-style underline tabs)
+  const renderAllStoriesView = () => (
     <div className="space-y-6">
       {/* Tabs */}
       <div className="flex gap-6 border-light-grey-2 border-b overflow-x-auto no-scrollbar">
@@ -426,7 +436,35 @@ const PenView = () => {
   }
 
   if (!hasStories) {
-    return <EmptyState />;
+    return (
+      <>
+        {renderEmptyState()}
+        <DeleteStoryModal
+          isOpen={isDeleteModalOpen}
+          story={storyToDelete}
+          isDeleting={isDeleting}
+          canDelete={canDelete}
+          countdownDisplay={countdownDisplay}
+          onCancel={cancelDelete}
+          onConfirm={confirmDelete}
+        />
+        <DeletionRequestsModal
+          isOpen={isDeletionHistoryOpen}
+          onClose={() => setIsDeletionHistoryOpen(false)}
+          onRequestAgain={(story) => {
+            setStoryToDelete({
+              id: story.id,
+              title: story.title,
+              isDraft: normalizeStoryStatus(story.storyStatus) === "draft",
+            });
+            deleteCountdown.current = 5;
+            setCountdownDisplay(5);
+            setCanDelete(false);
+            setIsDeleteModalOpen(true);
+          }}
+        />
+      </>
+    );
   }
 
   if (showAllStories) {
@@ -450,7 +488,7 @@ const PenView = () => {
           </div>
 
           {/* Full Stories View with Tabs */}
-          <AllStoriesView />
+          {renderAllStoriesView()}
         </div>
 
         <DeleteStoryModal
@@ -485,7 +523,7 @@ const PenView = () => {
     <>
       <div className="mx-auto px-4 md:px-6 lg:px-8 pb-20 md:pb-6 max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl min-h-screen bg-accent-shade-1">
         {/* Main Content - My Stories Preview */}
-        <MyStoriesPreview />
+        {renderMyStoriesPreview()}
       </div>
 
       <DeleteStoryModal

@@ -54,7 +54,7 @@ export default function AuthView() {
         </div>
 
         {/* Divider */}
-        <div className="flex items-center invisible my-4">
+        <div className="hidden items-center my-4">
           <div className="flex-1 border-t border-light-grey-1"></div>
           <div className="px-4 body-text-small-regular text-[#708090] body-text-small-auto-regular">
             or
@@ -65,7 +65,7 @@ export default function AuthView() {
         <Button
           variant="google"
           startContent={<div className="w-5 h-5 rounded bg-grey-1"></div>}
-          className="invisible"
+          className="hidden"
         >
           Continue with Google
         </Button>

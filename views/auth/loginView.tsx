@@ -261,7 +261,7 @@ export default function LoginView({ onSuccess, onSwitchView }: LoginViewProps) {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="mb-[4.125rem] body-text-big-bold-auto text-primary-colour text-center">
+      <div className="mb-8 body-text-big-bold-auto text-primary-colour text-center">
         Login to continue to Storytime
       </div>
       {/* Form */}
@@ -339,35 +339,20 @@ export default function LoginView({ onSuccess, onSwitchView }: LoginViewProps) {
         </div>
       </form>
 
-      <div className="invisible flex items-center my-5">
-        <div className="flex-1 border-accent-color border-t"></div>
-        <div className="px-4 body-text-small-auto-regular body-text-small-regular text-[#708090]">
-          or
-        </div>
-        <div className="flex-1 border-accent-color border-t"></div>
-      </div>
-
-      <div className="space-y-3">
+      <div className="mt-6">
         <Button
-          variant="google"
-          startContent={<div className="bg-grey-1 rounded w-5 h-5"></div>}
-          className="invisible"
+          variant="large"
+          onPress={() => {
+            const isValid = validateForm();
+            if (isValid) {
+              handleSubmit();
+            }
+          }}
+          type="button"
         >
-          Continue with Google
+          Continue
         </Button>
       </div>
-      <Button
-        variant="large"
-        onPress={() => {
-          const isValid = validateForm();
-          if (isValid) {
-            handleSubmit();
-          }
-        }}
-        type="button"
-      >
-        Continue
-      </Button>
 
       {/* Signup Link */}
       <div className="mt-4 text-center">
