@@ -131,7 +131,7 @@ const FormField: React.FC<FormFieldProps> = (props) => {
         minLength={minLen}
         maxLength={maxLen}
         disabled={disabled}
-        value={value ? String(value) : undefined}
+        value={value !== undefined && value !== null ? String(value) : ""}
       />
       {/* Custom error message with icon */}
       {isInvalid && errorMessage && getErrorMessage()}
