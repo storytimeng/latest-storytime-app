@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { ModalHeader, ModalBody } from "@heroui/modal";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { useUserAchievements } from "@/src/hooks/useUserAchievements";
+import { useApiUserStats } from "@/src/hooks/useApiUserStats";
 import { Skeleton } from "@heroui/skeleton";
 import { ChevronLeft, Lock, Download, Award } from "lucide-react";
 import { Button } from "@heroui/button";
@@ -122,7 +123,10 @@ const BadgeCard = ({
 
 export const BadgesModal = () => {
   const { badges, isLoading } = useUserAchievements();
+  const { stats } = useApiUserStats();
   const [selectedBadge, setSelectedBadge] = useState<any>(null);
+
+  const storiesReadCount = Number(stats?.storiesRead ?? 0);
 
   const earnedBadges = Array.from(
     new Map(
@@ -142,6 +146,10 @@ export const BadgesModal = () => {
 
   const earnedIds = new Set(earnedBadges.map((b: any) => b.id));
   const upcomingBadges = BADGE_MILESTONES.filter((m) => !earnedIds.has(m.id));
+  const nextMilestone = upcomingBadges[0] ?? null;
+  const nextProgressPct = nextMilestone
+    ? Math.min(100, Math.round((storiesReadCount / nextMilestone.milestone) * 100))
+    : 100;
 
   if (isLoading) {
     return (
@@ -284,6 +292,34 @@ export const BadgesModal = () => {
         </p>
       </ModalHeader>
       <ModalBody className="py-4 overflow-y-auto max-h-[68vh] space-y-6">
+        {/* Progress toward next milestone */}
+        {nextMilestone && (
+          <div className="rounded-2xl border border-light-grey-2 bg-white p-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className={`text-xs text-primary-colour ${Magnetik_Bold.className}`}>
+                Next badge: {nextMilestone.name}
+              </p>
+              <span className={`text-[11px] text-complimentary-colour tabular-nums ${Magnetik_Medium.className}`}>
+                {Math.min(storiesReadCount, nextMilestone.milestone).toLocaleString()} /{" "}
+                {nextMilestone.milestone.toLocaleString()} stories
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-light-grey-2 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-complimentary-colour transition-all duration-300"
+                style={{ width: `${nextProgressPct}%` }}
+              />
+            </div>
+            <p className={`text-[11px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+              {nextMilestone.milestone > storiesReadCount
+                ? `Read ${(nextMilestone.milestone - storiesReadCount).toLocaleString()} more ${
+                    nextMilestone.milestone - storiesReadCount === 1 ? "story" : "stories"
+                  } to unlock.`
+                : "Milestone reached! Complete a verified read to claim."}
+            </p>
+          </div>
+        )}
+
         {earnedBadges.length > 0 ? (
           <div>
             <h3

@@ -2,11 +2,23 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import useSWR from "swr";
-import { MessageCircle, HardDrive, Trash2 } from "lucide-react";
+import { Link } from "@/components/AppLink";
+import {
+  Bookmark,
+  Heart,
+  History,
+  HardDrive,
+  Trash2,
+  Crown,
+  BookOpen,
+  ChevronRight,
+} from "lucide-react";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
-import { StoryCard, OfflineAwareStoryCard } from "@/components/reusables";
+import { OfflineAwareStoryCard } from "@/components/reusables";
+import { StoryCoverImage } from "@/components/reusables/customUI";
 import { useReadingHistory } from "@/src/hooks/useReadingHistory";
 import { useOfflineStories } from "@/src/hooks/useOfflineStories";
+import { usePremiumFeatures } from "@/src/hooks/usePremiumFeatures";
 import { formatBytes } from "@/lib/offline/db";
 import { usersControllerGetAllReadingProgress } from "@/src/client/sdk.gen";
 import { useSearchParams } from "next/navigation";
@@ -16,19 +28,23 @@ import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { ensureValidToken } from "@/src/lib/tokenManager";
 import { getApiBaseUrl } from "@/src/lib/apiBase";
 import { StoryGridSkeleton } from "@/components/skeletons/AppSkeletons";
+import { Skeleton } from "@heroui/skeleton";
 
-type LibraryTab = "library" | "liked" | "downloads";
+type LibraryTab = "saved" | "history" | "liked" | "downloads";
 
 function resolveTabParam(tabParam: string | null): LibraryTab {
   const normalized = tabParam?.trim().toLowerCase();
   if (normalized === "downloads") return "downloads";
   if (normalized === "liked") return "liked";
-  return "library";
+  if (normalized === "saved" || normalized === "bookmarks") return "saved";
+  if (normalized === "history" || normalized === "library") return "history";
+  return "saved";
 }
 
 const NewLibraryView = () => {
   useAuthGate(true);
   const isOnline = useOnlineStatus();
+  const { isPremium } = usePremiumFeatures();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
 
@@ -38,17 +54,16 @@ const NewLibraryView = () => {
   const [page, setPage] = useState(1);
   const observerTarget = useRef<HTMLDivElement>(null);
 
-  // Update tab if URL param changes
   useEffect(() => {
     setActiveTab(resolveTabParam(tabParam));
   }, [tabParam]);
 
-  // Fetch reading history with pagination
-  const { history, isLoading, totalPages } = useReadingHistory(page, 20);
+  // Reading history (used for History tab + Continue Reading banner)
+  const { history, isLoading: isLoadingHistory, totalPages } = useReadingHistory(page, 20);
 
-  // Fetch reading progress once via SWR (deduped) and unwrap { progress: [...] }
+  // Reading progress map
   const { data: readingProgress = {} } = useSWR<Record<string, number>>(
-    activeTab === "library" && isOnline ? "/users/reading-progress?limit=100" : null,
+    isOnline ? "/users/reading-progress?limit=100" : null,
     async () => {
       const response = await usersControllerGetAllReadingProgress({
         query: { page: 1, limit: 100 },
@@ -72,7 +87,27 @@ const NewLibraryView = () => {
     { revalidateOnFocus: false },
   );
 
-  // Fetch liked stories when Liked tab is active
+  // Saved / bookmarked stories (separate from Likes & History!)
+  const { data: savedStoriesData = [], isLoading: isLoadingSaved } = useSWR<any[]>(
+    activeTab === "saved" && isOnline ? "/stories/saved-library" : null,
+    async () => {
+      const token = await ensureValidToken();
+      if (!token) return [];
+      const res = await fetch(
+        `${getApiBaseUrl()}/stories/saved-library?page=1&limit=50`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      if (!res.ok) return [];
+      const json = await res.json();
+      const stories = json?.data?.stories ?? json?.stories ?? [];
+      return Array.isArray(stories) ? stories : [];
+    },
+    { revalidateOnFocus: false },
+  );
+
+  // Liked stories
   const { data: likedStoriesData = [], isLoading: isLoadingLiked } = useSWR<any[]>(
     activeTab === "liked" && isOnline ? "/users/liked-stories" : null,
     async () => {
@@ -92,7 +127,7 @@ const NewLibraryView = () => {
     { revalidateOnFocus: false },
   );
 
-  // Fetch downloaded stories from IndexedDB
+  // Offline downloads from IndexedDB
   const {
     offlineStories,
     isLoading: isLoadingOffline,
@@ -100,27 +135,8 @@ const NewLibraryView = () => {
     deleteOfflineStory,
   } = useOfflineStories();
 
-  // Map reading history to library story format
-  const libraryStories = history.map((item: any) => {
-    const story = item.story;
-
-    // Fallback for null story (e.g. deleted stories)
-    if (!story) {
-      return {
-        id: item.storyId || `deleted-${item.id}`,
-        title: "Unavailable Story",
-        description: "This story is no longer available.",
-        imageUrl: "/images/storytime-fallback.png",
-        coverImage: "/images/storytime-fallback.png",
-        author: { penName: "Former Author" },
-        genres: [],
-        status: "deleted",
-        progress: 0,
-        isDeleted: true,
-      };
-    }
-
-    return {
+  const mapStory = useCallback(
+    (story: any) => ({
       id: story.id,
       title: story.title,
       description: story.description,
@@ -129,133 +145,238 @@ const NewLibraryView = () => {
       author: story.author,
       genres: story.genres || [],
       status: story.storyStatus,
+      storyStatus: story.storyStatus,
+      likeCount: story.likeCount ?? 0,
+      commentCount: story.commentCount ?? 0,
+      viewCount: story.viewCount ?? 0,
       progress: readingProgress[story.id] || 0,
-    };
-  });
+    }),
+    [readingProgress],
+  );
 
-  // Map offline stories to match library story format for StoryCard
-  // Map offline stories to match library story format for StoryCard
-  const downloadedStories = offlineStories.map((offline) => ({
-    id: offline.id,
-    title: offline.title,
-    description: offline.description,
-    imageUrl: offline.coverImage,
-    coverImage: offline.coverImage,
-    coverImageBlob: offline.coverImageBlob, // NEW — carried through for offline rendering
-    author: offline.author,
-    genres: offline.genres,
-    status: offline.status,
-    ...offline.metadata,
-  }));
+  const historyStories = useMemo(
+    () =>
+      history.map((item: any) => {
+        const story = item.story;
+        if (!story) {
+          return {
+            id: item.storyId || `deleted-${item.id}`,
+            title: "Unavailable Story",
+            description: "This story is no longer available.",
+            imageUrl: "/images/storytime-fallback.png",
+            coverImage: "/images/storytime-fallback.png",
+            author: { penName: "Former Author" },
+            genres: [],
+            status: "deleted",
+            progress: 0,
+            isDeleted: true,
+          };
+        }
+        return {
+          ...mapStory(story),
+          lastReadAt: item.lastReadAt || item.updatedAt,
+        };
+      }),
+    [history, mapStory],
+  );
+
+  const savedStories = useMemo(
+    () => savedStoriesData.map(mapStory),
+    [savedStoriesData, mapStory],
+  );
 
   const likedStories = useMemo(
+    () => likedStoriesData.map(mapStory),
+    [likedStoriesData, mapStory],
+  );
+
+  const downloadedStories = useMemo(
     () =>
-      likedStoriesData.map((story: any) => ({
-        id: story.id,
-        title: story.title,
-        description: story.description,
-        imageUrl: story.imageUrl,
-        coverImage: story.imageUrl,
-        author: story.author,
-        genres: story.genres || [],
-        status: story.storyStatus,
-        storyStatus: story.storyStatus,
-        likeCount: story.likeCount ?? 0,
-        commentCount: story.commentCount ?? 0,
-        viewCount: story.viewCount ?? 0,
-        progress: readingProgress[story.id] || 0,
+      offlineStories.map((offline) => ({
+        id: offline.id,
+        title: offline.title,
+        description: offline.description,
+        imageUrl: offline.coverImage,
+        coverImage: offline.coverImage,
+        coverImageBlob: offline.coverImageBlob,
+        author: offline.author,
+        genres: offline.genres,
+        status: offline.status,
+        ...offline.metadata,
       })),
-    [likedStoriesData, readingProgress],
+    [offlineStories],
+  );
+
+  // Most recent readable story for Continue Reading banner
+  const continueStory = useMemo(
+    () => historyStories.find((s: any) => !s.isDeleted && s.id),
+    [historyStories],
   );
 
   const currentStories =
-    activeTab === "library"
-      ? libraryStories
-      : activeTab === "liked"
-        ? likedStories
-        : downloadedStories;
+    activeTab === "saved"
+      ? savedStories
+      : activeTab === "history"
+        ? historyStories
+        : activeTab === "liked"
+          ? likedStories
+          : downloadedStories;
 
-  // Infinite scroll handler
+  const isCurrentTabLoading =
+    (activeTab === "saved" && isLoadingSaved && isOnline) ||
+    (activeTab === "history" && isLoadingHistory && page === 1 && isOnline) ||
+    (activeTab === "liked" && isLoadingLiked && isOnline) ||
+    (activeTab === "downloads" && isLoadingOffline);
+
+  // Infinite scroll for History tab
   const handleObserver = useCallback(
     (entries: IntersectionObserverEntry[]) => {
       const [target] = entries;
-      if (target.isIntersecting && !isLoading && page < totalPages) {
+      if (target.isIntersecting && !isLoadingHistory && page < totalPages) {
         setPage((prev) => prev + 1);
       }
     },
-    [isLoading, page, totalPages],
+    [isLoadingHistory, page, totalPages],
   );
 
   useEffect(() => {
     const element = observerTarget.current;
-    const option = { threshold: 0 };
-
-    const observer = new IntersectionObserver(handleObserver, option);
+    const observer = new IntersectionObserver(handleObserver, { threshold: 0 });
     if (element) observer.observe(element);
-
     return () => {
       if (element) observer.unobserve(element);
     };
   }, [handleObserver]);
 
+  const tabs: Array<{
+    id: LibraryTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: "saved", label: "Saved", icon: Bookmark },
+    { id: "history", label: "History", icon: History },
+    { id: "liked", label: "Liked", icon: Heart },
+    { id: "downloads", label: "Downloads", icon: HardDrive },
+  ];
+
   return (
     <div className="pb-20 md:pb-6 min-h-screen bg-accent-shade-1">
-      {/* Tabs */}
-      <div className="px-4 md:px-6 lg:px-8 pt-5 pb-4">
-        <div className="flex gap-8">
-          <button
-            onClick={() => setActiveTab("library")}
-            className={`pb-3 text-sm relative ${
-              activeTab === "library"
-                ? `text-complimentary-colour ${Magnetik_Bold.className}`
-                : `text-primary-shade-3 ${Magnetik_Regular.className}`
-            }`}
-          >
-            My Library
-            {activeTab === "library" && (
-              <div className="right-0 bottom-0 left-0 absolute bg-complimentary-colour rounded-full h-1" />
-            )}
-          </button>
-          <button
-            onClick={() => setActiveTab("liked")}
-            className={`pb-3 text-sm relative ${
-              activeTab === "liked"
-                ? `text-complimentary-colour ${Magnetik_Bold.className}`
-                : `text-primary-shade-3 ${Magnetik_Regular.className}`
-            }`}
-          >
-            Liked
-            {activeTab === "liked" && (
-              <div className="right-0 bottom-0 left-0 absolute bg-complimentary-colour rounded-full h-1" />
-            )}
-          </button>
-          <button
-            onClick={() => setActiveTab("downloads")}
-            className={`pb-3 text-sm relative ${
-              activeTab === "downloads"
-                ? `text-complimentary-colour ${Magnetik_Bold.className}`
-                : `text-primary-shade-3 ${Magnetik_Regular.className}`
-            }`}
-          >
-            My Downloads
-            {activeTab === "downloads" && (
-              <div className="right-0 bottom-0 left-0 absolute bg-complimentary-colour rounded-full h-1" />
-            )}
-          </button>
+      {/* Header + Go Premium / Manage Subscription */}
+      <div className="flex items-center justify-between gap-3 px-4 md:px-6 lg:px-8 pt-5 pb-3">
+        <div>
+          <h1 className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}>
+            Library
+          </h1>
+          <p className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}>
+            Your saved books, reading history, and offline copies
+          </p>
+        </div>
+
+        <Link
+          href="/premium"
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs transition-colors shrink-0 ${Magnetik_Medium.className} ${
+            isPremium
+              ? "bg-primary-colour/10 text-primary-colour hover:bg-primary-colour/15"
+              : "bg-complimentary-colour text-white hover:opacity-90 shadow-sm"
+          }`}
+        >
+          <Crown className="w-3.5 h-3.5" />
+          <span>{isPremium ? "My Premium" : "Go Premium"}</span>
+        </Link>
+      </div>
+
+      {/* Continue Reading Banner */}
+      {isOnline && (
+        <div className="px-4 md:px-6 lg:px-8 pb-3">
+          {isLoadingHistory && !continueStory ? (
+            <Skeleton className="h-20 w-full rounded-2xl" />
+          ) : continueStory ? (
+            <Link
+              href={`/story/${continueStory.id}/read`}
+              className="flex items-center gap-3 rounded-2xl border border-light-grey-2 bg-white p-3 shadow-sm hover:border-complimentary-colour/60 transition-colors"
+            >
+              <div className="relative w-12 h-16 rounded-lg overflow-hidden shrink-0">
+                <StoryCoverImage
+                  src={continueStory.imageUrl}
+                  alt={continueStory.title}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p
+                  className={`text-[10px] uppercase tracking-wider text-complimentary-colour ${Magnetik_Bold.className}`}
+                >
+                  Continue Reading
+                </p>
+                <p
+                  className={`text-sm text-primary-colour truncate ${Magnetik_Bold.className}`}
+                >
+                  {continueStory.title}
+                </p>
+                <div className="flex items-center gap-2 mt-1">
+                  <div className="flex-1 h-1.5 rounded-full bg-light-grey-2 overflow-hidden max-w-[140px]">
+                    <div
+                      className="h-full bg-complimentary-colour rounded-full"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, continueStory.progress || 0))}%`,
+                      }}
+                    />
+                  </div>
+                  <span
+                    className={`text-[11px] text-primary-shade-4 tabular-nums ${Magnetik_Regular.className}`}
+                  >
+                    {continueStory.progress > 0
+                      ? `${Math.round(continueStory.progress)}% read`
+                      : "Resume"}
+                  </span>
+                </div>
+              </div>
+              <span className="flex items-center justify-center w-9 h-9 rounded-full bg-complimentary-colour/10 text-complimentary-colour shrink-0">
+                <ChevronRight className="w-5 h-5" />
+              </span>
+            </Link>
+          ) : null}
+        </div>
+      )}
+
+      {/* Tabs: Saved | History | Liked | Downloads */}
+      <div className="px-4 md:px-6 lg:px-8 pb-4 overflow-x-auto no-scrollbar">
+        <div className="flex gap-5 border-b border-light-grey-2 min-w-max">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 pb-3 text-sm relative transition-colors whitespace-nowrap ${
+                  active
+                    ? `text-complimentary-colour ${Magnetik_Bold.className}`
+                    : `text-primary-shade-3 hover:text-primary-colour ${Magnetik_Regular.className}`
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+                {active && (
+                  <div className="right-0 bottom-0 left-0 absolute bg-complimentary-colour rounded-full h-0.5" />
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Offline Indicator for Library / Liked Tabs */}
-      {(activeTab === "library" || activeTab === "liked") && !isOnline && (
+      {/* Offline Indicator */}
+      {activeTab !== "downloads" && !isOnline && (
         <div className="px-4">
           <OfflineIndicator />
         </div>
       )}
 
       {/* Loading State */}
-      {((isLoading && activeTab === "library" && page === 1 && isOnline) ||
-        (isLoadingLiked && activeTab === "liked" && isOnline) ||
-        (isLoadingOffline && activeTab === "downloads")) && (
+      {isCurrentTabLoading && (
         <div className="px-4">
           <StoryGridSkeleton count={6} />
         </div>
@@ -299,10 +420,7 @@ const NewLibraryView = () => {
         )}
 
       {/* Stories Grid */}
-      {/* Show grid when: (library/liked tab + online + not loading) OR (downloads tab + not loading offline) */}
-      {((activeTab === "library" && isOnline && !(isLoading && page === 1)) ||
-        (activeTab === "liked" && isOnline && !isLoadingLiked) ||
-        (activeTab === "downloads" && !isLoadingOffline)) && (
+      {!isCurrentTabLoading && (activeTab === "downloads" || isOnline) && (
         <div className="px-4">
           {currentStories.length > 0 ? (
             <>
@@ -311,17 +429,19 @@ const NewLibraryView = () => {
                   <div key={story.id} className="relative">
                     <OfflineAwareStoryCard
                       story={story}
-                      hideStats={activeTab === "library"}
+                      hideStats={activeTab === "history" || activeTab === "saved"}
                       isOffline={activeTab === "downloads" && !isOnline}
                     />
                     {activeTab === "downloads" && (
                       <button
+                        type="button"
+                        aria-label={`Remove ${story.title} download`}
                         onClick={async (e) => {
                           e.preventDefault();
                           e.stopPropagation();
                           await deleteOfflineStory(story.id);
                         }}
-                        className="top-2 right-2 z-10 absolute bg-red-500 hover:bg-red-600 shadow-lg p-2 rounded-full text-white transition-colors"
+                        className="top-2 right-2 z-20 absolute bg-red-500 hover:bg-red-600 shadow-lg p-2 rounded-full text-white transition-colors"
                         title="Remove download"
                       >
                         <Trash2 size={14} />
@@ -331,8 +451,7 @@ const NewLibraryView = () => {
                 ))}
               </div>
 
-              {/* Infinite scroll trigger */}
-              {activeTab === "library" && page < totalPages && (
+              {activeTab === "history" && page < totalPages && (
                 <div ref={observerTarget} className="flex justify-center py-4">
                   <div className="border-complimentary-colour border-b-2 rounded-full w-6 h-6 animate-spin"></div>
                 </div>
@@ -341,26 +460,36 @@ const NewLibraryView = () => {
           ) : (
             <div className="flex flex-col justify-center items-center px-4 py-16">
               <div className="flex justify-center items-center bg-complimentary-colour/10 mb-4 rounded-full w-20 h-20">
-                <MessageCircle className="w-10 h-10 text-complimentary-colour" />
+                <BookOpen className="w-10 h-10 text-complimentary-colour" />
               </div>
               <h3
                 className={`text-sm text-primary-colour text-center mb-2 ${Magnetik_Medium.className}`}
               >
-                {activeTab === "library"
-                  ? "No stories in library"
-                  : activeTab === "liked"
-                    ? "No liked stories yet"
-                    : "No downloaded stories"}
+                {activeTab === "saved"
+                  ? "No saved stories yet"
+                  : activeTab === "history"
+                    ? "No reading history yet"
+                    : activeTab === "liked"
+                      ? "No liked stories yet"
+                      : "No downloaded stories"}
               </h3>
               <p
                 className={`text-xs text-primary-shade-4 text-center mb-6 ${Magnetik_Regular.className}`}
               >
-                {activeTab === "library"
-                  ? "Start reading stories to build your library!"
-                  : activeTab === "liked"
-                    ? "Stories you like will appear here!"
-                    : "Download stories to read them offline anytime!"}
+                {activeTab === "saved"
+                  ? "Tap the Bookmark icon on any story to save it here."
+                  : activeTab === "history"
+                    ? "Stories you read will appear here automatically."
+                    : activeTab === "liked"
+                      ? "Stories you like will appear here."
+                      : "Download stories to read them offline anytime."}
               </p>
+              <Link
+                href="/home"
+                className={`rounded-full bg-primary-colour text-white px-5 py-2.5 text-xs ${Magnetik_Medium.className}`}
+              >
+                Browse stories
+              </Link>
             </div>
           )}
         </div>

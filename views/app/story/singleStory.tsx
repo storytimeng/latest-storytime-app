@@ -1205,7 +1205,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 z-[1] bg-gradient-to-t from-0% via-8% to-15% to-transparent from-accent-shade-1 via-accent-shade-1/70 pointer-events-none" />
+        <div className="z-[1] absolute inset-0 bg-gradient-to-t from-0% via-8% to-15% to-transparent from-accent-shade-1 via-accent-shade-1/70 pointer-events-none" />
 
         <div className="top-0 right-0 left-0 z-20 absolute px-4 pt-6">
           <div className="flex justify-between items-center">
@@ -1224,6 +1224,8 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                   <Check size={24} className="text-green-400" />
                 </div>
               ) : !isSingleStory ? (
+                downloadedContentIds.size > 0 &&
+                contentList.length > 0 &&
                 remainingCount === 0 ? (
                   <div
                     className="flex justify-center items-center bg-black/30 backdrop-blur-md p-2 rounded-full"
@@ -1411,7 +1413,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           <button
             type="button"
             onClick={() => handleStartReading(undefined, "read")}
-            className="flex-1 flex justify-center items-center gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 py-3.5 px-5 rounded-full font-bold text-white text-sm sm:text-base active:scale-[0.98] transition-all"
+            className="flex flex-1 justify-center items-center gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 px-5 py-3.5 rounded-full font-bold text-white text-sm sm:text-base active:scale-[0.98] transition-all"
           >
             <BookOpen size={18} />
             <span>
@@ -1436,7 +1438,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
               type="button"
               onClick={() => handleStartReading(undefined, "listen")}
               aria-label="Listen to this story"
-              className="flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-full border border-primary/20 bg-white/70 hover:bg-white text-primary font-semibold text-sm active:scale-[0.98] transition-all shrink-0"
+              className="flex justify-center items-center gap-1.5 bg-white/70 hover:bg-white px-4 py-3.5 border border-primary/20 rounded-full font-semibold text-primary text-sm active:scale-[0.98] transition-all shrink-0"
             >
               <Headphones size={18} className="text-complimentary-colour" />
               <span>Listen</span>
@@ -1477,7 +1479,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           <div className="flex items-center gap-1.5 bg-white/50 px-2 py-1 rounded-md">
             <Star size={12} className="fill-current text-yellow-500" />
             <span className="font-medium text-primary">
-              {starRating.toFixed(1)}
+              {totalRatings > 0 ? starRating.toFixed(1) : "No ratings yet"}
             </span>
           </div>
           {effectiveStory.genres?.[0] && (
@@ -1987,12 +1989,12 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
         {activeTab === "reviews" && !usingOfflineFallback && (
           <div className="space-y-8">
             <div className="flex items-center gap-4 bg-white/5 mb-6 p-6 rounded-2xl">
-              <div className="font-bold text-primary text-5xl">
-                {starRating.toFixed(1)}
+              <div className="font-bold text-primary text-3xl sm:text-5xl">
+                {totalRatings > 0 ? starRating.toFixed(1) : "—"}
               </div>
               <div className="space-y-2">
                 <p className="font-semibold text-primary/60 text-xs uppercase tracking-wide">
-                  Rate this story
+                  {totalRatings > 0 ? "Reader rating" : "No ratings yet"}
                 </p>
                 <div
                   className={cn(
@@ -2042,7 +2044,11 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                   })}
                 </div>
                 <p className="font-medium text-primary/50 text-sm">
-                  {totalRatings} {totalRatings === 1 ? "rating" : "ratings"} · {displayCommentCount} reviews
+                  {totalRatings > 0
+                    ? `${totalRatings} ${totalRatings === 1 ? "rating" : "ratings"}`
+                    : "No ratings yet"}{" "}
+                  · {displayCommentCount}{" "}
+                  {displayCommentCount === 1 ? "comment" : "comments"}
                   {userRating
                     ? ` · Your rating: ${userRating}/5 (tap a star to update)`
                     : " · Tap a star to rate"}
