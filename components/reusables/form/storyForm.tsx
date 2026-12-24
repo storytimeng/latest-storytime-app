@@ -27,6 +27,7 @@ import { CollaboratorInput } from "./CollaboratorInput";
 import { cn } from "@/lib/utils";
 import { showToast } from "@/lib/showNotification";
 import { ErrorModal } from "@/components/reusables/modals/ErrorModal";
+import { OnlyOnStorytimeAgreementModal } from "@/components/reusables/modals/OnlyOnStorytimeAgreementModal";
 import { UPLOAD_PATHS } from "@/src/config/uploadPaths";
 import {
   STORY_BLURB_HELPER_TEXT,
@@ -419,6 +420,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
   const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [errorDetails, setErrorDetails] = useState<string | undefined>();
+  const [isAgreementOpen, setIsAgreementOpen] = useState(false);
 
   // Delete confirmation modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -1052,7 +1054,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
       {mode === "edit" &&
         !storyStructure.hasChapters &&
         !storyStructure.hasEpisodes && (
-          <div className="space-y-3 p-4 border border-gray-200 rounded-lg bg-white/60">
+          <div className="space-y-3 bg-white/60 p-4 border border-gray-200 rounded-lg">
             <label
               className={`text-primary-colour text-base block ${Magnetik_Medium.className}`}
             >
@@ -1295,27 +1297,45 @@ const StoryForm: React.FC<StoryFormProps> = ({
         </Select>
       </div>
 
+      {/* Only on Storytime vs Free Publishing Explanation (Checklist A.6) */}
+      <div className="space-y-2 bg-white p-3.5 border border-light-grey-2 rounded-xl text-xs">
+        <p className={`text-primary-colour ${Magnetik_Bold.className}`}>
+          Free Story vs. Only on Storytime
+        </p>
+        <p className={`text-primary-shade-4 leading-relaxed ${Magnetik_Regular.className}`}>
+          <strong>Free Story:</strong> Accessible in full to all registered readers at no cost.
+        </p>
+        <p className={`text-primary-shade-4 leading-relaxed ${Magnetik_Regular.className}`}>
+          <strong>Only on Storytime:</strong> Exclusive Premium story. Chapter 1 is a free preview; remaining chapters require Premium and are eligible for annual royalties under our exclusivity agreement.
+        </p>
+      </div>
+
       {/* Toggle Options */}
       <div className="space-y-4">
         {[
           { key: "goAnonymous", label: "Go anonymous" },
-          { key: "onlyOnStorytime", label: "Only on Storytime" },
+          { key: "onlyOnStorytime", label: "Only on Storytime (Exclusive Premium)" },
           { key: "trigger", label: "18+ Content" },
-          { key: "copyright", label: "Copyright" },
+          { key: "copyright", label: "Show copyright notice" },
         ].map(({ key, label }) => (
-          <div key={key} className="flex justify-between items-center">
+          <div key={key} className="flex justify-between items-center gap-3">
             <span
-              className={`text-primary-colour ${Magnetik_Regular.className}`}
+              className={`text-primary-colour text-sm ${Magnetik_Regular.className}`}
             >
               {label}
             </span>
             <Switch
               size="sm"
               color="warning"
+              aria-label={label}
               isSelected={formData[key as keyof StoryFormData] as boolean}
-              onValueChange={(value) =>
-                handleFieldChange(key as keyof StoryFormData, value)
-              }
+              onValueChange={(value) => {
+                if (key === "onlyOnStorytime" && value) {
+                  setIsAgreementOpen(true);
+                  return;
+                }
+                handleFieldChange(key as keyof StoryFormData, value);
+              }}
               classNames={{
                 wrapper: "group-data-[selected=true]:bg-primary-shade-6",
                 thumb: "group-data-[selected=true]:bg-universal-white",
@@ -1324,6 +1344,19 @@ const StoryForm: React.FC<StoryFormProps> = ({
           </div>
         ))}
       </div>
+
+      <OnlyOnStorytimeAgreementModal
+        isOpen={isAgreementOpen}
+        onClose={() => setIsAgreementOpen(false)}
+        onAccept={() => {
+          setIsAgreementOpen(false);
+          handleFieldChange("onlyOnStorytime", true);
+          showToast({
+            type: "success",
+            message: "Only on Storytime exclusivity agreement accepted.",
+          });
+        }}
+      />
 
       {/* Story Status */}
       <div>

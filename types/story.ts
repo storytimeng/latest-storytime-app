@@ -157,11 +157,17 @@ export const GENRES = [
 
 export const LANGUAGES = [
   "English",
-  "Spanish",
+  "Nigerian Pidgin",
+  "Yorùbá",
+  "Igbo",
+  "Hausa",
+  "Multilingual",
   "French",
+  "Spanish",
   "German",
   "Italian",
   "Portuguese",
+  "Other",
 ] as const;
 
 export const STATUSES = [

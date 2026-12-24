@@ -150,12 +150,12 @@ export function useStoryFormState({
   const validateForm = useCallback((): boolean => {
     const errors: Partial<Record<keyof StoryFormData, string>> = {};
 
-    const titleRegex = /^[a-zA-Z0-9\s.,'?!-]+$/;
+    const titleRegex = /^[\p{L}\p{N}\s.,'’"“”?!:;()—–\-\/&]+$/u;
     if (!formData.title.trim()) {
       errors.title = "Story title is required";
     } else if (!titleRegex.test(formData.title)) {
       errors.title =
-        "Title contains invalid characters. Only letters, numbers, spaces, and basic punctuation are allowed.";
+        "Title contains unsupported characters. Letters, accents, numbers, spaces, and standard punctuation (including em dashes) are allowed.";
     }
 
     // Description: 50-100 words

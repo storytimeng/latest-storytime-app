@@ -8,7 +8,10 @@ import {
   BookOpen,
   Library,
   Trash2,
+  Crown,
+  ChevronRight,
 } from "lucide-react";
+import { usePremiumFeatures } from "@/src/hooks/usePremiumFeatures";
 
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { StoryCard } from "@/components/reusables/customUI";
@@ -95,6 +98,7 @@ const PenView = () => {
     const qs = params.toString();
     router.replace(qs ? `/pen?${qs}` : "/pen", { scroll: false });
   };
+  const { isPremium } = usePremiumFeatures();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeletionHistoryOpen, setIsDeletionHistoryOpen] = useState(false);
   const [storyToDelete, setStoryToDelete] = useState<{
@@ -111,8 +115,12 @@ const PenView = () => {
 
   // Get current user profile
   const { user } = useUserProfile();
-  // Fetch stories from user's library
+  // Fetch stories from user's library (always revalidate on mount so newly saved drafts appear immediately)
   const { stories, isLoading, mutate } = useLibrary();
+
+  useEffect(() => {
+    void mutate();
+  }, [mutate]);
 
   // Mirror the live result into the state cache so a hard reload
   // / cold start lands on a populated list, not a spinner.
@@ -129,6 +137,20 @@ const PenView = () => {
       stories && stories.length > 0 ? stories : (penCache.cachedValue ?? []),
     [stories, penCache.cachedValue],
   );
+
+  // Most recently edited draft for the Resume Draft shortcut
+  const latestDraft = useMemo(() => {
+    if (!effectiveStories?.length) return null;
+    const drafts = effectiveStories.filter(
+      (s: ExtendedStory) => storyStatusKind(s) === "draft",
+    );
+    if (!drafts.length) return null;
+    return [...drafts].sort(
+      (a: ExtendedStory, b: ExtendedStory) =>
+        new Date(b.lastEdited || b.updatedAt || b.writingDate || 0).getTime() -
+        new Date(a.lastEdited || a.updatedAt || a.writingDate || 0).getTime(),
+    )[0];
+  }, [effectiveStories]);
 
   // Delete story hook
   const { deleteStory, isDeleting } = useDeleteStory();
@@ -300,15 +322,63 @@ const PenView = () => {
 
   // My Stories Preview renderer (when user has stories but not in "see all" view)
   const renderMyStoriesPreview = () => (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Write Dashboard Header + Go Premium */}
+      <div className="flex items-center justify-between pt-5">
+        <div>
+          <h1 className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}>
+            Write
+          </h1>
+          <p className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}>
+            Manage your drafts, published stories, and writing goals
+          </p>
+        </div>
+        <Button
+          size="sm"
+          className={`rounded-full px-3.5 text-xs ${Magnetik_Medium.className} ${
+            isPremium
+              ? "bg-primary-colour/10 text-primary-colour"
+              : "bg-complimentary-colour text-white"
+          }`}
+          onPress={() => router.push("/premium")}
+        >
+          <Crown className="w-3.5 h-3.5 mr-1" />
+          {isPremium ? "My Premium" : "Go Premium"}
+        </Button>
+      </div>
+
+      {/* Resume Draft Shortcut */}
+      {latestDraft && (
+        <button
+          type="button"
+          onClick={() => handleEditStory(latestDraft.id)}
+          className="w-full flex items-center justify-between gap-3 rounded-2xl border border-complimentary-colour/30 bg-[#FFF4E6] p-4 text-left hover:border-complimentary-colour transition-colors"
+        >
+          <div className="min-w-0">
+            <p className={`text-[10px] uppercase tracking-wider text-complimentary-colour ${Magnetik_Bold.className}`}>
+              Resume Draft
+            </p>
+            <p className={`text-sm text-[#361B17] truncate ${Magnetik_Bold.className}`}>
+              {latestDraft.title || "Untitled Draft"}
+            </p>
+            <p className={`text-[11px] text-[#6B573F] ${Magnetik_Regular.className}`}>
+              Saved draft · tap to continue editing
+            </p>
+          </div>
+          <span className="w-9 h-9 rounded-full bg-complimentary-colour text-white flex items-center justify-center shrink-0">
+            <ChevronRight className="w-5 h-5" />
+          </span>
+        </button>
+      )}
+
       {/* Create New Story Button */}
-      <div className="pt-8">
+      <div>
         <Button
           variant="bordered"
           className="bg-transparent hover:bg-complimentary-colour/5 border-2 border-complimentary-colour border-dashed w-full text-complimentary-colour"
           onPress={() => router.push("/new-story")}
         >
-          <div className="flex items-center gap-2 my-4">
+          <div className="flex items-center gap-2 my-3">
             <Plus className="w-5 h-5" />
             <span className={`text-base ${Magnetik_Regular.className}`}>
               Create a new story

@@ -19,7 +19,7 @@ const Navbar = () => {
   const navItems = [
     { path: "/home", icon: Home, label: "Home" },
     { path: "/library", icon: BookOpen, label: "Library" },
-    { path: "/pen", icon: PenTool, label: "Pen" },
+    { path: "/pen", icon: PenTool, label: "Write" },
   ];
 
   const isActive = (path: string) => {

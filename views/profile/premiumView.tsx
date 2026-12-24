@@ -23,20 +23,32 @@ import { showToast } from "@/lib/showNotification";
 
 const features = [
   {
+    icon: <Bookmark className="w-6 h-6 text-complimentary-colour" />,
+    title: "Exclusive Premium Stories",
+    description:
+      "Access full stories marked Only on Storytime. Enjoy the first-chapter free preview before unlocking the rest with Premium.",
+  },
+  {
     icon: <Volume2 className="w-6 h-6 text-complimentary-colour" />,
-    title: "Read with audio",
-    description: "Enjoy stories with audio.",
+    title: "Listen to Stories",
+    description:
+      "Enjoy studio-quality narration and listen to your favourite stories wherever and whenever you choose.",
   },
   {
     icon: <Download className="w-6 h-6 text-complimentary-colour" />,
-    title: "Download Stories",
-    description: "Download stories and read later.",
+    title: "Download for Offline Reading",
+    description:
+      "Download supported stories and keep reading even without an active internet connection.",
   },
-  {
-    icon: <Bookmark className="w-6 h-6 text-complimentary-colour" />,
-    title: "Read offline",
-    description: "Read stories offline on Storytime.",
-  },
+];
+
+const COMPARISON_ROWS = [
+  { feature: "Browse all stories & genres", free: "Yes", premium: "Yes" },
+  { feature: "Read Free stories in full", free: "Yes", premium: "Yes" },
+  { feature: "Only on Storytime Chapter 1 preview", free: "Yes", premium: "Yes" },
+  { feature: "Full Only on Storytime stories", free: "—", premium: "Included" },
+  { feature: "Natural voice narration", free: "—", premium: "Included" },
+  { feature: "Offline chapter downloads", free: "—", premium: "Included" },
 ];
 
 function formatExpiryDate(isoDate: string): string {
@@ -125,11 +137,17 @@ const PremiumView = () => {
             />
           </div>
 
-          <h1
-            className={`text-xl text-primary-colour ${Magnetik_SemiBold.className}`}
-          >
+          <p className="text-[11px] font-bold uppercase tracking-wider text-complimentary-colour">
             Storytime Premium
+          </p>
+          <h1
+            className={`text-2xl text-primary-colour ${Magnetik_SemiBold.className}`}
+          >
+            Experience more with Storytime.
           </h1>
+          <p className={`text-sm text-primary-shade-4 max-w-md ${Magnetik_Regular.className}`}>
+            Unlock more stories and enjoy a richer reading experience.
+          </p>
 
           {premiumLoading && isAuthenticated() && (
             <Loader2 className="w-5 h-5 animate-spin text-complimentary-colour" />
@@ -176,6 +194,30 @@ const PremiumView = () => {
           ))}
         </div>
 
+        <div className="rounded-2xl border border-light-grey-2 bg-white overflow-hidden">
+          <div className="grid grid-cols-3 bg-black/[0.03] px-4 py-2.5 text-xs font-semibold text-primary-colour">
+            <span>Feature</span>
+            <span className="text-center">Free</span>
+            <span className="text-center text-complimentary-colour">Premium</span>
+          </div>
+          <div className="divide-y divide-light-grey-2/70">
+            {COMPARISON_ROWS.map((row) => (
+              <div
+                key={row.feature}
+                className="grid grid-cols-3 items-center px-4 py-2.5 text-xs"
+              >
+                <span className={`text-primary-colour pr-2 ${Magnetik_Regular.className}`}>
+                  {row.feature}
+                </span>
+                <span className="text-center text-primary-shade-4">{row.free}</span>
+                <span className={`text-center text-complimentary-colour ${Magnetik_Medium.className}`}>
+                  {row.premium}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {showNewCheckout && (
           <SubscriptionUpgradePanel variant="new" showHeading />
         )}
@@ -191,9 +233,10 @@ const PremiumView = () => {
         <div className="space-y-6 text-center">
           {showNewCheckout ? (
             <p
-              className={`text-primary-shade-4 text-xs ${Magnetik_Regular.className}`}
+              className={`text-primary-shade-4 text-xs leading-relaxed ${Magnetik_Regular.className}`}
             >
-              Secure payment. Cancel anytime from Settings.
+              Total price and exact access duration (30, 180, or 365 days) are shown before payment.
+              Cancel anytime from Settings. For billing or refund help, contact Storytime Support.
             </p>
           ) : (
             isPremium &&
