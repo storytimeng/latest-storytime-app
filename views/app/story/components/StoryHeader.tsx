@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { Link } from "@/components/AppLink";
 import {
@@ -6,9 +8,25 @@ import {
   BookOpen,
   Headphones,
   Lock,
+  ChevronDown,
+  Bookmark,
+  Share2,
+  Flag,
+  Info,
+  Type,
 } from "lucide-react";
-import { Button } from "@heroui/button";
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownMenu,
+  DropdownItem,
+} from "@heroui/dropdown";
 import { Magnetik_Bold, Magnetik_Medium } from "@/lib/font";
+import { cn } from "@/lib/utils";
+import {
+  READER_THEME_STYLES,
+  type ReaderTheme,
+} from "@/src/hooks/useReaderSettings";
 
 export type StoryReadingMode = "read" | "listen";
 
@@ -17,13 +35,21 @@ interface StoryHeaderProps {
   currentTitle: string;
   storyTitle: string;
   isVisible: boolean;
-  showDropdown: boolean;
-  onToggleDropdown: () => void;
   isOffline?: boolean;
+  hasNavigation?: boolean;
+  onOpenChapters?: () => void;
   readingMode?: StoryReadingMode;
   onReadingModeChange?: (mode: StoryReadingMode) => void;
   listenLocked?: boolean;
   onListenLocked?: () => void;
+  onOpenSettings?: () => void;
+  readerTheme?: ReaderTheme;
+  readProgressPercent?: number;
+  isBookmarked?: boolean;
+  onToggleBookmark?: () => void;
+  onShare?: () => void;
+  onReport?: () => void;
+  onOpenDetails?: () => void;
 }
 
 export const StoryHeader = React.memo(
@@ -32,107 +58,227 @@ export const StoryHeader = React.memo(
     currentTitle,
     storyTitle,
     isVisible,
-    showDropdown,
-    onToggleDropdown,
     isOffline = false,
+    hasNavigation = false,
+    onOpenChapters,
     readingMode = "read",
     onReadingModeChange,
     listenLocked = false,
     onListenLocked,
+    onOpenSettings,
+    readerTheme = "paper",
+    readProgressPercent = 0,
+    isBookmarked = false,
+    onToggleBookmark,
+    onShare,
+    onReport,
+    onOpenDetails,
   }: StoryHeaderProps) => {
-    return (
-      <>
-        {/* Header */}
-        <div
-          className={`fixed ${isOffline ? "top-10" : "top-0"} left-1/2 -translate-x-1/2 w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl bg-accent-shade-1 px-4 md:px-6 lg:px-8 pt-5 pb-4 z-50 transition-transform duration-300 ${
-            isVisible ? "translate-y-0" : "-translate-y-full"
-          }`}
-        >
-          <div className="flex items-center justify-between w-full">
-            <Link href={`/story/${storyId}`}>
-              <ArrowLeft className="w-6 h-6 text-primary-colour" />
-            </Link>
-          </div>
-        </div>
+    const themeStyle = READER_THEME_STYLES[readerTheme];
 
-        {/* Title Bar */}
-        <div
-          className={`fixed top-16 left-1/2 -translate-x-1/2 w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl bg-accent-colour px-4 md:px-6 lg:px-8 py-3 z-50 transition-transform duration-300 ${
-            isVisible ? "translate-y-0" : "-translate-y-full"
-          }`}
-        >
-          <div className="flex items-center justify-between w-full">
+    return (
+      <header
+        className={cn(
+          "fixed left-1/2 -translate-x-1/2 w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl backdrop-blur-md z-50 transition-transform duration-300 border-b",
+          isOffline ? "top-10" : "top-0",
+          themeStyle.headerClass,
+          themeStyle.borderClass,
+          isVisible ? "translate-y-0" : "-translate-y-full",
+        )}
+      >
+        <div className="flex items-center gap-2 px-3 md:px-6 lg:px-8 h-14">
+          <Link
+            href={`/story/${storyId}`}
+            aria-label="Back to story details"
+            className="flex items-center justify-center w-9 h-9 rounded-full hover:bg-black/10 transition-colors shrink-0"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+
+          {/* Tappable Chapter Title (opens Table of Contents drawer) */}
+          {hasNavigation && onOpenChapters ? (
+            <button
+              type="button"
+              onClick={onOpenChapters}
+              aria-label="Open chapter list"
+              className="flex-1 min-w-0 flex items-center gap-1 text-left py-1 px-1.5 rounded-lg hover:bg-black/5 transition-colors"
+            >
+              <span
+                className={cn(
+                  "text-sm md:text-base truncate",
+                  Magnetik_Bold.className,
+                )}
+              >
+                {currentTitle || storyTitle}
+              </span>
+              <ChevronDown className="w-4 h-4 shrink-0 opacity-70" />
+            </button>
+          ) : (
             <h1
-              className={`text-lg text-primary-colour truncate flex-1 min-w-0 pr-2 ${Magnetik_Bold.className}`}
+              className={cn(
+                "flex-1 min-w-0 text-sm md:text-base truncate px-1",
+                Magnetik_Bold.className,
+              )}
             >
               {currentTitle || storyTitle}
             </h1>
+          )}
 
-            {onReadingModeChange ? (
-              <div className="flex items-center gap-1 mr-1 rounded-full bg-universal-white/80 p-1 border border-light-grey-2">
-                <button
-                  type="button"
-                  onClick={() => onReadingModeChange("read")}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs transition-colors ${Magnetik_Medium.className} ${
-                    readingMode === "read"
-                      ? "bg-primary-colour text-white"
-                      : "text-primary-shade-4"
-                  }`}
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  Read
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (listenLocked) {
-                      onListenLocked?.();
-                      return;
-                    }
-                    onReadingModeChange("listen");
-                  }}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs transition-colors ${Magnetik_Medium.className} ${
-                    readingMode === "listen"
-                      ? "bg-complimentary-colour text-white"
-                      : listenLocked
-                        ? "text-primary-shade-4/60"
-                        : "text-primary-shade-4"
-                  }`}
-                >
-                  {listenLocked ? (
-                    <Lock className="w-3 h-3" />
-                  ) : (
-                    <Headphones className="w-3.5 h-3.5" />
-                  )}
-                  Listen
-                </button>
-              </div>
-            ) : null}
-
-            <Button
-              isIconOnly
-              variant="ghost"
-              size="sm"
-              onClick={onToggleDropdown}
-              className="flex-shrink-0 border-none"
-            >
-              <MoreVertical className="w-5 h-5 rotate-90 text-primary-colour" />
-            </Button>
-          </div>
-
-          {/* Dropdown Menu */}
-          {showDropdown && (
-            <div className="absolute z-[100] w-40 mt-1 border rounded-lg shadow-lg top-full right-4 bg-universal-white border-light-grey-2">
+          {/* Read / Listen compact toggle */}
+          {onReadingModeChange && (
+            <div className="flex items-center gap-0.5 rounded-full bg-black/10 p-0.5 shrink-0">
               <button
-                className="w-full px-4 py-3 text-sm text-left border-b text-primary-colour hover:bg-accent-shade-1 border-light-grey-2"
-                onClick={onToggleDropdown}
+                type="button"
+                aria-label="Read mode"
+                aria-pressed={readingMode === "read"}
+                onClick={() => onReadingModeChange("read")}
+                className={cn(
+                  "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] transition-colors",
+                  Magnetik_Medium.className,
+                  readingMode === "read"
+                    ? "bg-primary-colour text-white shadow-sm"
+                    : "opacity-75 hover:opacity-100",
+                )}
               >
-                Add to library
+                <BookOpen className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Read</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Listen mode"
+                aria-pressed={readingMode === "listen"}
+                onClick={() => {
+                  if (listenLocked) {
+                    onListenLocked?.();
+                    return;
+                  }
+                  onReadingModeChange("listen");
+                }}
+                className={cn(
+                  "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] transition-colors",
+                  Magnetik_Medium.className,
+                  readingMode === "listen"
+                    ? "bg-complimentary-colour text-white shadow-sm"
+                    : "opacity-75 hover:opacity-100",
+                )}
+              >
+                {listenLocked ? (
+                  <Lock className="w-3 h-3" />
+                ) : (
+                  <Headphones className="w-3.5 h-3.5" />
+                )}
+                <span className="hidden sm:inline">Listen</span>
               </button>
             </div>
           )}
+
+          {/* Aa Reading Settings */}
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label="Reading font and theme settings"
+              className={cn(
+                "flex items-center justify-center w-9 h-9 rounded-full hover:bg-black/10 transition-colors shrink-0 text-sm",
+                Magnetik_Bold.className,
+              )}
+            >
+              Aa
+            </button>
+          )}
+
+          {/* 3-dot Menu */}
+          <Dropdown>
+            <DropdownTrigger>
+              <button
+                type="button"
+                aria-label="More reading options"
+                className="flex items-center justify-center w-9 h-9 rounded-full hover:bg-black/10 transition-colors shrink-0"
+              >
+                <MoreVertical className="w-5 h-5" />
+              </button>
+            </DropdownTrigger>
+            <DropdownMenu aria-label="Reading options">
+              {onToggleBookmark ? (
+                <DropdownItem
+                  key="bookmark"
+                  startContent={<Bookmark className="w-4 h-4" />}
+                  onPress={onToggleBookmark}
+                >
+                  {isBookmarked ? "Remove from Library" : "Add to Library"}
+                </DropdownItem>
+              ) : null}
+              {onOpenSettings ? (
+                <DropdownItem
+                  key="appearance"
+                  startContent={<Type className="w-4 h-4" />}
+                  onPress={onOpenSettings}
+                >
+                  Text &amp; theme settings
+                </DropdownItem>
+              ) : null}
+              {onReadingModeChange && !isOffline ? (
+                <DropdownItem
+                  key="listen"
+                  startContent={<Headphones className="w-4 h-4" />}
+                  onPress={() => {
+                    if (readingMode === "listen") {
+                      onReadingModeChange("read");
+                    } else if (listenLocked) {
+                      onListenLocked?.();
+                    } else {
+                      onReadingModeChange("listen");
+                    }
+                  }}
+                >
+                  {readingMode === "listen"
+                    ? "Switch to Read mode"
+                    : "Listen to this chapter"}
+                </DropdownItem>
+              ) : null}
+              {onShare ? (
+                <DropdownItem
+                  key="share"
+                  startContent={<Share2 className="w-4 h-4" />}
+                  onPress={onShare}
+                >
+                  Share
+                </DropdownItem>
+              ) : null}
+              {onOpenDetails ? (
+                <DropdownItem
+                  key="details"
+                  startContent={<Info className="w-4 h-4" />}
+                  onPress={onOpenDetails}
+                >
+                  Story details
+                </DropdownItem>
+              ) : null}
+              {onReport ? (
+                <DropdownItem
+                  key="report"
+                  color="danger"
+                  className="text-danger"
+                  startContent={<Flag className="w-4 h-4" />}
+                  onPress={onReport}
+                >
+                  Report story
+                </DropdownItem>
+              ) : null}
+            </DropdownMenu>
+          </Dropdown>
         </div>
-      </>
+
+        {/* Thin reading progress bar */}
+        <div className="h-[2px] w-full bg-black/5 overflow-hidden">
+          <div
+            className="h-full bg-complimentary-colour transition-all duration-150"
+            style={{
+              width: `${Math.min(100, Math.max(0, readProgressPercent))}%`,
+            }}
+          />
+        </div>
+      </header>
     );
   },
 );

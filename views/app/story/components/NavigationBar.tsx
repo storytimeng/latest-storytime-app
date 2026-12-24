@@ -1,31 +1,19 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
-import { Button } from "@heroui/button";
-import { Slider } from "@heroui/slider";
-import { Popover, PopoverTrigger, PopoverContent } from "@heroui/popover";
+import React from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Play,
-  Pause,
-  Settings,
-  Volume2,
-  VolumeX,
-  Square,
-  SkipBack,
-  SkipForward,
+  List,
+  Heart,
+  MessageCircle,
 } from "lucide-react";
-import { Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
+import { Magnetik_Medium } from "@/lib/font";
+import { cn } from "@/lib/utils";
 import {
-  useTTSStore,
-  formatDuration,
-  PLAYBACK_RATES,
-} from "@/src/stores/useTTSStore";
-import { useTTSContext } from "@/components/providers/TTSProvider";
-import { TTSSettingsModal } from "./TTSSettingsModal";
-import { PremiumGate } from "@/components/reusables/PremiumGate";
-import { usePremiumFeatures } from "@/src/hooks/usePremiumFeatures";
+  READER_THEME_STYLES,
+  type ReaderTheme,
+} from "@/src/hooks/useReaderSettings";
 
 interface NavigationBarProps {
   currentIndex: number;
@@ -33,12 +21,20 @@ interface NavigationBarProps {
   onPrevious: () => void;
   onNext: () => void;
   isVisible: boolean;
-  navigationList: any[];
-  selectedChapterId: string | null;
   partLabel?: string;
-  onTtsLocked?: () => void;
+  onOpenChapters?: () => void;
+  isLiked?: boolean;
+  likeCount?: number;
+  onToggleLike?: () => void;
+  commentCount?: number;
+  onJumpToComments?: () => void;
+  readerTheme?: ReaderTheme;
 }
 
+/**
+ * Pure Read-mode bottom bar — NO audio transport controls here.
+ * Audio playback lives exclusively in StoryAudioBar (Listen mode).
+ */
 export const NavigationBar = React.memo(
   ({
     currentIndex,
@@ -46,282 +42,116 @@ export const NavigationBar = React.memo(
     onPrevious,
     onNext,
     isVisible,
-    navigationList,
     partLabel = "Chapter",
-    onTtsLocked,
+    onOpenChapters,
+    isLiked = false,
+    likeCount = 0,
+    onToggleLike,
+    commentCount = 0,
+    onJumpToComments,
+    readerTheme = "paper",
   }: NavigationBarProps) => {
-    // TTS State & Controls
-    const store = useTTSStore();
-    const { play, pause, stop, seekToSentence, availableVoices } =
-      useTTSContext();
-    const { checkFeature } = usePremiumFeatures();
-    const ttsEnabled = checkFeature("ttsEnabled");
-
-    // Local UI State
-    const [showSettings, setShowSettings] = useState(false);
-    const [showSpeedPopover, setShowSpeedPopover] = useState(false);
-
-    const handlePreviousChapter = useCallback(() => {
-      stop();
-      onPrevious();
-    }, [stop, onPrevious]);
-
-    const handleNextChapter = useCallback(() => {
-      stop();
-      onNext();
-    }, [stop, onNext]);
-
-    // TTS Controls
-    const togglePlayPause = useCallback(() => {
-      if (!ttsEnabled) {
-        onTtsLocked?.();
-        return;
-      }
-      if (store.isPlaying && !store.isPaused) {
-        pause();
-      } else {
-        play();
-      }
-    }, [ttsEnabled, onTtsLocked, store.isPlaying, store.isPaused, play, pause]);
-
-    const handleVolumeToggle = useCallback(() => {
-      const newVolume = store.volume === 0 ? 1 : 0;
-      store.setVolume(newVolume);
-    }, [store]);
-
-    // Skip forward/backward by sentences
-    const handleSkipBack = useCallback(() => {
-      const newIndex = Math.max(0, store.currentSentenceIndex - 1);
-      seekToSentence(newIndex);
-    }, [store.currentSentenceIndex, seekToSentence]);
-
-    const handleSkipForward = useCallback(() => {
-      const newIndex = Math.min(
-        store.totalSentences - 1,
-        store.currentSentenceIndex + 1,
-      );
-      seekToSentence(newIndex);
-    }, [store.currentSentenceIndex, store.totalSentences, seekToSentence]);
-
-    // Seeker Logic - convert time position to sentence index
-    const handleSeek = useCallback(
-      (value: number | number[]) => {
-        const seconds = Array.isArray(value) ? value[0] : value;
-
-        // Calculate index from seconds
-        if (store.estimatedDurationSeconds > 0 && store.totalSentences > 0) {
-          const percent = seconds / store.estimatedDurationSeconds;
-          const targetIndex = Math.floor(percent * store.totalSentences);
-          const safeIndex = Math.min(
-            Math.max(0, targetIndex),
-            store.totalSentences - 1,
-          );
-
-          seekToSentence(safeIndex);
-        }
-      },
-      [store.estimatedDurationSeconds, store.totalSentences, seekToSentence],
-    );
-
-    // Selected Voice Object
-    const selectedVoice =
-      availableVoices.find(
-        (v: SpeechSynthesisVoice) => v.voiceURI === store.selectedVoiceURI,
-      ) || null;
+    const themeStyle = READER_THEME_STYLES[readerTheme];
+    const hasPrev = currentIndex > 0;
+    const hasNext = currentIndex < total - 1;
 
     return (
-      <>
-        <div
-          className={`fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl bg-accent-shade-1/95 backdrop-blur-md z-40 transition-transform duration-300 ease-in-out border-t border-light-grey-2 shadow-lg ${
-            isVisible ? "translate-y-0" : "translate-y-full pointer-events-none"
-          }`}
-        >
-          <div className="px-4 pt-3 pb-4 space-y-3">
-            {/* Top Row: Chapter Navigation + Main Controls */}
-            <div className="flex items-center justify-between gap-2">
-              {/* Previous Chapter */}
-              <Button
-                isIconOnly
-                variant="light"
-                onPress={handlePreviousChapter}
-                isDisabled={currentIndex === 0}
-                className="text-primary-shade-4 hover:text-primary-colour"
+      <nav
+        aria-label="Reading navigation"
+        className={cn(
+          "fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl backdrop-blur-md z-40 transition-transform duration-300 ease-in-out border-t shadow-lg",
+          themeStyle.headerClass,
+          themeStyle.borderClass,
+          isVisible ? "translate-y-0" : "translate-y-full pointer-events-none",
+        )}
+      >
+        <div className="flex items-center justify-between px-3 md:px-6 h-14 gap-1">
+          {/* Previous Chapter */}
+          <button
+            type="button"
+            onClick={onPrevious}
+            disabled={!hasPrev}
+            aria-label={`Previous ${partLabel.toLowerCase()}`}
+            className={cn(
+              "flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs transition-colors",
+              Magnetik_Medium.className,
+              hasPrev
+                ? "hover:bg-black/10"
+                : "opacity-30 cursor-not-allowed",
+            )}
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>Prev</span>
+          </button>
+
+          {/* Center quick actions: Chapters, Like, Comments */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            {total > 1 && onOpenChapters && (
+              <button
+                type="button"
+                onClick={onOpenChapters}
+                aria-label="Open chapter list"
+                className={cn(
+                  "flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs hover:bg-black/10 transition-colors",
+                  Magnetik_Medium.className,
+                )}
               >
-                <ChevronLeft className="w-6 h-6" />
-              </Button>
-
-              {/* Player Controls Center */}
-              <div className="flex items-center gap-6">
-                <Button
-                  isIconOnly
-                  variant="light"
-                  className="text-primary-shade-4 hover:text-primary-colour"
-                  onPress={handleSkipBack}
-                  isDisabled={store.currentSentenceIndex === 0}
-                >
-                  <SkipBack className="w-5 h-5" />
-                </Button>
-
-                <Button
-                  isIconOnly
-                  size="lg"
-                  className={`rounded-full ${
-                    store.isPlaying && !store.isPaused
-                      ? "bg-accent-shade-1 text-primary-colour border border-light-grey-2"
-                      : "bg-complimentary-colour text-white shadow-lg shadow-complimentary-colour/20"
-                  }`}
-                  onPress={togglePlayPause}
-                >
-                  {store.isPlaying && !store.isPaused ? (
-                    <Pause className="w-6 h-6 fill-current" />
-                  ) : (
-                    <Play className="w-6 h-6 fill-current ml-1" />
-                  )}
-                </Button>
-
-                <Button
-                  isIconOnly
-                  variant="light"
-                  className="text-primary-shade-4 hover:text-primary-colour"
-                  onPress={handleSkipForward}
-                  isDisabled={
-                    store.currentSentenceIndex >= store.totalSentences - 1
-                  }
-                >
-                  <SkipForward className="w-5 h-5" />
-                </Button>
-              </div>
-
-              {/* Next Chapter */}
-              <Button
-                isIconOnly
-                variant="light"
-                onPress={handleNextChapter}
-                isDisabled={currentIndex === total - 1}
-                className="text-primary-shade-4 hover:text-primary-colour"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </Button>
-            </div>
-
-            {/* Middle Row: Progress */}
-            <div className="flex items-center gap-3">
-              <span
-                className={`text-xs text-primary-shade-4 w-10 text-right ${Magnetik_Regular.className}`}
-              >
-                {formatDuration(store.elapsedSeconds)}
-              </span>
-              <Slider
-                size="sm"
-                value={store.elapsedSeconds}
-                maxValue={Math.max(store.estimatedDurationSeconds, 1)}
-                step={1}
-                aria-label="Reading Progress"
-                onChange={handleSeek} // Seek while dragging for real-time feedback
-                classNames={{
-                  base: "cursor-pointer",
-                  track: "bg-light-grey-2 h-1.5 cursor-pointer",
-                  filler: "bg-complimentary-colour",
-                  thumb:
-                    "w-3 h-3 bg-complimentary-colour shadow-md after:bg-white after:w-1.5 after:h-1.5 transition-all cursor-grab active:cursor-grabbing",
-                }}
-              />
-              <span
-                className={`text-xs text-primary-shade-4 w-10 ${Magnetik_Regular.className}`}
-              >
-                {formatDuration(store.estimatedDurationSeconds)}
-              </span>
-            </div>
-
-            {/* Bottom Row: Settings & Extras */}
-            <div className="flex items-center justify-between">
-              {/* Speed Selector */}
-              <PremiumGate
-                feature="playbackSpeedControl"
-                hideWhenLocked={false}
-              >
-                <Popover
-                  isOpen={showSpeedPopover}
-                  onOpenChange={setShowSpeedPopover}
-                  placement="top"
-                >
-                  <PopoverTrigger>
-                    <Button
-                      size="sm"
-                      variant="light"
-                      className={`text-xs text-primary-shade-4 ${Magnetik_Medium.className}`}
-                    >
-                      {store.playbackRate}x
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="p-2 flex-row gap-1">
-                    {PLAYBACK_RATES.map((rate) => (
-                      <Button
-                        key={rate}
-                        size="sm"
-                        variant={
-                          rate === store.playbackRate ? "solid" : "ghost"
-                        }
-                        className={`min-w-0 px-2 h-8 ${rate === store.playbackRate ? "bg-complimentary-colour text-white" : ""}`}
-                        onPress={() => {
-                          store.setPlaybackRate(rate);
-                          setShowSpeedPopover(false);
-                        }}
-                      >
-                        {rate}x
-                      </Button>
-                    ))}
-                  </PopoverContent>
-                </Popover>
-              </PremiumGate>
-
-              {/* Chapter Info */}
-              <div className="flex-1 text-center px-4 truncate">
-                <span
-                  className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
-                >
-                  {total > 1 ? `${partLabel} ${currentIndex + 1} / ${total}` : "Story Audio"}
+                <List className="w-4 h-4" />
+                <span>
+                  {currentIndex + 1}/{total}
                 </span>
-              </div>
+              </button>
+            )}
 
-              {/* Right Side Controls */}
-              <div className="flex items-center gap-1">
-                <Button
-                  isIconOnly
-                  variant="light"
-                  size="sm"
-                  onPress={handleVolumeToggle}
-                  className="text-primary-shade-4"
-                >
-                  {store.volume === 0 ? (
-                    <VolumeX className="w-4 h-4" />
-                  ) : (
-                    <Volume2 className="w-4 h-4" />
+            {onToggleLike && (
+              <button
+                type="button"
+                onClick={onToggleLike}
+                aria-label={isLiked ? "Unlike story" : "Like story"}
+                className="flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs hover:bg-black/10 transition-colors"
+              >
+                <Heart
+                  className={cn(
+                    "w-4 h-4",
+                    isLiked ? "fill-red-500 text-red-500" : "",
                   )}
-                </Button>
+                />
+                <span className="tabular-nums">{likeCount}</span>
+              </button>
+            )}
 
-                <Button
-                  isIconOnly
-                  variant="light"
-                  size="sm"
-                  onPress={() => setShowSettings(true)}
-                  className="text-primary-shade-4"
-                >
-                  <Settings className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
+            {onJumpToComments && (
+              <button
+                type="button"
+                onClick={onJumpToComments}
+                aria-label="Jump to comments"
+                className="flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs hover:bg-black/10 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span className="tabular-nums">{commentCount}</span>
+              </button>
+            )}
           </div>
-        </div>
 
-        <TTSSettingsModal
-          isOpen={showSettings}
-          onClose={() => setShowSettings(false)}
-          availableVoices={availableVoices}
-          selectedVoice={selectedVoice}
-          onVoiceChange={(voice) => store.setSelectedVoiceURI(voice.voiceURI)}
-        />
-      </>
+          {/* Next Chapter */}
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={!hasNext}
+            aria-label={`Next ${partLabel.toLowerCase()}`}
+            className={cn(
+              "flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs transition-colors",
+              Magnetik_Medium.className,
+              hasNext
+                ? "hover:bg-black/10 text-complimentary-colour"
+                : "opacity-30 cursor-not-allowed",
+            )}
+          >
+            <span>Next</span>
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </nav>
     );
   },
 );

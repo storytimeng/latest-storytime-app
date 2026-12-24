@@ -12,6 +12,11 @@ import {
   ArrowLeft,
   Share2,
   Play,
+  BookOpen,
+  Headphones,
+  Bookmark,
+  MoreVertical,
+  Flag,
   Star,
   Download,
   Check,
@@ -63,6 +68,7 @@ import { PremiumUpsellModal } from "@/components/reusables/PremiumUpsellModal";
 import PremiumBanner from "@/components/reusables/customUI/PremiumBanner";
 import { canReadExclusiveStory } from "@/src/lib/premiumUpsell";
 import PageHeader from "@/components/reusables/customUI/pageHeader";
+import { useStoryBookmark } from "@/src/hooks/useStoryBookmark";
 import { usePageInflight } from "@/hooks/usePageInflight";
 import useSWR from "swr";
 import { client } from "@/src/client/client.gen";
@@ -158,6 +164,11 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
     storyId,
     isAuthenticated(),
   );
+  const {
+    isSaved: isBookmarked,
+    isUpdating: isBookmarkUpdating,
+    toggleBookmark,
+  } = useStoryBookmark(storyId, isAuthenticated());
   const {
     commentCount,
     comments,
@@ -921,13 +932,24 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
     isExclusive && !isAuthor && !checkFeature("exclusiveStories");
 
   const buildReadUrl = useCallback(
-    (contentId?: string) => {
+    (contentId?: string, mode?: "read" | "listen") => {
       const targetId =
         contentId ??
         continueTarget?.id ??
         (hasContent ? contentList[0]?.id : undefined);
-      const rawUrl = targetId
-        ? `/story/${storyId}/read?${structure === "chapters" ? "chapterId" : "episodeId"}=${targetId}`
+      const params = new URLSearchParams();
+      if (targetId) {
+        params.set(
+          structure === "chapters" ? "chapterId" : "episodeId",
+          targetId,
+        );
+      }
+      if (mode === "listen") {
+        params.set("mode", "listen");
+      }
+      const query = params.toString();
+      const rawUrl = query
+        ? `/story/${storyId}/read?${query}`
         : `/story/${storyId}/read`;
       return IS_ANDROID ? rewriteForCapacitor(rawUrl) : rawUrl;
     },
@@ -935,7 +957,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
   );
 
   const handleStartReading = useCallback(
-    (contentId?: string) => {
+    (contentId?: string, mode?: "read" | "listen") => {
       if (!isAuthenticated()) return openAuthModal("login");
 
       if (
@@ -952,7 +974,11 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
         return;
       }
 
-      router.push(buildReadUrl(contentId));
+      if (mode === "listen" && !requireFeature("audioNarration")) {
+        return;
+      }
+
+      router.push(buildReadUrl(contentId, mode));
     },
     [
       buildReadUrl,
@@ -1179,7 +1205,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-0% via-8% to-15% to-transparent from-accent-shade-1 via-accent-shade-1/70" />
+        <div className="absolute inset-0 z-[1] bg-gradient-to-t from-0% via-8% to-15% to-transparent from-accent-shade-1 via-accent-shade-1/70 pointer-events-none" />
 
         <div className="top-0 right-0 left-0 z-20 absolute px-4 pt-6">
           <div className="flex justify-between items-center">
@@ -1241,38 +1267,107 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                 </button>
               )}
               <button
+                type="button"
+                onClick={() => {
+                  if (!isAuthenticated()) {
+                    openAuthModal("login");
+                    return;
+                  }
+                  void toggleBookmark();
+                }}
+                disabled={usingOfflineFallback || isBookmarkUpdating}
+                aria-label={
+                  isBookmarked ? "Remove from Library" : "Save to Library"
+                }
+                title={isBookmarked ? "Saved in Library" : "Add to Library"}
+                className="bg-black/30 hover:bg-black/40 disabled:opacity-40 backdrop-blur-md p-2 rounded-full transition-colors"
+              >
+                <Bookmark
+                  size={22}
+                  className={cn(
+                    "transition-colors",
+                    isBookmarked
+                      ? "fill-complimentary-colour text-complimentary-colour"
+                      : "text-white",
+                  )}
+                />
+              </button>
+              <button
+                type="button"
                 onClick={toggleLike}
                 disabled={usingOfflineFallback}
+                aria-label={isLiked ? "Unlike story" : "Like story"}
+                title={isLiked ? "Liked" : "Like"}
                 className="bg-black/30 hover:bg-black/40 disabled:opacity-40 backdrop-blur-md p-2 rounded-full transition-colors"
               >
                 <Heart
-                  size={24}
+                  size={22}
                   className={cn(
                     "transition-colors",
                     isLiked ? "fill-red-500 text-red-500" : "text-white",
                   )}
                 />
               </button>
-              <button
-                onClick={async () => {
-                  const success = await shareStory(
-                    storyId || "",
-                    effectiveStory.title,
-                    effectiveStory.description,
-                  );
-                  showToast(
-                    success
-                      ? {
-                          message: "Link copied to clipboard!",
-                          type: "success",
-                        }
-                      : { message: "Failed to share story", type: "error" },
-                  );
-                }}
-                className="bg-black/30 hover:bg-black/40 backdrop-blur-md p-2 rounded-full transition-colors"
-              >
-                <Share2 size={24} className="text-white" />
-              </button>
+              <Dropdown>
+                <DropdownTrigger>
+                  <button
+                    type="button"
+                    aria-label="More story options"
+                    className="bg-black/30 hover:bg-black/40 backdrop-blur-md p-2 rounded-full transition-colors"
+                  >
+                    <MoreVertical size={22} className="text-white" />
+                  </button>
+                </DropdownTrigger>
+                <DropdownMenu aria-label="Story options">
+                  <DropdownItem
+                    key="bookmark"
+                    startContent={<Bookmark size={16} />}
+                    onPress={() => {
+                      if (!isAuthenticated()) {
+                        openAuthModal("login");
+                        return;
+                      }
+                      void toggleBookmark();
+                    }}
+                  >
+                    {isBookmarked ? "Remove from Library" : "Add to Library"}
+                  </DropdownItem>
+                  <DropdownItem
+                    key="share"
+                    startContent={<Share2 size={16} />}
+                    onPress={async () => {
+                      const success = await shareStory(
+                        storyId || "",
+                        effectiveStory.title,
+                        effectiveStory.description,
+                      );
+                      showToast(
+                        success
+                          ? {
+                              message: "Link copied to clipboard!",
+                              type: "success",
+                            }
+                          : { message: "Failed to share story", type: "error" },
+                      );
+                    }}
+                  >
+                    Share story
+                  </DropdownItem>
+                  <DropdownItem
+                    key="report"
+                    className="text-danger"
+                    color="danger"
+                    startContent={<Flag size={16} />}
+                    onPress={() =>
+                      router.push(
+                        `/support?subject=${encodeURIComponent(`Report story: ${effectiveStory.title}`)}`,
+                      )
+                    }
+                  >
+                    Report story
+                  </DropdownItem>
+                </DropdownMenu>
+              </Dropdown>
             </div>
           </div>
         </div>
@@ -1312,26 +1407,42 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           {effectiveStory.title}
         </h1>
 
-        <button
-          onClick={() => handleStartReading()}
-          className="flex justify-center items-center gap-2.5 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 my-4 py-4 rounded-full w-full font-bold text-white text-base active:scale-[0.98] transition-all"
-        >
-          <Play size={20} className="fill-current" />
-          <span>
-            {isExclusiveLocked
-              ? "Unlock with Premium"
-              : continueTarget && storyProgress
-                ? `Play ${structure === "chapters" ? "Chap" : "Ep"}-${
-                    continueTarget.number ||
-                    (structure === "chapters"
-                      ? continueTarget.chapterNumber
-                      : continueTarget.episodeNumber)
-                  }`
-                : isSingleStory
-                  ? "Read Story"
-                  : `Play ${structure === "chapters" ? "Chap" : "Ep-"}1`}
-          </span>
-        </button>
+        <div className="flex items-center gap-2.5 my-4">
+          <button
+            type="button"
+            onClick={() => handleStartReading(undefined, "read")}
+            className="flex-1 flex justify-center items-center gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 py-3.5 px-5 rounded-full font-bold text-white text-sm sm:text-base active:scale-[0.98] transition-all"
+          >
+            <BookOpen size={18} />
+            <span>
+              {isExclusiveLocked
+                ? "Unlock with Premium"
+                : continueTarget && storyProgress
+                  ? `Continue ${structure === "chapters" ? "Chapter" : "Episode"} ${
+                      continueTarget.number ||
+                      (structure === "chapters"
+                        ? continueTarget.chapterNumber
+                        : continueTarget.episodeNumber) ||
+                      1
+                    }`
+                  : isSingleStory
+                    ? "Read Story"
+                    : `Read ${structure === "chapters" ? "Chapter 1" : "Part 1"}`}
+            </span>
+          </button>
+
+          {!isExclusiveLocked && !usingOfflineFallback && (
+            <button
+              type="button"
+              onClick={() => handleStartReading(undefined, "listen")}
+              aria-label="Listen to this story"
+              className="flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-full border border-primary/20 bg-white/70 hover:bg-white text-primary font-semibold text-sm active:scale-[0.98] transition-all shrink-0"
+            >
+              <Headphones size={18} className="text-complimentary-colour" />
+              <span>Listen</span>
+            </button>
+          )}
+        </div>
 
         {isExclusiveLocked && (
           <PremiumBanner

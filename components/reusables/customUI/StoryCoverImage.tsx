@@ -30,22 +30,22 @@ export function StoryCoverImage({
     // Strip object-fit utilities from wrapper so the container fills its slot cleanly
     // while keeping the 96x96 Storytime emblem centered at native crispness.
     const wrapperClass = cn(
-      "relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#FFF3E0] via-[#FFE2BC] to-[#F7C68E] dark:from-[#2C1810] dark:via-[#3A2016] dark:to-[#1F110B]",
+      "relative isolate flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#FFF3E0] via-[#FFE2BC] to-[#F7C68E] dark:from-[#2C1810] dark:via-[#3A2016] dark:to-[#1F110B]",
       className
         ?.replace(/\bobject-(cover|contain|fill|none|scale-down)\b/g, "")
         .trim(),
-      fill ? "absolute inset-0 w-full h-full" : "",
+      fill ? "absolute inset-0 z-0 w-full h-full" : "z-0",
     );
 
     return (
       <div className={wrapperClass} style={style} role="img" aria-label={alt}>
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(248,149,29,0.22),transparent_65%)]" />
+        <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_50%_42%,rgba(248,149,29,0.22),transparent_65%)]" />
         <Image
           src={STORY_COVER_FALLBACK}
           alt={alt}
           width={96}
           height={96}
-          className="relative z-10 h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20 object-contain drop-shadow-sm select-none"
+          className="relative z-0 h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20 object-contain drop-shadow-sm select-none"
           priority={props.priority}
         />
       </div>

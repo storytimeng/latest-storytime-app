@@ -14,6 +14,9 @@ import {
   Headphones,
   Loader2,
   Mic,
+  RotateCcw,
+  RotateCw,
+  AlertCircle,
 } from "lucide-react";
 import { Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import {
@@ -37,6 +40,12 @@ interface StoryAudioBarProps {
   totalChapters?: number;
   onPreviousChapter?: () => void;
   onNextChapter?: () => void;
+  partLabel?: string;
+  /** True when server narration is unavailable/missing and user can fall back to device TTS */
+  usingDeviceTtsFallback?: boolean;
+  serverAudioUnavailable?: boolean;
+  onUseDeviceTts?: () => void;
+  onSwitchBackToNatural?: () => void;
 }
 
 export const StoryAudioBar = React.memo(
@@ -53,6 +62,11 @@ export const StoryAudioBar = React.memo(
     totalChapters = 0,
     onPreviousChapter,
     onNextChapter,
+    partLabel = "Part",
+    usingDeviceTtsFallback = false,
+    serverAudioUnavailable = false,
+    onUseDeviceTts,
+    onSwitchBackToNatural,
   }: StoryAudioBarProps) => {
     const store = useTTSStore();
     const { voices, isLoading: isLoadingVoices } = useStoryAudioVoices();
@@ -103,80 +117,128 @@ export const StoryAudioBar = React.memo(
       [onSeek],
     );
 
+    const handleSkipBack15 = useCallback(() => {
+      const target = Math.max(0, store.elapsedSeconds - 15);
+      void onSeek(target);
+    }, [onSeek, store.elapsedSeconds]);
+
+    const handleSkipForward15 = useCallback(() => {
+      const maxDuration = Math.max(store.estimatedDurationSeconds, 0);
+      const target =
+        maxDuration > 0
+          ? Math.min(maxDuration, store.elapsedSeconds + 15)
+          : store.elapsedSeconds + 15;
+      void onSeek(target);
+    }, [onSeek, store.elapsedSeconds, store.estimatedDurationSeconds]);
+
     return (
       <div
         className={`fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl bg-accent-shade-1/95 backdrop-blur-md z-40 transition-transform duration-300 ease-in-out border-t border-light-grey-2 shadow-lg ${
           isVisible ? "translate-y-0" : "translate-y-full pointer-events-none"
         }`}
       >
-        <div className="px-4 pt-3 pb-4 space-y-3">
+        <div className="px-4 pt-3 pb-4 space-y-2.5">
+          {/* Status line */}
           <div className="flex items-center justify-center gap-2">
             <Headphones className="w-4 h-4 text-complimentary-colour" />
             <span
               className={`text-xs text-primary-shade-4 ${Magnetik_Medium.className}`}
             >
-              Natural voice narration
+              {usingDeviceTtsFallback
+                ? "Device voice narration (fallback)"
+                : "Natural voice narration"}
             </span>
             {isLoading && (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-primary-shade-4" />
             )}
           </div>
 
-          {error ? (
-            <p className="text-xs text-center text-red-500">{error}</p>
-          ) : null}
-
-          <div className="flex items-center justify-between gap-2">
-            {hasChapterNav ? (
-              <Button
-                isIconOnly
-                variant="light"
-                onPress={onPreviousChapter}
-                isDisabled={currentIndex === 0}
-                className="text-primary-shade-4 hover:text-primary-colour"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </Button>
-            ) : (
-              <div className="w-10" />
-            )}
-
-            <div className="flex items-center gap-4">
-              <Button
-                isIconOnly
-                size="lg"
-                className={`rounded-full ${
-                  store.isPlaying && !store.isPaused
-                    ? "bg-accent-shade-1 text-primary-colour border border-light-grey-2"
-                    : "bg-complimentary-colour text-white shadow-lg shadow-complimentary-colour/20"
-                }`}
-                onPress={togglePlayPause}
-                isDisabled={isLoading}
-              >
-                {store.isPlaying && !store.isPaused ? (
-                  <Pause className="w-6 h-6 fill-current" />
-                ) : (
-                  <Play className="w-6 h-6 fill-current ml-1" />
-                )}
-              </Button>
+          {/* Device TTS fallback banner when generated audio isn't available */}
+          {(serverAudioUnavailable || (error && !usingDeviceTtsFallback)) && (
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span className="truncate">
+                  {error ||
+                    "Generated narration isn't ready yet — you can use your device's built-in TTS."}
+                </span>
+              </div>
+              {onUseDeviceTts && !usingDeviceTtsFallback && (
+                <button
+                  type="button"
+                  onClick={onUseDeviceTts}
+                  className="shrink-0 rounded-md bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 text-[11px] font-semibold transition-colors"
+                >
+                  Use Device TTS
+                </button>
+              )}
             </div>
+          )}
 
-            {hasChapterNav ? (
-              <Button
-                isIconOnly
-                variant="light"
-                onPress={onNextChapter}
-                isDisabled={
-                  currentIndex === undefined ||
-                  currentIndex >= totalChapters - 1
-                }
-                className="text-primary-shade-4 hover:text-primary-colour"
+          {usingDeviceTtsFallback && onSwitchBackToNatural && (
+            <div className="flex items-center justify-center">
+              <button
+                type="button"
+                onClick={onSwitchBackToNatural}
+                className="text-[11px] text-complimentary-colour underline hover:opacity-80"
               >
-                <ChevronRight className="w-6 h-6" />
-              </Button>
-            ) : (
-              <div className="w-10" />
-            )}
+                Retry natural voice narration
+              </button>
+            </div>
+          )}
+
+          {/* Audio transport: Back 15s · Play/Pause · Forward 15s */}
+          <div className="flex items-center justify-center gap-6">
+            <Button
+              isIconOnly
+              variant="light"
+              aria-label="Back 15 seconds"
+              onPress={handleSkipBack15}
+              isDisabled={isLoading || store.elapsedSeconds <= 0}
+              className="text-primary-colour hover:bg-black/5 w-12 h-12"
+            >
+              <div className="flex flex-col items-center leading-none">
+                <RotateCcw className="w-5 h-5" />
+                <span className="text-[9px] font-semibold mt-0.5">-15s</span>
+              </div>
+            </Button>
+
+            <Button
+              isIconOnly
+              size="lg"
+              aria-label={
+                store.isPlaying && !store.isPaused
+                  ? "Pause narration"
+                  : "Play narration"
+              }
+              className={`rounded-full w-14 h-14 ${
+                store.isPlaying && !store.isPaused
+                  ? "bg-primary-colour text-white shadow-md"
+                  : "bg-complimentary-colour text-white shadow-lg shadow-complimentary-colour/25"
+              }`}
+              onPress={togglePlayPause}
+              isDisabled={isLoading}
+            >
+              {store.isPlaying && !store.isPaused ? (
+                <Pause className="w-6 h-6 fill-current" />
+              ) : (
+                <Play className="w-6 h-6 fill-current ml-0.5" />
+              )}
+            </Button>
+
+            <Button
+              isIconOnly
+              variant="light"
+              aria-label="Forward 15 seconds"
+              onPress={handleSkipForward15}
+              isDisabled={isLoading || !store.estimatedDurationSeconds}
+              className="text-primary-colour hover:bg-black/5 w-12 h-12"
+            >
+              <div className="flex flex-col items-center leading-none">
+                <RotateCw className="w-5 h-5" />
+                <span className="text-[9px] font-semibold mt-0.5">+15s</span>
+              </div>
+            </Button>
           </div>
 
           <div className="flex items-center gap-3">
@@ -292,13 +354,35 @@ export const StoryAudioBar = React.memo(
               </Popover>
             </div>
 
-            <div className="flex-1 text-center px-2 truncate">
+            <div className="flex-1 text-center px-2 flex items-center justify-center gap-1 min-w-0">
               {hasChapterNav && currentIndex !== undefined ? (
-                <span
-                  className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
-                >
-                  Part {currentIndex + 1} / {totalChapters}
-                </span>
+                <>
+                  <button
+                    type="button"
+                    aria-label={`Previous ${partLabel.toLowerCase()}`}
+                    disabled={currentIndex === 0}
+                    onClick={onPreviousChapter}
+                    className="flex items-center gap-0.5 px-1.5 py-1 rounded text-[11px] text-primary-shade-4 hover:text-primary-colour disabled:opacity-30"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Prev</span>
+                  </button>
+                  <span
+                    className={`text-xs text-primary-shade-4 truncate ${Magnetik_Regular.className}`}
+                  >
+                    {partLabel} {currentIndex + 1}/{totalChapters}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Next ${partLabel.toLowerCase()}`}
+                    disabled={currentIndex >= totalChapters - 1}
+                    onClick={onNextChapter}
+                    className="flex items-center gap-0.5 px-1.5 py-1 rounded text-[11px] text-primary-shade-4 hover:text-primary-colour disabled:opacity-30"
+                  >
+                    <span className="hidden sm:inline">Next</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </>
               ) : (
                 <span
                   className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}

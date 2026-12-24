@@ -54,7 +54,9 @@ import PageHeader from "@/components/reusables/customUI/pageHeader";
 
 import { StoryHeader } from "./components/StoryHeader";
 
-import { ChapterSelector } from "./components/ChapterSelector";
+import { ChapterDrawer } from "./components/ChapterDrawer";
+
+import { ReaderSettingsSheet } from "./components/ReaderSettingsSheet";
 
 import { StoryContent } from "./components/StoryContent";
 
@@ -71,6 +73,17 @@ import { CommentsSection } from "./components/CommentsSection";
 import { StoryOfflineEmptyState } from "./components/StoryOfflineEmptyState";
 
 import type { StoryReadingMode } from "./components/StoryHeader";
+
+import { useStoryBookmark } from "@/src/hooks/useStoryBookmark";
+
+import {
+  useReaderSettings,
+  READER_THEME_STYLES,
+} from "@/src/hooks/useReaderSettings";
+
+import { shareStory } from "@/lib/share";
+
+import { showToast } from "@/lib/showNotification";
 
 // Custom hooks
 
@@ -190,6 +203,17 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     isAuthenticated(),
   );
 
+  const {
+    isSaved: isBookmarked,
+    toggleBookmark,
+  } = useStoryBookmark(isOnline ? storyId : undefined, isAuthenticated());
+
+  const {
+    settings: readerSettings,
+    updateSettings: updateReaderSettings,
+    resetSettings: resetReaderSettings,
+  } = useReaderSettings();
+
   // Mark as read after delay
 
   const { markAsRead } = useMarkStoryAsRead();
@@ -288,9 +312,19 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
 
   // UI State
 
-  const [showDropdown, setShowDropdown] = useState(false);
+  const initialModeParam = searchParams.get("mode");
 
-  const [readingMode, setReadingMode] = useState<StoryReadingMode>("read");
+  const [showChapterDrawer, setShowChapterDrawer] = useState(false);
+
+  const [showReaderSettings, setShowReaderSettings] = useState(false);
+
+  const [readingMode, setReadingMode] = useState<StoryReadingMode>(
+    initialModeParam === "listen" ? "listen" : "read",
+  );
+
+  const [usingDeviceTtsFallback, setUsingDeviceTtsFallback] = useState(false);
+
+  const [readProgressPercent, setReadProgressPercent] = useState(0);
 
   const selectedNarrationVoiceId = useTTSStore(
     (state) => state.selectedNarrationVoiceId,
@@ -577,6 +611,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
         stopBrowserTTS();
       } else {
         storyAudio.stop();
+        setUsingDeviceTtsFallback(false);
       }
 
       setReadingMode(mode);
@@ -848,6 +883,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     const measured = calculateProgress();
     if (!measured) return;
     localProgress.updateLocal(measured);
+    setReadProgressPercent(measured.percentageRead);
 
     if (
       user &&
@@ -1068,23 +1104,24 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
   }
 
   const canUseAudio = checkFeature("audioNarration");
+  const readerThemeStyle = READER_THEME_STYLES[readerSettings.theme];
 
   return (
     <TTSProvider>
       <div
         ref={contentContainerRef}
-        className="relative mx-auto max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl min-h-screen bg-accent-shade-1"
+        className={`relative mx-auto max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl min-h-screen transition-colors duration-200 ${readerThemeStyle.containerClass}`}
       >
-        {/* Story Header */}
+        {/* Single slim Wattpad-style Header */}
 
         <StoryHeader
           storyId={storyId}
           currentTitle={currentTitle}
           storyTitle={activeStory.title}
           isVisible={isNavVisible}
-          showDropdown={showDropdown}
-          onToggleDropdown={() => setShowDropdown(!showDropdown)}
           isOffline={isUsingOfflineData}
+          hasNavigation={hasNavigation}
+          onOpenChapters={() => setShowChapterDrawer(true)}
           readingMode={readingMode}
           onReadingModeChange={
             isOnline && !isUsingOfflineData
@@ -1093,30 +1130,73 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
           }
           listenLocked={!canUseAudio}
           onListenLocked={() => requireFeature("audioNarration")}
+          onOpenSettings={() => setShowReaderSettings(true)}
+          readerTheme={readerSettings.theme}
+          readProgressPercent={readProgressPercent}
+          isBookmarked={isBookmarked}
+          onToggleBookmark={
+            isOnline && !isUsingOfflineData
+              ? () => {
+                  if (!isAuthenticated()) {
+                    openAuthModal("login");
+                    return;
+                  }
+                  void toggleBookmark();
+                }
+              : undefined
+          }
+          onShare={async () => {
+            const success = await shareStory(
+              storyId,
+              activeStory.title,
+              activeStory.description,
+            );
+            showToast(
+              success
+                ? { message: "Link copied to clipboard!", type: "success" }
+                : { message: "Failed to share story", type: "error" },
+            );
+          }}
+          onOpenDetails={() =>
+            router.push(rewriteForCapacitor(`/story/${storyId}`))
+          }
+          onReport={() =>
+            router.push(
+              `/support?subject=${encodeURIComponent(`Report story: ${activeStory.title}`)}`,
+            )
+          }
         />
 
-        {/* Chapter Selector */}
-
+        {/* Table of Contents Drawer */}
         {hasNavigation && navigationList && (
-          <ChapterSelector
+          <ChapterDrawer
+            isOpen={showChapterDrawer}
+            onClose={() => setShowChapterDrawer(false)}
+            storyTitle={activeStory.title}
             navigationList={navigationList}
             selectedChapterId={selectedChapterId}
-            onChapterChange={handleChapterChangeWithUrl}
-            isVisible={isNavVisible}
             partLabel={structure === "episodes" ? "Episode" : "Chapter"}
+            onSelectChapter={handleChapterChangeWithUrl}
           />
         )}
+
+        {/* Aa Reading Appearance Sheet */}
+        <ReaderSettingsSheet
+          isOpen={showReaderSettings}
+          onClose={() => setShowReaderSettings(false)}
+          settings={readerSettings}
+          onUpdate={updateReaderSettings}
+          onReset={resetReaderSettings}
+        />
 
         {/* Story Content */}
 
         {isContentLoading && !currentContent ? (
-          <div className={`px-4 ${hasNavigation ? "pt-44" : "pt-32"} pb-8`}>
+          <div className="px-4 pt-24 pb-8">
             <Skeleton className="rounded-lg w-full h-96" />
           </div>
         ) : isPartLoading && !currentContent ? (
-          <div
-            className={`px-4 ${hasNavigation ? "pt-44" : "pt-32"} pb-8 space-y-4`}
-          >
+          <div className="px-4 pt-24 pb-8 space-y-4">
             <div className="bg-light-grey-2 rounded-full w-full h-1 overflow-hidden">
               <div className="bg-complimentary-colour rounded-full w-1/3 h-full animate-pulse" />
             </div>
@@ -1126,7 +1206,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
         ) : (
           <React.Fragment>
             {isPartLoading ? (
-              <div className="top-28 z-30 sticky px-4">
+              <div className="top-14 z-30 sticky px-4">
                 <div className="bg-light-grey-2 rounded-full w-full h-1 overflow-hidden">
                   <div className="bg-complimentary-colour rounded-full w-1/3 h-full animate-pulse" />
                 </div>
@@ -1146,8 +1226,13 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
                   hasNavigation={hasNavigation}
                   description={activeStory.description}
                   listenMode={readingMode === "listen"}
+                  readerSettings={readerSettings}
                   onPlayFromSentence={(sentenceIndex) => {
-                    if (readingMode !== "listen") return;
+                    if (readingMode !== "listen") {
+                      if (!requireFeature("audioNarration")) return;
+                      stopBrowserTTS();
+                      setReadingMode("listen");
+                    }
                     const totalSentences = Math.max(
                       useTTSStore.getState().totalSentences,
                       1,
@@ -1167,9 +1252,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
                 />
               </div>
             ) : (
-              <div
-                className={`px-4 ${hasNavigation ? "pt-44" : "pt-32"} pb-12 text-center md:px-12 lg:px-24 xl:px-32`}
-              >
+              <div className="px-4 pt-24 pb-12 text-center md:px-12 lg:px-24 xl:px-32">
                 <p className="text-primary-colour/60 text-sm">
                   No content available for this{" "}
                   {hasNavigation ? partLabel.toLowerCase() : "story"} yet.
@@ -1238,7 +1321,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
                 </div>
               )}
 
-              {/* Audio player - human narration */}
+              {/* Audio player - human narration (with device TTS fallback) */}
 
               {readingMode === "listen" && (
                 <StoryAudioBar
@@ -1252,16 +1335,38 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
                   onSeek={storyAudio.seek}
                   currentIndex={currentIndex}
                   totalChapters={navigationList?.length ?? 0}
+                  partLabel={structure === "episodes" ? "Episode" : "Chapter"}
                   onPreviousChapter={
                     hasNavigation ? handleAudioPreviousChapter : undefined
                   }
                   onNextChapter={
                     hasNavigation ? handleAudioNextChapter : undefined
                   }
+                  usingDeviceTtsFallback={usingDeviceTtsFallback}
+                  serverAudioUnavailable={
+                    !storyAudio.isLoading &&
+                    (Boolean(storyAudio.error) ||
+                      storyAudio.manifest?.status === "unavailable" ||
+                      storyAudio.manifest?.status === "failed")
+                  }
+                  onUseDeviceTts={() => {
+                    storyAudio.stop();
+                    setUsingDeviceTtsFallback(true);
+                    showToast({
+                      type: "info",
+                      message:
+                        "Using your device's built-in voice narration. Hold any text for 3 seconds to jump.",
+                    });
+                  }}
+                  onSwitchBackToNatural={() => {
+                    stopBrowserTTS();
+                    setUsingDeviceTtsFallback(false);
+                    void storyAudio.play();
+                  }}
                 />
               )}
 
-              {/* Browser TTS navigation - read mode */}
+              {/* Pure Read mode bottom navigation (no audio transport) */}
 
               {readingMode === "read" && (
                 <NavigationBar
@@ -1274,10 +1379,26 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
                   onPrevious={handlePreviousWithUrl}
                   onNext={handleNextWithUrl}
                   isVisible={isNavVisible}
-                  navigationList={navigationList || []}
-                  selectedChapterId={selectedChapterId}
                   partLabel={structure === "episodes" ? "Episode" : "Chapter"}
-                  onTtsLocked={() => requireFeature("audioNarration")}
+                  onOpenChapters={
+                    hasNavigation
+                      ? () => setShowChapterDrawer(true)
+                      : undefined
+                  }
+                  isLiked={isLiked || false}
+                  likeCount={displayLikeCount}
+                  onToggleLike={isOnline ? toggleLike : undefined}
+                  commentCount={displayCommentCount}
+                  onJumpToComments={
+                    isOnline
+                      ? () =>
+                          commentsSectionRef.current?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          })
+                      : undefined
+                  }
+                  readerTheme={readerSettings.theme}
                 />
               )}
             </React.Fragment>

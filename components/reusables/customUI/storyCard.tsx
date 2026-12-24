@@ -106,7 +106,7 @@ const StoryCard = ({
         {/* Badge (genre) - same for both modes but different placement */}
         <div
           className={cn(
-            "absolute rounded-md px-2 py-1 text-[10px] text-[#361B17] bg-[#FFEBD0]",
+            "absolute z-10 rounded-md px-2 py-1 text-[10px] text-[#361B17] bg-[#FFEBD0]",
             Magnetik_Regular.className,
             isPenMode ? "top-3 left-3" : "top-2 right-2",
           )}
@@ -116,7 +116,7 @@ const StoryCard = ({
 
         {/* Reading progress bar - shown in library mode when progress > 0 */}
         {!isPenMode && hideStats && (story.progress ?? 0) > 0 && (
-          <div className="absolute bottom-0 left-0 right-0 px-1.5 pb-1.5">
+          <div className="absolute z-10 bottom-0 left-0 right-0 px-1.5 pb-1.5">
             <div className="flex items-center gap-1.5">
               <div className="flex-1 h-1 bg-black/30 rounded-full overflow-hidden backdrop-blur-sm">
                 <div
@@ -137,7 +137,7 @@ const StoryCard = ({
             {onEdit && (
               <button
                 onClick={handleEdit}
-                className="absolute right-2 top-2 w-8 h-8 rounded-full bg-[#F5E6D3] flex items-center justify-center hover:bg-[#E5D6C3] transition-colors"
+                className="absolute z-10 right-2 top-2 w-8 h-8 rounded-full bg-[#F5E6D3] flex items-center justify-center hover:bg-[#E5D6C3] transition-colors"
               >
                 <Pencil className="w-4 h-4 text-primary-colour" />
               </button>
@@ -145,7 +145,7 @@ const StoryCard = ({
             {onDelete && (
               <button
                 onClick={handleDelete}
-                className="absolute left-2 bottom-2 w-8 h-8 rounded-full bg-red-100 flex items-center justify-center hover:bg-red-200 transition-colors"
+                className="absolute z-10 left-2 bottom-2 w-8 h-8 rounded-full bg-red-100 flex items-center justify-center hover:bg-red-200 transition-colors"
               >
                 <Trash2 className="w-4 h-4 text-red-600" />
               </button>

@@ -18,6 +18,12 @@ import { useTTSContext } from "@/components/providers/TTSProvider";
 import { useTTS } from "@/src/hooks/useTTS";
 import { useSmartVoice } from "@/src/hooks/useVoiceUtils";
 import { usePremiumFeatures } from "@/src/hooks/usePremiumFeatures";
+import {
+  READER_FONT_OPTIONS,
+  READER_LINE_HEIGHT_MAP,
+  READER_THEME_STYLES,
+  type ReaderSettings,
+} from "@/src/hooks/useReaderSettings";
 
 interface StoryContentProps {
   content: string;
@@ -27,6 +33,7 @@ interface StoryContentProps {
   description?: string;
   listenMode?: boolean;
   onPlayFromSentence?: (sentenceIndex: number) => void;
+  readerSettings?: ReaderSettings;
 }
 
 interface ContextMenuState {
@@ -45,6 +52,7 @@ export const StoryContent = React.memo(
     description,
     listenMode = false,
     onPlayFromSentence,
+    readerSettings,
   }: StoryContentProps) => {
     const { checkFeature } = usePremiumFeatures();
     const readTtsEnabled = checkFeature("ttsEnabled");
@@ -351,7 +359,9 @@ export const StoryContent = React.memo(
       });
     }, [listenMode, registerControls, play, pause, stop, seekToSentence]);
 
-    // Handle play from here - using tap/click with context menu
+    // Handle long press (3 seconds) for both mobile touch and desktop mouse hold.
+    // Single click no longer triggers audio playback so normal reading & selection work cleanly.
+    const HOLD_DURATION_MS = 3000;
     const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
     const touchStartPos = useRef({ x: 0, y: 0 });
 
@@ -367,74 +377,56 @@ export const StoryContent = React.memo(
       [],
     );
 
-    // Handle long press for mobile
-    const handleTouchStart = useCallback(
-      (e: React.TouchEvent, index: number) => {
-        const touch = e.touches[0];
-        touchStartPos.current = { x: touch.clientX, y: touch.clientY };
-
+    const startHoldTimer = useCallback(
+      (x: number, y: number, index: number) => {
+        if (longPressTimerRef.current) {
+          clearTimeout(longPressTimerRef.current);
+        }
+        touchStartPos.current = { x, y };
         longPressTimerRef.current = setTimeout(() => {
-          showContextMenu(touch.clientX, touch.clientY - 50, index);
-        }, 500); // 500ms long press
+          showContextMenu(x, y - 50, index);
+        }, HOLD_DURATION_MS);
       },
       [showContextMenu],
     );
 
-    const handleTouchEnd = useCallback(() => {
+    const cancelHoldTimer = useCallback(() => {
       if (longPressTimerRef.current) {
         clearTimeout(longPressTimerRef.current);
         longPressTimerRef.current = null;
       }
     }, []);
 
-    const handleTouchMove = useCallback((e: React.TouchEvent) => {
-      const touch = e.touches[0];
-      const distance = Math.sqrt(
-        Math.pow(touch.clientX - touchStartPos.current.x, 2) +
-          Math.pow(touch.clientY - touchStartPos.current.y, 2),
-      );
-
-      // Cancel if moved more than 10px
-      if (distance > 10 && longPressTimerRef.current) {
-        clearTimeout(longPressTimerRef.current);
-        longPressTimerRef.current = null;
-      }
-    }, []);
-
-    // Handle single click to play (Seeking)
-    const handleSegmentClick = useCallback(
-      (e: React.MouseEvent, index: number) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        if (listenMode && onPlayFromSentence) {
-          onPlayFromSentence(index);
-          return;
-        }
-
-        // If we are already playing, just jump there
-        seekToSentence(index);
-        // Ensure play is active
-        if (!storeIsPlaying) {
-          play();
-        }
+    const handleTouchStart = useCallback(
+      (e: React.TouchEvent, index: number) => {
+        const touch = e.touches[0];
+        startHoldTimer(touch.clientX, touch.clientY, index);
       },
-      [listenMode, onPlayFromSentence, seekToSentence, play, storeIsPlaying],
+      [startHoldTimer],
     );
 
-    // Handle double click for context menu (Desktop alternatives)
-    const handleSegmentDoubleClick = useCallback(
-      (e: React.MouseEvent, index: number) => {
-        e.preventDefault();
-        e.stopPropagation();
+    const handleTouchEnd = cancelHoldTimer;
 
-        // Clear text selection that might have occurred
-        window.getSelection()?.removeAllRanges();
-
-        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-        showContextMenu(e.clientX, rect.top, index);
+    const handleTouchMove = useCallback(
+      (e: React.TouchEvent) => {
+        const touch = e.touches[0];
+        const distance = Math.sqrt(
+          Math.pow(touch.clientX - touchStartPos.current.x, 2) +
+            Math.pow(touch.clientY - touchStartPos.current.y, 2),
+        );
+        if (distance > 10) {
+          cancelHoldTimer();
+        }
       },
-      [showContextMenu],
+      [cancelHoldTimer],
+    );
+
+    const handleMouseDown = useCallback(
+      (e: React.MouseEvent, index: number) => {
+        if (e.button !== 0) return;
+        startHoldTimer(e.clientX, e.clientY, index);
+      },
+      [startHoldTimer],
     );
 
     const handlePlayFromHere = useCallback(
@@ -442,7 +434,7 @@ export const StoryContent = React.memo(
         e.preventDefault();
         e.stopPropagation();
 
-        if (listenMode && onPlayFromSentence) {
+        if (onPlayFromSentence) {
           onPlayFromSentence(contextMenu.sentenceIndex);
         } else {
           seekToSentence(contextMenu.sentenceIndex);
@@ -452,7 +444,6 @@ export const StoryContent = React.memo(
       },
       [
         contextMenu.sentenceIndex,
-        listenMode,
         onPlayFromSentence,
         seekToSentence,
         play,
@@ -506,38 +497,59 @@ export const StoryContent = React.memo(
       }
     }, [storeCurrentIndex, storeIsPlaying, storeIsPaused]);
 
+    const themeStyle =
+      READER_THEME_STYLES[readerSettings?.theme ?? "paper"];
+    const selectedFontCss =
+      READER_FONT_OPTIONS.find((f) => f.id === readerSettings?.fontFamily)
+        ?.cssFamily || undefined;
+    const textInlineStyle: React.CSSProperties = {
+      fontSize: readerSettings?.fontSize
+        ? `${readerSettings.fontSize}px`
+        : undefined,
+      lineHeight: readerSettings?.lineHeight
+        ? READER_LINE_HEIGHT_MAP[readerSettings.lineHeight]
+        : undefined,
+      fontFamily: selectedFontCss,
+    };
+
     return (
       <div
         ref={contentRef}
-        className={`px-4 md:px-12 lg:px-24 xl:px-32 py-6 ${listenMode ? "pb-40" : "pb-9"} ${hasNavigation ? "pt-44" : "pt-32"}`}
+        className={`px-4 md:px-12 lg:px-24 xl:px-32 py-6 ${listenMode ? "pb-44" : "pb-20"} pt-20`}
       >
-        {/* Context Menu Popup */}
-        {contextMenu.isOpen && !listenMode && (
+        {/* 3-second hold Context Menu Popup */}
+        {contextMenu.isOpen && (
           <div
+            role="menu"
             className="fixed z-[100] bg-white rounded-xl shadow-xl border border-light-grey-2 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
             style={{
               left: Math.min(
-                Math.max(contextMenu.x, 80),
-                window.innerWidth - 80,
+                Math.max(contextMenu.x, 100),
+                window.innerWidth - 100,
               ),
-              top: Math.max(contextMenu.y - 48, 60),
+              top: Math.max(contextMenu.y - 48, 64),
               transform: "translateX(-50%)",
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <button
-              className="flex items-center gap-2 px-4 py-3 text-sm text-primary-colour hover:bg-accent-shade-1 transition-colors w-full active:bg-accent-colour"
+              type="button"
+              role="menuitem"
+              className="flex items-center gap-2 px-4 py-3 text-sm text-primary-colour hover:bg-accent-shade-1 transition-colors w-full active:bg-accent-colour whitespace-nowrap"
               onClick={handlePlayFromHere}
             >
-              <Play className="w-4 h-4 text-complimentary-colour fill-complimentary-colour" />
-              <span className={Magnetik_Medium.className}>Play from here</span>
+              <Play className="w-4 h-4 text-complimentary-colour fill-complimentary-colour shrink-0" />
+              <span className={Magnetik_Medium.className}>
+                {storeIsPlaying ? "Skip playback to here" : "Listen from here"}
+              </span>
             </button>
           </div>
         )}
 
         <div className="mb-6 space-y-4">
           <div
-            className={`text-primary-shade-5 text-sm md:text-base md:leading-loose ${Magnetik_Regular.className} story-rich-text`}
+            style={textInlineStyle}
+            className={`${themeStyle.textClass} text-sm md:text-base md:leading-loose ${selectedFontCss ? "" : Magnetik_Regular.className} story-rich-text`}
           >
             {displayBlocks.length > 0 ? (
               displayBlocks.map((block, bIdx) => {
@@ -557,30 +569,23 @@ export const StoryContent = React.memo(
                           <span
                             key={sent.index}
                             data-sentence-index={sent.index}
-                            {...(!listenMode
-                              ? {
-                                  onClick: (e: React.MouseEvent) =>
-                                    handleSegmentClick(e, sent.index),
-                                  onDoubleClick: (e: React.MouseEvent) =>
-                                    handleSegmentDoubleClick(e, sent.index),
-                                  onTouchStart: (e: React.TouchEvent) =>
-                                    handleTouchStart(e, sent.index),
-                                  onTouchEnd: handleTouchEnd,
-                                  onTouchMove: handleTouchMove,
-                                }
-                              : {})}
-                            className={`transition-all duration-200 rounded px-1 -mx-1 ${
-                              listenMode ? "" : "cursor-pointer"
+                            onTouchStart={(e: React.TouchEvent) =>
+                              handleTouchStart(e, sent.index)
                             }
-                                ${
-                                  isActive
-                                    ? "bg-complimentary-colour/20 text-black shadow-sm font-medium"
-                                    : isPausedAt
-                                      ? "bg-primary-colour/15 text-black"
-                                      : listenMode
-                                        ? ""
-                                        : "hover:bg-accent-colour/20"
-                                }`}
+                            onTouchEnd={handleTouchEnd}
+                            onTouchMove={handleTouchMove}
+                            onMouseDown={(e: React.MouseEvent) =>
+                              handleMouseDown(e, sent.index)
+                            }
+                            onMouseUp={cancelHoldTimer}
+                            onMouseLeave={cancelHoldTimer}
+                            className={`transition-all duration-200 rounded px-0.5 -mx-0.5 select-text ${
+                              isActive
+                                ? "bg-complimentary-colour/25 shadow-sm font-medium"
+                                : isPausedAt
+                                  ? "bg-primary-colour/15"
+                                  : ""
+                            }`}
                           >
                             <span
                               dangerouslySetInnerHTML={{

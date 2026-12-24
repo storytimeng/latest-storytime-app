@@ -2,88 +2,121 @@
 
 import React, { useState } from "react";
 import { ModalHeader, ModalBody } from "@heroui/modal";
-import { Magnetik_Bold, Magnetik_Medium } from "@/lib/font";
+import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { useUserAchievements } from "@/src/hooks/useUserAchievements";
 import { Skeleton } from "@heroui/skeleton";
-import { ChevronLeft, Lock } from "lucide-react";
+import { ChevronLeft, Lock, Download, Award } from "lucide-react";
 import { Button } from "@heroui/button";
 import Image from "next/image";
 
-// Badge designs mapping
-const badgeDesigns: Record<string, { color: string; icon: string; name: string }> = {
-  'innocent': { color: 'from-green-300 to-green-400', icon: '😇', name: 'Innocent' },
-  'explorer': { color: 'from-green-500 to-green-600', icon: '🔍', name: 'Explorer' },
-  'magician': { color: 'from-orange-400 to-orange-500', icon: '⭐', name: 'Magician' },
-  'creator': { color: 'from-blue-400 to-blue-500', icon: '😎', name: 'Creator' },
-  'hero': { color: 'from-yellow-400 to-yellow-500', icon: '🦸', name: 'Hero' },
-  'ruler': { color: 'from-purple-500 to-purple-600', icon: '👑', name: 'Ruler' },
-  'dangerous': { color: 'from-red-500 to-red-600', icon: '🔥', name: 'Dangerous' },
+const BADGE_MILESTONES: Array<{
+  id: string;
+  milestone: number;
+  name: string;
+  category: string;
+  icon: string;
+  color: string;
+}> = [
+  { id: "1_stories_read", milestone: 1, name: "Beginner", category: "beginner", icon: "📖", color: "from-amber-200 to-orange-200" },
+  { id: "3_stories_read", milestone: 3, name: "Sparkler", category: "sparkler", icon: "✨", color: "from-amber-200 to-yellow-300" },
+  { id: "5_stories_read", milestone: 5, name: "Seeker", category: "seeker", icon: "🧭", color: "from-sky-200 to-blue-200" },
+  { id: "10_stories_read", milestone: 10, name: "Page Turner", category: "page_turner", icon: "📚", color: "from-orange-200 to-amber-300" },
+  { id: "20_stories_read", milestone: 20, name: "Adventurer", category: "adventurer", icon: "🗺️", color: "from-amber-300 to-orange-300" },
+  { id: "100_stories_read", milestone: 100, name: "Innocent", category: "innocent", icon: "🌟", color: "from-yellow-200 to-amber-300" },
+  { id: "200_stories_read", milestone: 200, name: "Explorer", category: "explorer", icon: "🔍", color: "from-sky-200 to-indigo-200" },
+  { id: "500_stories_read", milestone: 500, name: "Magician", category: "magician", icon: "🪄", color: "from-purple-200 to-fuchsia-200" },
+  { id: "1000_stories_read", milestone: 1000, name: "Creator", category: "creator", icon: "💎", color: "from-blue-200 to-cyan-200" },
+  { id: "5000_stories_read", milestone: 5000, name: "Hero", category: "hero", icon: "🏆", color: "from-yellow-300 to-amber-400" },
+  { id: "10000_stories_read", milestone: 10000, name: "Ruler", category: "ruler", icon: "👑", color: "from-purple-300 to-indigo-300" },
+  { id: "20000_stories_read", milestone: 20000, name: "Legend", category: "dangerous", icon: "🔥", color: "from-orange-300 to-red-300" },
+];
+
+const formatBadgeTitle = (badge: any) => {
+  const match = BADGE_MILESTONES.find((m) => m.id === badge.id);
+  if (match) return match.name;
+  return (
+    badge.name ||
+    String(badge.id || "")
+      .replace(/[{}]/g, "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (l: string) => l.toUpperCase())
+  );
 };
 
-// Badge card component
-const BadgeCard = ({ 
-  badge, 
-  isPending = false,
+const getBadgeRule = (badge: any) => {
+  const match =
+    BADGE_MILESTONES.find((m) => m.id === badge.id) ||
+    BADGE_MILESTONES.find((m) => m.milestone === badge.milestone);
+  if (!match) return "Earned through reading activity";
+  return `Read ${match.milestone.toLocaleString()} ${match.milestone === 1 ? "story" : "stories"}`;
+};
+
+const BadgeCard = ({
+  badge,
   isLocked = false,
-  onClick 
-}: { 
-  badge: any; 
-  isPending?: boolean;
+  onClick,
+}: {
+  badge: any;
   isLocked?: boolean;
   onClick?: () => void;
 }) => {
-  const design = badgeDesigns[badge.category || 'innocent'] || badgeDesigns.innocent;
-  
+  const match =
+    BADGE_MILESTONES.find((m) => m.id === badge.id) ||
+    BADGE_MILESTONES.find((m) => m.category === badge.category);
+  const title = formatBadgeTitle(badge);
+  const hasImage = Boolean(badge.imageUrl) && !isLocked;
+
   return (
-    <div 
-      className={`relative cursor-pointer transition-all duration-300 ${isPending || isLocked ? 'opacity-40 grayscale' : 'hover:scale-105'}`}
+    <button
+      type="button"
       onClick={onClick}
+      disabled={!onClick}
+      className={`group flex flex-col items-center text-center rounded-2xl border p-3 transition-all duration-200 ${
+        isLocked
+          ? "bg-white/40 border-light-grey-2/70 opacity-65 cursor-default"
+          : "bg-white border-light-grey-2 hover:border-complimentary-colour/60 hover:shadow-md cursor-pointer"
+      }`}
     >
-      {/* Badge Circle */}
-      <div className={`w-full aspect-square rounded-full flex items-center justify-center relative border-4 border-white shadow-lg overflow-hidden ${isLocked ? 'bg-grey-5' : `bg-gradient-to-br ${design.color}`}`}>
-        {badge.imageUrl && !isLocked ? (
-          <Image 
-            src={badge.imageUrl} 
-            alt={badge.name} 
-            fill 
-            className="object-cover"
+      {/* Badge Emblem — clean neutral surface for PNG artwork (no green background) */}
+      <div
+        className={`relative w-24 h-24 rounded-full flex items-center justify-center overflow-hidden border-2 ${
+          hasImage
+            ? "bg-[#FFF8F0] border-[#F2DEC6]"
+            : isLocked
+              ? "bg-black/5 border-light-grey-2 grayscale"
+              : `bg-gradient-to-br ${match?.color || "from-amber-100 to-orange-200"} border-white shadow-sm`
+        }`}
+      >
+        {hasImage ? (
+          <Image
+            src={badge.imageUrl}
+            alt={title}
+            fill
+            sizes="96px"
+            className="object-contain p-1.5"
           />
         ) : (
-          <>
-            {/* Fallback design for badges without images or locked ones */}
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 text-[10px] font-bold text-white uppercase tracking-wider">
-              {isLocked ? 'LOCKED' : design.name}
-            </div>
-            
-            <div className="text-4xl text-white">
-              {isLocked ? '?' : design.icon}
-            </div>
-            
-            {!isLocked && (
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[10px] font-bold text-white uppercase tracking-wider">
-                {badge.category || 'Explorer'}
-              </div>
+          <span className="text-3xl select-none">
+            {isLocked ? (
+              <Lock size={22} className="text-primary-shade-3" />
+            ) : (
+              match?.icon || "🏅"
             )}
-          </>
-        )}
-        
-        {isLocked && (
-          <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-            <Lock size={24} className="text-white/50" />
-          </div>
+          </span>
         )}
       </div>
-      
-      {/* Title */}
-      <div className="text-center mt-2">
-        <p className={`text-[10px] text-primary-shade-3 uppercase tracking-tighter ${Magnetik_Medium.className}`}>
-          {isLocked ? "Hidden Achievement" : "Celebrating"}
-        </p>
-        <p className={`text-sm text-primary-colour ${isLocked ? 'blur-[3px] select-none' : ''} ${Magnetik_Medium.className}`}>
-          {badge.name}
-        </p>
-      </div>
-    </div>
+
+      <p
+        className={`mt-2.5 text-sm text-primary-colour truncate w-full ${Magnetik_Bold.className}`}
+      >
+        {title}
+      </p>
+      <p
+        className={`mt-0.5 text-[11px] text-primary-shade-4 leading-snug ${Magnetik_Regular.className}`}
+      >
+        {getBadgeRule(badge)}
+      </p>
+    </button>
   );
 };
 
@@ -91,25 +124,24 @@ export const BadgesModal = () => {
   const { badges, isLoading } = useUserAchievements();
   const [selectedBadge, setSelectedBadge] = useState<any>(null);
 
-  // Parse badge data
-  const parseBadge = (badge: any) => {
-    return {
-      ...badge,
-      category: badge.category || 'explorer',
-      name: badge.name || badge.id.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
-    };
-  };
+  const earnedBadges = Array.from(
+    new Map(
+      badges.map((badge: any) => {
+        const cleanId = String(badge.id || "").replace(/[{}]/g, "");
+        return [
+          cleanId,
+          {
+            ...badge,
+            id: cleanId,
+            name: formatBadgeTitle({ ...badge, id: cleanId }),
+          },
+        ];
+      }),
+    ).values(),
+  );
 
-  const earnedBadges = badges.map(parseBadge);
-  
-  // Mock pending badges (these would come from API in real implementation)
-  const pendingBadges = [
-    { id: 'magician', category: 'magician', name: '500 Stories' },
-    { id: 'creator', category: 'creator', name: '1k Stories' },
-    { id: 'hero', category: 'hero', name: '5k Stories' },
-    { id: 'ruler', category: 'ruler', name: '10k Stories' },
-    { id: 'dangerous', category: 'dangerous', name: '20k Stories' },
-  ].filter(p => !earnedBadges.find(e => e.id === p.id));
+  const earnedIds = new Set(earnedBadges.map((b: any) => b.id));
+  const upcomingBadges = BADGE_MILESTONES.filter((m) => !earnedIds.has(m.id));
 
   if (isLoading) {
     return (
@@ -118,9 +150,9 @@ export const BadgesModal = () => {
           <h2 className={`text-xl ${Magnetik_Bold.className}`}>Badges</h2>
         </ModalHeader>
         <ModalBody className="pb-6">
-          <div className="grid grid-cols-2 gap-6">
-            {[1, 2].map((i) => (
-              <Skeleton key={i} className="aspect-square rounded-full" />
+          <div className="grid grid-cols-2 gap-3">
+            {[1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="h-40 rounded-2xl" />
             ))}
           </div>
         </ModalBody>
@@ -128,89 +160,105 @@ export const BadgesModal = () => {
     );
   }
 
-  // Detail view
   if (selectedBadge) {
-    const design = badgeDesigns[selectedBadge.category || 'innocent'] || badgeDesigns.innocent;
-    
+    const match =
+      BADGE_MILESTONES.find((m) => m.id === selectedBadge.id) ||
+      BADGE_MILESTONES.find((m) => m.category === selectedBadge.category);
+    const hasImage = Boolean(selectedBadge.imageUrl);
+    const obtainedDate = selectedBadge.earnedAt
+      ? new Date(selectedBadge.earnedAt).toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : null;
+
     return (
       <>
-        <ModalHeader className="flex items-center gap-3 pb-4">
+        <ModalHeader className="flex items-center gap-2 pb-3 border-b border-light-grey-2">
           <Button
             isIconOnly
             variant="light"
             size="sm"
+            aria-label="Back to badges"
             onPress={() => setSelectedBadge(null)}
           >
             <ChevronLeft size={20} />
           </Button>
-          <h2 className={`text-lg ${Magnetik_Bold.className} flex-1 text-center -ml-10`}>
-            {design.name}
+          <h2
+            className={`text-lg text-primary-colour flex-1 truncate ${Magnetik_Bold.className}`}
+          >
+            {formatBadgeTitle(selectedBadge)}
           </h2>
         </ModalHeader>
-        <ModalBody className="pb-6 overflow-y-auto max-h-[68vh]">
-          <div className="space-y-6">
-            {/* Large Badge */}
-            <div className="flex justify-center">
-              <div className={`w-64 h-64 rounded-full flex items-center justify-center relative border-8 border-white shadow-xl overflow-hidden ${!selectedBadge.imageUrl ? `bg-gradient-to-br ${design.color}` : ''}`}>
-                {selectedBadge.imageUrl ? (
-                  <Image 
-                    src={selectedBadge.imageUrl} 
-                    alt={selectedBadge.name} 
-                    fill 
-                    className="object-cover"
-                  />
-                ) : (
-                  <>
-                    {/* Top text */}
-                    <div className="absolute top-8 left-1/2 -translate-x-1/2 text-base font-bold text-white uppercase tracking-wider">
-                      {design.name}
-                    </div>
-                    
-                    {/* Icon */}
-                    <div className="text-8xl">
-                      {design.icon}
-                    </div>
-                    
-                    {/* Bottom text */}
-                    <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-base font-bold text-white uppercase tracking-wider">
-                      {selectedBadge.category || 'Explorer'}
-                    </div>
-                  </>
-                )}
-              </div>
+        <ModalBody className="py-5 overflow-y-auto max-h-[68vh]">
+          <div className="flex flex-col items-center space-y-5 text-center">
+            <div
+              className={`relative w-48 h-48 rounded-full flex items-center justify-center overflow-hidden border-4 shadow-md ${
+                hasImage
+                  ? "bg-[#FFF8F0] border-[#F2DEC6]"
+                  : `bg-gradient-to-br ${match?.color || "from-amber-100 to-orange-200"} border-white`
+              }`}
+            >
+              {hasImage ? (
+                <Image
+                  src={selectedBadge.imageUrl}
+                  alt={formatBadgeTitle(selectedBadge)}
+                  fill
+                  sizes="192px"
+                  className="object-contain p-3"
+                />
+              ) : (
+                <span className="text-7xl select-none">
+                  {match?.icon || "🏅"}
+                </span>
+              )}
             </div>
 
-            {/* Badge name */}
-            <div className="text-center">
-              <h3 className={`text-xl ${Magnetik_Bold.className}`}>
-                Celebrating {selectedBadge.name}
+            <div>
+              <h3
+                className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}
+              >
+                {formatBadgeTitle(selectedBadge)}
               </h3>
-            </div>
-
-            {/* Obtained date */}
-            <div className="bg-grey-5 rounded-lg p-4 text-center">
-              <p className={`text-base ${Magnetik_Medium.className}`}>
-                Obtained on {selectedBadge.earnedAt ? new Date(selectedBadge.earnedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '16 Jun, 2024'}
+              <p
+                className={`text-sm text-primary-shade-4 mt-1 ${Magnetik_Regular.className}`}
+              >
+                {getBadgeRule(selectedBadge)}
               </p>
             </div>
 
-            {/* Action buttons */}
-            <div className="flex gap-3">
+            {obtainedDate && (
+              <div className="w-full bg-white border border-light-grey-2 rounded-xl px-4 py-3">
+                <p
+                  className={`text-sm text-primary-colour ${Magnetik_Medium.className}`}
+                >
+                  Earned on {obtainedDate}
+                </p>
+              </div>
+            )}
+
+            <div className="flex w-full gap-3 pt-1">
               <Button
                 variant="bordered"
-                className="flex-1 border-2 border-primary-colour"
+                className="flex-1 border-light-grey-2 text-primary-colour"
                 onPress={() => setSelectedBadge(null)}
               >
-                <span className={Magnetik_Medium.className}>Cancel</span>
+                <span className={Magnetik_Medium.className}>Close</span>
               </Button>
               {selectedBadge.imageUrl && (
                 <Button
                   className="flex-1 bg-primary-colour text-white"
+                  startContent={<Download size={16} />}
                   onPress={() => {
-                    window.open(selectedBadge.imageUrl, "_blank", "noopener,noreferrer");
+                    window.open(
+                      selectedBadge.imageUrl,
+                      "_blank",
+                      "noopener,noreferrer",
+                    );
                   }}
                 >
-                  <span className={Magnetik_Medium.className}>Download</span>
+                  <span className={Magnetik_Medium.className}>Save Image</span>
                 </Button>
               )}
             </div>
@@ -220,18 +268,31 @@ export const BadgesModal = () => {
     );
   }
 
-  // Main grid view
   return (
     <>
-      <ModalHeader className="flex flex-col gap-1">
-        <h2 className={`text-xl ${Magnetik_Bold.className}`}>Badges</h2>
+      <ModalHeader className="flex flex-col gap-0.5 border-b border-light-grey-2 pb-3">
+        <div className="flex items-center gap-2">
+          <Award className="w-5 h-5 text-complimentary-colour" />
+          <h2 className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}>
+            Badges
+          </h2>
+        </div>
+        <p
+          className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
+        >
+          {earnedBadges.length} of {BADGE_MILESTONES.length} earned
+        </p>
       </ModalHeader>
-      <ModalBody className="pb-6 overflow-y-auto max-h-[68vh]">
-        <div className="space-y-6">
-          {/* Earned Badges */}
-          {earnedBadges.length > 0 && (
-            <div className="grid grid-cols-2 gap-6">
-              {earnedBadges.map((badge) => (
+      <ModalBody className="py-4 overflow-y-auto max-h-[68vh] space-y-6">
+        {earnedBadges.length > 0 ? (
+          <div>
+            <h3
+              className={`text-xs uppercase tracking-wider text-primary-shade-4 mb-3 ${Magnetik_Medium.className}`}
+            >
+              Earned
+            </h3>
+            <div className="grid grid-cols-2 gap-3">
+              {earnedBadges.map((badge: any) => (
                 <BadgeCard
                   key={badge.id}
                   badge={badge}
@@ -239,43 +300,32 @@ export const BadgesModal = () => {
                 />
               ))}
             </div>
-          )}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-light-grey-2 bg-white/60 p-6 text-center">
+            <p className={`text-sm text-primary-colour ${Magnetik_Medium.className}`}>
+              No badges earned yet
+            </p>
+            <p className={`text-xs text-primary-shade-4 mt-1 ${Magnetik_Regular.className}`}>
+              Complete your first story to unlock the Beginner badge.
+            </p>
+          </div>
+        )}
 
-          {/* Pending/Locked Badges */}
+        {upcomingBadges.length > 0 && (
           <div>
-            <h3 className={`text-base ${Magnetik_Medium.className} mb-3 flex items-center gap-2`}>
-              Locked Achievements <Lock size={16} className="text-grey-3" />
+            <h3
+              className={`text-xs uppercase tracking-wider text-primary-shade-4 mb-3 flex items-center gap-1.5 ${Magnetik_Medium.className}`}
+            >
+              Next Milestones <Lock size={12} />
             </h3>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-8">
-              {/* Actual pending badges from logic */}
-              {pendingBadges.map((badge) => (
-                <BadgeCard
-                  key={badge.id}
-                  badge={badge}
-                  isPending
-                />
-              ))}
-              
-              {/* Locked mystery achievements */}
-              {[...Array(12)].map((_, i) => (
-                <BadgeCard
-                  key={`locked-${i}`}
-                  badge={{ name: "Secret Achievement", category: "locked" }}
-                  isLocked
-                />
+            <div className="grid grid-cols-2 gap-3">
+              {upcomingBadges.map((badge) => (
+                <BadgeCard key={badge.id} badge={badge} isLocked />
               ))}
             </div>
           </div>
-
-          {/* Empty state */}
-          {earnedBadges.length === 0 && pendingBadges.length === 0 && (
-            <div className="text-center py-8">
-              <p className={`text-grey-3 ${Magnetik_Medium.className}`}>
-                No badges available
-              </p>
-            </div>
-          )}
-        </div>
+        )}
       </ModalBody>
     </>
   );
