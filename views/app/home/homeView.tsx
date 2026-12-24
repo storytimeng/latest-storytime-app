@@ -6,7 +6,6 @@ import { useMemo, useEffect, useState } from "react";
 import {
   GenreButton,
   StoryGroup,
-  PremiumBanner,
   StoriesCarousel,
 } from "@/components/reusables";
 import GenreSection from "./GenreSection";
@@ -47,6 +46,7 @@ const HomeView = () => {
   const isOnline = useOnlineStatus();
   const { selectedGenres, toggleGenre } = useStoriesFilterStore();
   const [hasMounted, setHasMounted] = useState(false);
+  const [freeOnly, setFreeOnly] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
@@ -192,12 +192,25 @@ const HomeView = () => {
   }, [popularStoriesData, hasMounted, popularCache.cachedValue]);
 
   // Effective lists: live data preferred, cached fallback otherwise.
-  const effectiveRecent = recentStories.length
-    ? recentStories
-    : ((hasMounted ? recentCache.cachedValue : undefined) ?? []);
-  const effectiveTrending = trendingStories.length
-    ? trendingStories
-    : ((hasMounted ? trendingCache.cachedValue : undefined) ?? []);
+  const effectiveRecent = useMemo(() => {
+    const base = recentStories.length
+      ? recentStories
+      : ((hasMounted ? recentCache.cachedValue : undefined) ?? []);
+    return freeOnly ? base.filter((s: any) => !s.onlyOnStorytime) : base;
+  }, [recentStories, hasMounted, recentCache.cachedValue, freeOnly]);
+
+  const effectiveTrending = useMemo(() => {
+    const base = trendingStories.length
+      ? trendingStories
+      : ((hasMounted ? trendingCache.cachedValue : undefined) ?? []);
+    return freeOnly ? base.filter((s: any) => !s.onlyOnStorytime) : base;
+  }, [trendingStories, hasMounted, trendingCache.cachedValue, freeOnly]);
+
+  const effectivePopular = useMemo(() => {
+    return freeOnly
+      ? popularStories.filter((s: any) => !s.onlyOnStorytime)
+      : popularStories;
+  }, [popularStories, freeOnly]);
 
   // Memoize story sections to prevent whole view re-render
   const RecentStoriesSection = useMemo(() => {
@@ -245,13 +258,13 @@ const HomeView = () => {
   ]);
 
   const PopularStoriesSection = useMemo(() => {
-    if (!popularStories.length) {
+    if (!effectivePopular.length) {
       return popularLoading ? <StoryRowSkeleton /> : null;
     }
     return (
       <StoryGroup
         title="Popular This Week"
-        stories={popularStories}
+        stories={effectivePopular}
         categorySlug="popular"
         onLoadMore={loadMorePopular}
         hasMore={hasMorePopular}
@@ -259,7 +272,7 @@ const HomeView = () => {
       />
     );
   }, [
-    popularStories,
+    effectivePopular,
     popularLoading,
     hasMorePopular,
     isLoadingMorePopular,
@@ -308,20 +321,39 @@ const HomeView = () => {
             <span className="text-xl">👋</span>
           </div>
         </div>
-        <Link href="/search">
+        <Link href="/search" aria-label="Search stories">
           <Button
             variant="ghost"
+            aria-label="Search stories"
             className="p-2 rounded-full text-secondary bg-accent-shade-2"
           >
-            <Search className="w-8 h-8 text-complimentary-colour" />
+            <Search className="w-6 h-6 text-complimentary-colour" />
           </Button>
         </Link>
       </div>
 
-      <PremiumBanner />
+      {/* Introductory headline & statement (Checklist A.1) */}
+      <section className="rounded-2xl bg-gradient-to-br from-[#FFF4E6] to-[#FFE7C7] border border-[#F3D9B5] px-4 py-4 md:px-6 md:py-5">
+        <h1
+          className={`text-lg md:text-2xl text-[#361B17] leading-snug ${Magnetik_Bold.className}`}
+        >
+          Your next favourite story starts here
+        </h1>
+        <p
+          className={`mt-1 text-xs md:text-sm text-[#5A3528] leading-relaxed ${Magnetik_Regular.className}`}
+        >
+          <span className={Magnetik_Medium.className}>
+            Discover stories across different genres.
+          </span>{" "}
+          Home to budding authors and readers.
+        </p>
+      </section>
 
-      {/* Only on Storytime - Carousel */}
-      {!selectedGenres.length && (exclusiveLoading && exclusiveStories.length === 0 || exclusiveStories.length > 0) && (
+      {/* Only on Storytime - Carousel (hidden when Free-to-Read filter is active) */}
+      {!selectedGenres.length &&
+        !freeOnly &&
+        ((exclusiveLoading && exclusiveStories.length === 0) ||
+          exclusiveStories.length > 0) && (
         <div className="">
           <div className="flex items-center justify-between mb-2 h-fit">
             <h2 className={`body-text-small-medium-auto primary-colour`}>
@@ -380,6 +412,18 @@ const HomeView = () => {
             </div>
           ) : (
             <div className="flex gap-3 pb-2 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory">
+              <button
+                type="button"
+                aria-pressed={freeOnly}
+                onClick={() => setFreeOnly((prev) => !prev)}
+                className={`flex-shrink-0 snap-start rounded-lg px-4 py-2 text-xs border transition-colors ${Magnetik_Medium.className} ${
+                  freeOnly
+                    ? "bg-[#1B5E20] text-white border-[#1B5E20]"
+                    : "bg-white text-[#1B5E20] border-[#1B5E20]/30 hover:bg-[#E8F5E9]"
+                }`}
+              >
+                Free to Read
+              </button>
               {sortedGenres.map((genre: string) => (
                 <GenreButton
                   key={genre}

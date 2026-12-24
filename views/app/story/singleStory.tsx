@@ -17,6 +17,8 @@ import {
   Bookmark,
   MoreVertical,
   Flag,
+  Lock,
+  Crown,
   Star,
   Download,
   Check,
@@ -1377,9 +1379,14 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
 
       <div className="z-10 relative -mt-16 px-4">
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          {isExclusive && (
-            <span className="inline-flex items-center bg-complimentary-colour shadow-sm px-2.5 py-1 rounded font-bold text-[10px] text-white uppercase tracking-wider">
-              Only on Storytime
+          {isExclusive ? (
+            <span className="inline-flex items-center gap-1 bg-complimentary-colour shadow-sm px-2.5 py-1 rounded font-bold text-[10px] text-white uppercase tracking-wider">
+              <Crown size={11} className="fill-current" />
+              Premium · Only on Storytime
+            </span>
+          ) : (
+            <span className="inline-flex items-center bg-[#E8F5E9] border border-[#C8E6C9] shadow-sm px-2.5 py-1 rounded font-bold text-[10px] text-[#1B5E20] uppercase tracking-wider">
+              Free to Read
             </span>
           )}
           {effectiveStory?.trigger && (
@@ -1764,6 +1771,17 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                         {item.title ||
                           `${structure === "chapters" ? "Chapter" : "Episode"} ${index + 1}`}
                       </h3>
+                      {isExclusive && index === 0 && (
+                        <span className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[#E8F5E9] text-[#1B5E20] border border-[#C8E6C9]">
+                          Free Preview
+                        </span>
+                      )}
+                      {isExclusiveLocked && index > 0 && (
+                        <span className="shrink-0 inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-complimentary-colour/15 text-complimentary-colour">
+                          <Lock size={9} />
+                          Premium
+                        </span>
+                      )}
                       {percentageRead > 0 && !isCompleted && (
                         <span className="font-medium text-complimentary-colour text-xs">
                           {Math.round(percentageRead)}%

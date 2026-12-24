@@ -1,7 +1,7 @@
 "use client";
 
 import { Card } from "@heroui/card";
-import { ThumbsUp, Pencil, Trash2, Eye } from "lucide-react";
+import { ThumbsUp, Pencil, Trash2, Eye, Crown } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { Link } from "@/components/AppLink";
@@ -102,6 +102,27 @@ const StoryCard = ({
           loading="lazy"
           sizes="(max-width: 768px) 160px, 200px"
         />
+
+        {/* Access label (Free / Premium) - browse cards */}
+        {!isPenMode && (
+          <div
+            className={cn(
+              "absolute z-10 top-2 left-2 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold shadow-sm",
+              story.onlyOnStorytime
+                ? "bg-complimentary-colour text-white"
+                : "bg-[#E8F5E9] text-[#1B5E20] border border-[#C8E6C9]",
+            )}
+          >
+            {story.onlyOnStorytime ? (
+              <>
+                <Crown className="w-2.5 h-2.5 fill-current" />
+                <span>Premium</span>
+              </>
+            ) : (
+              <span>Free</span>
+            )}
+          </div>
+        )}
 
         {/* Badge (genre) - same for both modes but different placement */}
         <div
