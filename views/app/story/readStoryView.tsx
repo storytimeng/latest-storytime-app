@@ -1069,22 +1069,30 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     user?.id === storyAuthorId || user?.authorId === storyAuthorId,
   );
 
+  const isExclusiveStoryFlag = Boolean(
+    (activeStory as { onlyOnStorytime?: boolean }).onlyOnStorytime,
+  );
+  const canReadFullExclusive = canReadExclusiveStory(
+    {
+      onlyOnStorytime: isExclusiveStoryFlag,
+      requiresPremium: (activeStory as { requiresPremium?: boolean })
+        .requiresPremium,
+      authorId: storyAuthorId,
+    },
+    { isPremium, userId: user?.id },
+  );
+
+  // First chapter/episode (or standalone excerpt) is a Free Preview (Checklist A.2)
+  const isFirstPreviewUnit =
+    isExclusiveStoryFlag &&
+    !canReadFullExclusive &&
+    (!hasNavigation || currentIndex === 0);
+
   const isExclusiveLocked =
     !isUsingOfflineData &&
     !isStoryAuthor &&
-    !canReadExclusiveStory(
-      {
-        onlyOnStorytime: (activeStory as { onlyOnStorytime?: boolean })
-          .onlyOnStorytime,
-
-        requiresPremium: (activeStory as { requiresPremium?: boolean })
-          .requiresPremium,
-
-        authorId: storyAuthorId,
-      },
-
-      { isPremium, userId: user?.id },
-    );
+    !canReadFullExclusive &&
+    !isFirstPreviewUnit;
 
   if (isExclusiveLocked) {
     return (
@@ -1259,6 +1267,35 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
                 </p>
               </div>
             )}
+
+              {isFirstPreviewUnit && (
+                <div className="mx-4 md:mx-12 lg:mx-24 xl:mx-32 mb-6 rounded-2xl border border-complimentary-colour/30 bg-gradient-to-br from-[#FFF4E6] to-[#FFE7C7] p-5 text-center space-y-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-complimentary-colour">
+                    End of Free Preview
+                  </p>
+                  <h3 className="text-base font-bold text-[#361B17]">
+                    Keep reading with Storytime Premium
+                  </h3>
+                  <p className="text-xs text-[#5A3528] max-w-md mx-auto">
+                    Unlock the remaining{" "}
+                    {hasNavigation
+                      ? `${Math.max(1, navigationList.length - 1)} ${partLabel.toLowerCase()}${navigationList.length - 1 === 1 ? "" : "s"}`
+                      : "story"}
+                    , plus natural voice narration and offline downloads.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        `/premium?storyId=${encodeURIComponent(storyId)}&reason=exclusiveStory`,
+                      )
+                    }
+                    className="inline-flex items-center justify-center rounded-full bg-complimentary-colour hover:opacity-90 text-white font-semibold text-sm px-6 py-2.5 shadow-sm transition-opacity"
+                  >
+                    Unlock with Premium
+                  </button>
+                </div>
+              )}
 
               {hasNavigation ? (
                 <StoryPartFooter

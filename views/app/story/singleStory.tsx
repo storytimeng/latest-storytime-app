@@ -962,8 +962,19 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
     (contentId?: string, mode?: "read" | "listen") => {
       if (!isAuthenticated()) return openAuthModal("login");
 
+      const targetId =
+        contentId ??
+        continueTarget?.id ??
+        (hasContent ? contentList[0]?.id : undefined);
+      const isFirstPart =
+        !hasContent ||
+        isSingleStory ||
+        (contentList[0]?.id && targetId === contentList[0]?.id);
+
+      // Allow Chapter/Episode 1 (or single-story excerpt) as a Free Preview (Checklist A.2)
       if (
         isExclusive &&
+        !isFirstPart &&
         !canReadExclusiveStory(
           { onlyOnStorytime: true, authorId: storyAuthorId },
           {
@@ -980,14 +991,18 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
         return;
       }
 
-      router.push(buildReadUrl(contentId, mode));
+      router.push(buildReadUrl(targetId, mode));
     },
     [
       buildReadUrl,
       checkFeature,
+      contentList,
+      continueTarget?.id,
       currentUser?.id,
+      hasContent,
       isAuthenticated,
       isExclusive,
+      isSingleStory,
       openAuthModal,
       requireFeature,
       router,
@@ -1385,7 +1400,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
               Premium · Only on Storytime
             </span>
           ) : (
-            <span className="inline-flex items-center bg-[#E8F5E9] border border-[#C8E6C9] shadow-sm px-2.5 py-1 rounded font-bold text-[10px] text-[#1B5E20] uppercase tracking-wider">
+            <span className="inline-flex items-center bg-[#E8F5E9] shadow-sm px-2.5 py-1 border border-[#C8E6C9] rounded font-bold text-[#1B5E20] text-[10px] uppercase tracking-wider">
               Free to Read
             </span>
           )}
@@ -1425,7 +1440,9 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
             <BookOpen size={18} />
             <span>
               {isExclusiveLocked
-                ? "Unlock with Premium"
+                ? isSingleStory
+                  ? "Read Free Preview"
+                  : `Read Free Preview (${structure === "chapters" ? "Ch. 1" : "Ep. 1"})`
                 : continueTarget && storyProgress
                   ? `Continue ${structure === "chapters" ? "Chapter" : "Episode"} ${
                       continueTarget.number ||
@@ -1772,12 +1789,12 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                           `${structure === "chapters" ? "Chapter" : "Episode"} ${index + 1}`}
                       </h3>
                       {isExclusive && index === 0 && (
-                        <span className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[#E8F5E9] text-[#1B5E20] border border-[#C8E6C9]">
+                        <span className="bg-[#E8F5E9] px-1.5 py-0.5 border border-[#C8E6C9] rounded font-bold text-[#1B5E20] text-[9px] uppercase tracking-wider shrink-0">
                           Free Preview
                         </span>
                       )}
                       {isExclusiveLocked && index > 0 && (
-                        <span className="shrink-0 inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-complimentary-colour/15 text-complimentary-colour">
+                        <span className="inline-flex items-center gap-0.5 bg-complimentary-colour/15 px-1.5 py-0.5 rounded font-bold text-[9px] text-complimentary-colour uppercase tracking-wider shrink-0">
                           <Lock size={9} />
                           Premium
                         </span>
