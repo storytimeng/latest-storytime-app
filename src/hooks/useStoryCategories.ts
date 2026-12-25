@@ -41,6 +41,9 @@ export function usePopularStories(options: UseStoryCategoryOptions = {}) {
       const response = await storiesControllerFindPopular({
         query: { page: currentPage, limit, genres },
       });
+      if (response.error) {
+        throw response.error;
+      }
 
       const responseData = (response?.data as any)?.data || response?.data;
       console.log("✅ usePopularStories: Processed data:", responseData);
@@ -132,6 +135,9 @@ export function useRecentlyAddedStories(options: UseStoryCategoryOptions = {}) {
       const response = await storiesControllerFindRecentlyAdded({
         query: { page: currentPage, limit, genres },
       });
+      if (response.error) {
+        throw response.error;
+      }
 
       const responseData = (response?.data as any)?.data || response?.data;
       console.log("✅ useRecentlyAddedStories: Processed data:", responseData);
@@ -219,6 +225,9 @@ export function useTrendingStories(options: UseStoryCategoryOptions = {}) {
       const response = await storiesControllerFindTrendingNow({
         query: { page: currentPage, limit, genres },
       });
+      if (response.error) {
+        throw response.error;
+      }
 
       const responseData = (response?.data as any)?.data || response?.data;
       console.log("✅ useTrendingStories: Processed data:", responseData);
@@ -308,6 +317,9 @@ export function useOnlyOnStorytimeStories(
       const response = await storiesControllerFindOnlyOnStorytime({
         query: { page: currentPage, limit },
       });
+      if (response.error) {
+        throw response.error;
+      }
 
       const responseData = (response?.data as any)?.data || response?.data;
       return responseData;

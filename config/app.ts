@@ -5,7 +5,10 @@ export const APP_CONFIG = {
     "Storytime is the home for budding authors and curious readers. A cheerful community where stories are shared, skills are nurtured, and imagination comes alive. Whether you're writing your first chapter or discovering your next favourite story, Storytime gives you a place to grow, create and belong. Because every great storyteller starts somewhere.",
   shortDescription: "Home To Budding Authors & Readers. Read, Write, & Grow.",
   domain: "storytime.ng",
-  url: "https://storytime.ng",
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://storytime.ng").replace(
+    /\/+$/,
+    "",
+  ),
 
   theme: {
     defaultTheme: "light",
@@ -83,7 +86,8 @@ export const APP_CONFIG = {
   },
 
   analytics: {
-    googleAnalyticsId: "G-SQKY3GMQ0P",
+    googleAnalyticsId:
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-SQKY3GMQ0P",
     googleTagManagerId: "",
   },
 

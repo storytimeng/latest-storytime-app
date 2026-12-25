@@ -4,7 +4,8 @@ import React, { useState, useMemo, useEffect } from "react";
 import { Avatar } from "@heroui/avatar";
 import { Button } from "@heroui/button";
 import { Textarea } from "@heroui/input";
-import { MessageCircle, ChevronDown, ChevronRight, Edit2, Trash2, X, Check } from "lucide-react";
+import { MessageCircle, ChevronDown, ChevronRight, Edit2, Trash2, X, Check, Flag } from "lucide-react";
+import { Link } from "@/components/AppLink";
 import { Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuthModalStore } from "@/src/stores/useAuthModalStore";
@@ -552,6 +553,22 @@ export const CommentsSection = ({
                     </button>
                   </div>
                 )}
+
+                {/* Report link for non-owned comments (Checklist A.11) */}
+                {(!currentUser || currentUser.id !== comment.user.id) &&
+                  !comment.isOptimistic && (
+                    <Link
+                      href={`/support?type=report&targetType=comment&targetId=${encodeURIComponent(
+                        comment.id,
+                      )}&title=${encodeURIComponent(
+                        `Comment by ${comment.user.penName || "Reader"}`,
+                      )}`}
+                      className="flex items-center gap-1 hover:bg-default-200 px-2 py-1 rounded font-medium text-default-400 hover:text-red-500 text-xs transition-colors"
+                    >
+                      <Flag size={11} />
+                      <span>Report</span>
+                    </Link>
+                  )}
               </div>
 
               {/* Reply form */}

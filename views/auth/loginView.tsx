@@ -22,9 +22,12 @@ interface LoginFormData {
   rememberMe: boolean;
 }
 
-// Create zod schema for login validation
+// Allow either an email address or a pen name on login
 const loginSchema = z.object({
-  email: z.email("Please enter a valid email address"),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Please enter your email address or pen name"),
   password: z.string().min(1, "Password is required"),
   rememberMe: z.boolean().optional(),
 });
@@ -261,8 +264,13 @@ export default function LoginView({ onSuccess, onSwitchView }: LoginViewProps) {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="mb-8 body-text-big-bold-auto text-primary-colour text-center">
-        Login to continue to Storytime
+      <div className="mb-8 text-center space-y-1.5">
+        <h1 className="body-text-big-bold-auto text-primary-colour">
+          Log In to Storytime
+        </h1>
+        <p className="text-xs sm:text-sm text-primary-shade-4">
+          Welcome back — sign in with your email address or pen name.
+        </p>
       </div>
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -350,27 +358,28 @@ export default function LoginView({ onSuccess, onSwitchView }: LoginViewProps) {
           }}
           type="button"
         >
-          Continue
+          Log In
         </Button>
       </div>
 
       {/* Signup Link */}
       <div className="mt-4 text-center">
-        <p className="body-text-small-medium-auto">
-          Have an account?{" "}
+        <p className="body-text-small-regular text-primary-shade-4">
+          Don&apos;t have an account?{" "}
           {onSwitchView ? (
             <button
+              type="button"
               onClick={() => onSwitchView("signup")}
-              className="font-medium body-text-small-regular-auto text-primary-colour hover:underline"
+              className="font-semibold text-primary-colour hover:underline"
             >
-              Sign Up
+              Create an Account
             </button>
           ) : (
             <Link
               href="/auth/signup"
-              className="font-medium body-text-small-regular-auto text-primary-colour hover:underline"
+              className="font-semibold text-primary-colour hover:underline"
             >
-              Sign Up
+              Create an Account
             </Link>
           )}
         </p>

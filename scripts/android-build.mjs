@@ -276,11 +276,24 @@ const restructured = []; // undo callbacks, run in reverse order
  * resolves real values under SSR (dynamicParams) and 404s under
  * static export (no server to fall back to).
  */
+function movePathSync(src, dest) {
+  try {
+    fs.renameSync(src, dest);
+  } catch (err) {
+    if (err && (err.code === "EPERM" || err.code === "EBUSY" || err.code === "EXDEV")) {
+      fs.cpSync(src, dest, { recursive: true, force: true });
+      fs.rmSync(src, { recursive: true, force: true });
+      return;
+    }
+    throw err;
+  }
+}
+
 function hide(target) {
   if (!fs.existsSync(target)) return;
   const backup = path.join(".android-temp", target.replace(/[\\/]/g, "__"));
   fs.mkdirSync(".android-temp", { recursive: true });
-  fs.renameSync(target, backup);
+  movePathSync(target, backup);
   hidden.push({ original: target, backup });
   console.log(`  🙈 Hidden: ${target}`);
 }
@@ -421,7 +434,7 @@ function restore() {
 
   for (const { original, backup } of hidden.reverse()) {
     if (fs.existsSync(backup)) {
-      fs.renameSync(backup, original);
+      movePathSync(backup, original);
       console.log(`  ↩  Restored: ${original}`);
     }
   }
@@ -452,7 +465,7 @@ function restoreStaleBackups() {
       fs.mkdirSync(originalDir, { recursive: true });
     }
     if (!fs.existsSync(original)) {
-      fs.renameSync(backup, original);
+      movePathSync(backup, original);
       console.log(`  ↩  Restored stale backup: ${original}`);
     } else {
       // If the original already exists, discard the stale backup.

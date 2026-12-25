@@ -14,6 +14,9 @@ export function useLibrary() {
     isAuthenticated() ? "/stories/my-library" : null,
     async () => {
       const response = await storiesControllerGetMyLibrary();
+      if (response.error) {
+        throw response.error;
+      }
       const result = (response?.data as any)?.data || response?.data;
 
       console.log("✅ Library fetched successfully:", result);

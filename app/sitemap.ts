@@ -30,13 +30,13 @@ const staticRoutes: MetadataRoute.Sitemap = [
     priority: 0.6,
   },
   {
-    url: `${BASE}/premium`,
+    url: `${BASE}/community`,
     lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.8,
+    changeFrequency: "daily",
+    priority: 0.6,
   },
   {
-    url: `${BASE}/pricing`,
+    url: `${BASE}/premium`,
     lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.8,
@@ -46,6 +46,12 @@ const staticRoutes: MetadataRoute.Sitemap = [
     lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.7,
+  },
+  {
+    url: `${BASE}/support`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.4,
   },
   {
     url: `${BASE}/terms`,
@@ -100,7 +106,12 @@ async function fetchPublishedStories(): Promise<MetadataRoute.Sitemap> {
       if (!res.ok) break;
 
       const json = await res.json();
-      const stories: Array<{ id: string; updatedAt?: string }> =
+      const stories: Array<{
+        id: string;
+        updatedAt?: string;
+        storyStatus?: string;
+        status?: string;
+      }> =
         json?.data?.stories ||
         json?.stories ||
         json?.data?.items ||
@@ -108,8 +119,23 @@ async function fetchPublishedStories(): Promise<MetadataRoute.Sitemap> {
 
       if (!Array.isArray(stories) || stories.length === 0) break;
 
+      const excludedStatuses = new Set([
+        "draft",
+        "drafts",
+        "suspended",
+        "deleted",
+      ]);
+
       for (const story of stories) {
         if (!story?.id) continue;
+        const normalizedStatus = String(
+          story.storyStatus || story.status || "",
+        )
+          .trim()
+          .toLowerCase();
+        if (normalizedStatus && excludedStatuses.has(normalizedStatus)) {
+          continue;
+        }
         const lastModified = story.updatedAt
           ? new Date(story.updatedAt)
           : new Date();
@@ -118,12 +144,6 @@ async function fetchPublishedStories(): Promise<MetadataRoute.Sitemap> {
           lastModified,
           changeFrequency: "weekly",
           priority: 0.8,
-        });
-        entries.push({
-          url: `${BASE}/story/${story.id}/read`,
-          lastModified,
-          changeFrequency: "weekly",
-          priority: 0.6,
         });
       }
 

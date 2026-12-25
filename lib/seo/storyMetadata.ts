@@ -9,6 +9,8 @@ export interface SeoStoryData {
   imageUrl?: string | null;
   genres?: string[];
   language?: string;
+  storyStatus?: string;
+  status?: string;
   createdAt?: string;
   updatedAt?: string;
   likeCount?: number;
@@ -93,12 +95,25 @@ export async function buildStoryMetadata(
   const story = await fetchPublicStoryForSeo(id);
   const canonicalUrl = `${APP_CONFIG.url}/story/${id}`;
   const pageUrl = options?.isReader ? `${canonicalUrl}/read` : canonicalUrl;
+  const normalizedStatus = String(
+    story?.storyStatus || story?.status || "",
+  )
+    .trim()
+    .toLowerCase();
+  const isNonIndexableStory =
+    !story ||
+    !story.title ||
+    ["draft", "drafts", "suspended", "deleted"].includes(normalizedStatus);
 
   if (!story || !story.title) {
     return {
       title: options?.isReader ? "Read Story" : "Story",
       description: APP_CONFIG.shortDescription,
       alternates: { canonical: canonicalUrl },
+      robots: {
+        index: false,
+        follow: true,
+      },
       openGraph: {
         title: `Story | ${APP_CONFIG.name}`,
         description: APP_CONFIG.shortDescription,
@@ -138,6 +153,14 @@ export async function buildStoryMetadata(
     ],
     authors: [{ name: authorName }],
     alternates: { canonical: canonicalUrl },
+    ...(options?.isReader || isNonIndexableStory
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {}),
     openGraph: {
       title: `${story.title} — by ${authorName} | ${APP_CONFIG.name}`,
       description,

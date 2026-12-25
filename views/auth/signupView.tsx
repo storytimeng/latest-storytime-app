@@ -42,6 +42,7 @@ const signupSchema = z.object({
   birthDay: z.string().min(1, "Birth day is required"),
   password: z
     .string()
+    .min(1, "Password is required")
     .min(8, "Password must be at least 8 characters")
     .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
     .regex(/[a-z]/, "Password must contain at least one lowercase letter")
@@ -110,9 +111,9 @@ export default function SignupView({
     { id: "symbol", text: "At least one symbol", isValid: false },
   ]);
 
-  // Generate years (18 years ago to 100 years ago)
+  // Generate years (minimum age 13 per Terms of Service, up to 100 years ago)
   const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 83 }, (_, i) => currentYear - 18 - i);
+  const years = Array.from({ length: 88 }, (_, i) => currentYear - 13 - i);
 
   // Generate months
   const months = [
@@ -196,7 +197,8 @@ export default function SignupView({
         const newErrors: Partial<Record<keyof SignupFormData, string>> = {};
         error.issues.forEach((err) => {
           const fieldName = String(err.path[0]) as keyof SignupFormData;
-          if (fieldName) {
+          // Preserve the first validation error per field (e.g. "Password is required")
+          if (fieldName && !newErrors[fieldName]) {
             newErrors[fieldName] = err.message;
           }
         });
@@ -253,11 +255,10 @@ export default function SignupView({
       });
       if (onSuccess) {
         onSuccess();
-      } else {
-        router.push(
-          `/auth/otp?email=${encodeURIComponent(formData.email)}&type=signup`,
-        );
       }
+      router.push(
+        `/auth/otp?email=${encodeURIComponent(formData.email)}&type=signup`,
+      );
     } catch (err: any) {
       console.error("Signup error:", err);
       showToast({
@@ -273,8 +274,14 @@ export default function SignupView({
 
   return (
     <div className="w-full max-w-md mx-auto">
-      <div className="mb-10 text-center text-primary-colour body-text-big-bold-auto">
-        Sign up to continue to Storytime
+      <div className="mb-8 text-center space-y-2">
+        <h1 className="text-primary-colour body-text-big-bold-auto">
+          Welcome to Storytime!
+        </h1>
+        <p className="text-xs sm:text-sm text-primary-shade-4 leading-relaxed">
+          Discover, read and share stories. Whether you&apos;re here to read or
+          write, there&apos;s a place for you.
+        </p>
       </div>
 
       {/* Form */}
@@ -353,45 +360,58 @@ export default function SignupView({
             isRequired={true}
           />
 
-          {/* Password Requirements */}
-          {showPasswordRequirements && (
-            <div className="mt-3 space-y-2">
-              {passwordRequirements.map((req) => (
-                <div key={req.id} className="flex items-center gap-2">
-                  <div
-                    className={`w-4 h-4 rounded-full flex items-center justify-center ${
-                      req.isValid ? "bg-primary-colour" : "border border-grey-1"
-                    }`}
-                  >
-                    {req.isValid ? (
-                      <Check className="w-3 h-3 text-white" />
-                    ) : (
-                      <X className="w-3 h-3 text-grey-1" />
-                    )}
-                  </div>
-                  <span
-                    className={`text-xs ${
-                      req.isValid ? "text-primary-colour" : "text-grey-1"
-                    }`}
-                  >
-                    {req.text}
-                  </span>
+          {/* Password Requirements — always visible upfront before errors (Checklist B.10) */}
+          <div
+            aria-label="Password requirements"
+            className="mt-3 rounded-xl bg-black/[0.02] border border-light-grey-2 p-3 space-y-1.5"
+          >
+            <p className="text-[11px] font-semibold text-primary-colour">
+              Password must include:
+            </p>
+            {passwordRequirements.map((req) => (
+              <div key={req.id} className="flex items-center gap-2">
+                <div
+                  className={`w-4 h-4 rounded-full flex items-center justify-center ${
+                    req.isValid
+                      ? "bg-emerald-600"
+                      : "border border-primary-shade-3"
+                  }`}
+                >
+                  {req.isValid ? (
+                    <Check className="w-3 h-3 text-white" />
+                  ) : (
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary-shade-3" />
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
+                <span
+                  className={`text-xs ${
+                    req.isValid
+                      ? "text-emerald-700 font-medium"
+                      : "text-primary-shade-4"
+                  }`}
+                >
+                  {req.text}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Date of Birth */}
-        <div className="space-y-2">
-          <label className="block mb-2 text-sm body-text-small-medium-auto text-primary-colour">
+        {/* Date of Birth — grouped with explicit labels & birthday explanation (Checklist B.10) */}
+        <fieldset className="space-y-2">
+          <legend className="block text-sm body-text-small-medium-auto text-primary-colour">
             Date of Birth <span className="text-red">*</span>
-          </label>
+          </legend>
+          <p className="text-xs text-primary-shade-4">
+            Requested for birthday celebrations and age eligibility (13+) — never displayed publicly.
+          </p>
           <div className="grid grid-cols-3 gap-3">
             {/* Day */}
             <div data-error={!!errors.birthDay}>
               <Select
-                placeholder="Day"
+                label="Day"
+                aria-label="Birth day"
+                placeholder="DD"
                 selectedKeys={formData.birthDay ? [formData.birthDay] : []}
                 onSelectionChange={(keys: unknown) => {
                   const selectedKey = Array.from(
@@ -401,7 +421,7 @@ export default function SignupView({
                 }}
                 isInvalid={!!errors.birthDay}
                 errorMessage={errors.birthDay}
-                size="lg"
+                size="md"
               >
                 {days.map((day) => (
                   <SelectItem key={day.toString().padStart(2, "0")}>
@@ -414,6 +434,8 @@ export default function SignupView({
             {/* Month */}
             <div data-error={!!errors.birthMonth}>
               <Select
+                label="Month"
+                aria-label="Birth month"
                 placeholder="Month"
                 selectedKeys={formData.birthMonth ? [formData.birthMonth] : []}
                 onSelectionChange={(keys: unknown) => {
@@ -424,7 +446,7 @@ export default function SignupView({
                 }}
                 isInvalid={!!errors.birthMonth}
                 errorMessage={errors.birthMonth}
-                size="lg"
+                size="md"
               >
                 {months.map((month) => (
                   <SelectItem key={month.value}>{month.label}</SelectItem>
@@ -435,7 +457,9 @@ export default function SignupView({
             {/* Year */}
             <div data-error={!!errors.birthYear}>
               <Select
-                placeholder="Year"
+                label="Year"
+                aria-label="Birth year"
+                placeholder="YYYY"
                 selectedKeys={formData.birthYear ? [formData.birthYear] : []}
                 onSelectionChange={(keys: unknown) => {
                   const selectedKey = Array.from(
@@ -445,7 +469,7 @@ export default function SignupView({
                 }}
                 isInvalid={!!errors.birthYear}
                 errorMessage={errors.birthYear}
-                size="lg"
+                size="md"
               >
                 {years.map((y) => (
                   <SelectItem key={y.toString()}>{y.toString()}</SelectItem>
@@ -453,7 +477,7 @@ export default function SignupView({
               </Select>
             </div>
           </div>
-        </div>
+        </fieldset>
 
         {/* Terms Agreement */}
         <div
@@ -511,7 +535,7 @@ export default function SignupView({
           }}
           type="button"
         >
-          Create Account
+          Create an Account
         </Button>
       </form>
 
@@ -535,21 +559,22 @@ export default function SignupView({
 
       {/* Login Link */}
       <div className="mt-6 text-center">
-        <p className="body-text-small-regular text-grey-2">
+        <p className="body-text-small-regular text-primary-shade-4">
           Already have an account?{" "}
           {onSwitchView ? (
             <button
+              type="button"
               onClick={() => onSwitchView("login")}
-              className="font-medium text-primary-colour hover:underline"
+              className="font-semibold text-primary-colour hover:underline"
             >
-              Login
+              Log in.
             </button>
           ) : (
             <Link
               href="/auth/login"
-              className="font-medium text-primary-colour hover:underline"
+              className="font-semibold text-primary-colour hover:underline"
             >
-              Login
+              Log in.
             </Link>
           )}
         </p>

@@ -161,7 +161,11 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
   const inflight = usePageInflight("single-story");
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const { story: fetchedStory, isLoading } = useStory(storyId);
+  const {
+    story: fetchedStory,
+    isLoading,
+    mutate: mutateStory,
+  } = useStory(storyId);
   const { likeCount, isLiked, toggleLike } = useStoryLikes(
     storyId,
     isAuthenticated(),
@@ -526,7 +530,12 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
             effectiveStory?.imageUrl,
             coverController.signal,
           );
-          await downloadStory(effectiveStory, payload, structure, coverImageBlob);
+          await downloadStory(
+            effectiveStory,
+            payload,
+            structure,
+            coverImageBlob,
+          );
         } finally {
           inflight.cleanup(coverController);
         }
@@ -960,12 +969,15 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
 
   const handleStartReading = useCallback(
     (contentId?: string, mode?: "read" | "listen") => {
-      if (!isAuthenticated()) return openAuthModal("login");
-
       const targetId =
         contentId ??
         continueTarget?.id ??
         (hasContent ? contentList[0]?.id : undefined);
+
+      if (!isAuthenticated()) {
+        openAuthModal("choice", buildReadUrl(targetId, mode));
+        return;
+      }
       const isFirstPart =
         !hasContent ||
         isSingleStory ||
@@ -1029,8 +1041,12 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
         error?.statusCode === 401 ||
         error?.status === 401 ||
         error?.response?.status === 401 ||
-        String(error?.message || "").toLowerCase().includes("authentication") ||
-        String(error?.message || "").toLowerCase().includes("unauthorized")
+        String(error?.message || "")
+          .toLowerCase()
+          .includes("authentication") ||
+        String(error?.message || "")
+          .toLowerCase()
+          .includes("unauthorized")
       ) {
         openAuthModal("login");
         return;
@@ -1100,7 +1116,14 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
   }
 
   if (!effectiveStory) {
-    return <StoryOfflineEmptyState backLink="/home" />;
+    return (
+      <StoryOfflineEmptyState
+        backLink="/home"
+        onRetry={() => {
+          void mutateStory();
+        }}
+      />
+    );
   }
 
   type ExtendedAuthorDto = typeof effectiveStory.author & {
@@ -1173,14 +1196,17 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
       if (
         err?.statusCode === 401 ||
         err?.status === 401 ||
-        String(err?.message || "").toLowerCase().includes("authentication")
+        String(err?.message || "")
+          .toLowerCase()
+          .includes("authentication")
       ) {
         openAuthModal("login");
         return;
       }
       showToast({
         type: "error",
-        message: err?.message || "Could not save your rating. Please try again.",
+        message:
+          err?.message || "Could not save your rating. Please try again.",
       });
     } finally {
       setIsSubmittingRating(false);
@@ -1513,25 +1539,27 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           )}
         </div>
 
-       {structure != "single" && <div className="mb-4">
-          <p
-            className={cn(
-              "text-primary/70 text-sm line-clamp-2 leading-relaxed",
-              Magnetik_Regular.className,
-            )}
-          >
-            {effectiveStory.description}
-          </p>
-          {effectiveStory.description &&
-            effectiveStory.description.length > 100 && (
-              <button
-                onClick={() => setActiveTab("details")}
-                className="mt-1 font-medium text-complimentary-colour text-sm"
-              >
-                More
-              </button>
-            )}
-        </div>}
+        {structure != "single" && (
+          <div className="mb-4">
+            <p
+              className={cn(
+                "text-primary/70 text-sm line-clamp-2 leading-relaxed",
+                Magnetik_Regular.className,
+              )}
+            >
+              {effectiveStory.description}
+            </p>
+            {effectiveStory.description &&
+              effectiveStory.description.length > 100 && (
+                <button
+                  onClick={() => setActiveTab("details")}
+                  className="mt-1 font-medium text-complimentary-colour text-sm"
+                >
+                  More
+                </button>
+              )}
+          </div>
+        )}
 
         <button
           onClick={onOpenCollaborators}
@@ -1958,9 +1986,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
             )}
 
             <div className="space-y-4">
-              <h3 className="font-bold text-primary text-lg">
-                Story Blurb
-              </h3>
+              <h3 className="font-bold text-primary text-lg">Story Blurb</h3>
               <p className="text-primary/70 text-sm leading-relaxed whitespace-pre-wrap">
                 {effectiveStory.description}
               </p>
@@ -2063,12 +2089,18 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                         className="relative disabled:opacity-50 p-0.5 hover:scale-110 transition-transform cursor-pointer"
                       >
                         {isFilled ? (
-                          <Star size={22} className="fill-current text-yellow-500" />
+                          <Star
+                            size={22}
+                            className="fill-current text-yellow-500"
+                          />
                         ) : isHalf ? (
                           <div className="relative">
                             <Star size={22} className="text-yellow-500/30" />
                             <div className="absolute inset-0 w-1/2 overflow-hidden">
-                              <Star size={22} className="fill-current text-yellow-500" />
+                              <Star
+                                size={22}
+                                className="fill-current text-yellow-500"
+                              />
                             </div>
                           </div>
                         ) : (

@@ -38,7 +38,7 @@ export function useReadingHistory(page: number = 1, limit: number = 20) {
     setDidWarmStart(true);
   }, [didWarmStart, history.length, isAuthenticated, setHistory]);
 
-  const { data, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     isAuthenticated
       ? `/users/reading-history?page=${page}&limit=${limit}`
       : null,
@@ -94,5 +94,7 @@ export function useReadingHistory(page: number = 1, limit: number = 20) {
     limit,
     totalPages,
     isLoading: isLoading && history.length === 0 && total === 0,
+    error,
+    mutate,
   };
 }

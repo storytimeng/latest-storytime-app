@@ -10,15 +10,24 @@ export type AuthViewType =
 interface AuthModalStore {
   isOpen: boolean;
   view: AuthViewType;
-  openModal: (view?: AuthViewType) => void;
+  redirectTo: string | null;
+  openModal: (view?: AuthViewType, redirectTo?: string | null) => void;
   closeModal: () => void;
   setView: (view: AuthViewType) => void;
+  consumeRedirect: () => string | null;
 }
 
-export const useAuthModalStore = create<AuthModalStore>((set) => ({
+export const useAuthModalStore = create<AuthModalStore>((set, get) => ({
   isOpen: false,
   view: "choice",
-  openModal: (view = "choice") => set({ isOpen: true, view }),
+  redirectTo: null,
+  openModal: (view = "choice", redirectTo = null) =>
+    set({ isOpen: true, view, redirectTo }),
   closeModal: () => set({ isOpen: false }),
   setView: (view) => set({ view }),
+  consumeRedirect: () => {
+    const target = get().redirectTo;
+    set({ redirectTo: null });
+    return target;
+  },
 }));

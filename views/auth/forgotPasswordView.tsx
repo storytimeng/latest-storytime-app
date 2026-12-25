@@ -103,55 +103,59 @@ export default function ForgotPasswordView({
   return (
     <div className="flex flex-col h-full">
       {/* Header with back button */}
-      <div className="flex items-center justify-between mb-8">
-        <button onClick={handleBackToLogin}>
-          <ArrowLeft className="w-6 h-6 text-grey-1" />
+      <div className="flex items-center justify-between mb-6">
+        <button
+          type="button"
+          aria-label="Back to log in"
+          onClick={handleBackToLogin}
+          className="p-1.5 rounded-full hover:bg-black/5"
+        >
+          <ArrowLeft className="w-6 h-6 text-primary-colour" />
         </button>
       </div>
 
-      <div
-        className="text-primary-colour flex flex-col justify-center items-center mb-10"
-        style={{ marginTop: "94px" }}
-      >
+      <div className="text-primary-colour flex flex-col justify-center items-center mb-8 mt-6">
         <Image
           src="/images/password.png"
-          alt="Forgot Password"
-          width={150}
-          height={150}
+          alt="Reset password"
+          width={130}
+          height={130}
         />
-        <div className="flex flex-col mt-8 gap-3 text-center justify-center items-center">
-          <div className="text-primary-color body-text-big-medium-auto">
-            Update Password
-          </div>
-          <div className="body-text-12-regular-auto">
-            Enter your email address and select Send Email
-          </div>
+        <div className="flex flex-col mt-6 gap-2 text-center justify-center items-center max-w-sm">
+          <h1 className="text-primary-colour body-text-big-medium-auto">
+            Reset Your Password
+          </h1>
+          <p className="text-xs sm:text-sm text-primary-shade-4 leading-relaxed">
+            Enter your account email address. We&apos;ll send a 6-digit
+            verification code to your email so you can verify your identity and
+            choose a new password.
+          </p>
         </div>
       </div>
-      <form onSubmit={handleSubmit} className="flex flex-col flex-1">
-        <div
-          className="pt-[41px]" //data-error={!!errors.email}
-        >
+      <form onSubmit={handleSubmit} className="flex flex-col flex-1 space-y-6">
+        <div data-error={!!error}>
           <FormField
             label="Email Address"
             type="email"
-            id="email"
+            id="forgot-email"
+            name="email"
+            autoComplete="email"
             size="lg"
             value={formData.email || ""}
             onValueChange={(value: string) => handleInputChange("email", value)}
-            // errorMessage={errors.email || ""}
-            //isInvalid={!!errors.email}
+            errorMessage={error}
+            isInvalid={!!error}
             placeholder="Email address"
             isRequired={true}
           />
         </div>
 
-        <div className="flex flex-row space-x-4 mt-auto mb-6">
+        <div className="flex flex-row gap-3 mt-auto mb-6">
           <Button type="button" variant="bordered" onPress={handleBackToLogin}>
             Cancel
           </Button>
-          <Button variant="small" type="submit">
-            Send Email
+          <Button variant="small" type="submit" disabled={isSubmitting}>
+            Send Verification Code
           </Button>
         </div>
       </form>

@@ -21,6 +21,7 @@ import { SupportModals } from "@/components/reusables/modals/SupportModals";
 import { TabRoutePreloader } from "@/components/preloaders/TabRoutePreloader";
 import { OfflineManager } from "@/components/OfflineManager";
 import { PullToRefreshWrapper } from "@/components/PullToRefreshWrapper";
+import { GoogleAnalyticsTracker } from "@/components/GoogleAnalyticsTracker";
 
 export const metadata: Metadata = IS_ANDROID
   ? {
@@ -77,9 +78,6 @@ export const metadata: Metadata = IS_ANDROID
         },
         description: APP_CONFIG.shortDescription,
         images: [APP_CONFIG.images.banner],
-      },
-      alternates: {
-        canonical: APP_CONFIG.url,
       },
       robots: {
         index: true,
@@ -252,6 +250,9 @@ export default function RootLayout({
                 });
               `}
             </Script>
+            <GoogleAnalyticsTracker
+              gaId={APP_CONFIG.analytics.googleAnalyticsId}
+            />
           </>
         )}
       </body>

@@ -4,15 +4,19 @@ import { APP_CONFIG } from "@/config/app";
 import PricingPageBody from "./PricingPageBody";
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: "Storytime Premium & Pricing",
   description:
     "Simple, transparent pricing for Storytime Premium. Start reading for free or upgrade for unlimited access to exclusive stories and premium features.",
-  alternates: { canonical: `${APP_CONFIG.url}/pricing` },
+  alternates: { canonical: `${APP_CONFIG.url}/premium` },
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Pricing | Storytime",
     description:
       "Simple, transparent pricing for Storytime Premium. Start free, upgrade anytime.",
-    url: `${APP_CONFIG.url}/pricing`,
+    url: `${APP_CONFIG.url}/premium`,
     siteName: APP_CONFIG.name,
     images: [
       {

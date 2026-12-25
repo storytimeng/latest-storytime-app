@@ -55,6 +55,9 @@ export function useStory(storyId: string | undefined) {
       const response = await storiesControllerFindOne({
         path: { id: storyId },
       });
+      if (response.error) {
+        throw response.error;
+      }
       return unwrap(response);
     },
     {

@@ -193,7 +193,11 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
 
   // prefers the offline copy when the network response is empty or fails.
 
-  const { story, isLoading: isStoryLoading } = useStory(
+  const {
+    story,
+    isLoading: isStoryLoading,
+    mutate: mutateStory,
+  } = useStory(
     isOnline ? storyId : undefined,
   );
 
@@ -214,23 +218,13 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     resetSettings: resetReaderSettings,
   } = useReaderSettings();
 
-  // Mark as read after delay
-
+  // Mark story as read only after a verified reading event:
+  // either (>=30s active reading AND >=25% progress) OR >=85% completion (for short works).
   const { markAsRead } = useMarkStoryAsRead();
 
   const hasMarkedAsReadRef = useRef(false);
 
-  useEffect(() => {
-    if (!isOnline || !storyId || hasMarkedAsReadRef.current) return;
-
-    const timer = setTimeout(() => {
-      markAsRead(storyId);
-
-      hasMarkedAsReadRef.current = true;
-    }, 5000); // 5 seconds delay
-
-    return () => clearTimeout(timer);
-  }, [isOnline, storyId, markAsRead]);
+  const sessionActiveSecondsRef = useRef(0);
 
   // Reading progress tracking
   //
@@ -885,6 +879,20 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     localProgress.updateLocal(measured);
     setReadProgressPercent(measured.percentageRead);
 
+    if (typeof document === "undefined" || document.visibilityState === "visible") {
+      sessionActiveSecondsRef.current += 5;
+    }
+
+    if (
+      !hasMarkedAsReadRef.current &&
+      storyId &&
+      ((sessionActiveSecondsRef.current >= 30 && measured.percentageRead >= 25) ||
+        measured.percentageRead >= 85)
+    ) {
+      hasMarkedAsReadRef.current = true;
+      markAsRead(storyId);
+    }
+
     if (
       user &&
       measured.percentageRead >= 95 &&
@@ -1056,7 +1064,14 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
         hint={
           hasOfflineRecord
             ? "Open the story and download this chapter from the chapters list to read it offline."
-            : "Download stories for offline reading so they're always available."
+            : "Check your connection and try again, or download stories for offline reading."
+        }
+        onRetry={
+          isOnline
+            ? () => {
+                void mutateStory();
+              }
+            : undefined
         }
       />
     );

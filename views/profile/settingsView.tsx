@@ -15,6 +15,7 @@ import {
   SubscriptionModal,
   SettingsList,
 } from "@/components/reusables/customUI";
+import { PrivacySettingsModal } from "@/components/reusables/customUI/PrivacySettingsModal";
 import { Magnetik_Bold, Magnetik_Regular } from "@/lib/font";
 import { useModalNavigation } from "@/hooks/useModalNavigation";
 import {
@@ -146,7 +147,10 @@ const SettingsView = () => {
     } else if (id === "support") {
       openSupportModal("support");
     } else {
-      if (!isOnline && (id === "security" || id === "delete-account")) {
+      if (
+        !isOnline &&
+        (id === "security" || id === "privacy-data" || id === "delete-account")
+      ) {
         showToast({
           type: "error",
           message: "This setting is unavailable while offline",
@@ -161,6 +165,14 @@ const SettingsView = () => {
     switch (activeModal) {
       case "security":
         return <SecurityModal />;
+
+      case "privacy-data":
+        return (
+          <PrivacySettingsModal
+            onClose={closeModal}
+            onOpenDeleteAccount={() => openModal("delete-account")}
+          />
+        );
 
       case "subscription":
         return <SubscriptionModal />;

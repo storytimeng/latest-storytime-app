@@ -17,7 +17,8 @@ export const ONLY_ON_STORYTIME_AGREEMENT_VERSION = "1.0";
 interface OnlyOnStorytimeAgreementModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAccept: (acceptedMeta: { version: string; acceptedAt: string }) => void;
+  onAccept?: (acceptedMeta: { version: string; acceptedAt: string }) => void;
+  readOnly?: boolean;
 }
 
 const CLAUSES = [
@@ -57,7 +58,7 @@ const CLAUSES = [
 
 export const OnlyOnStorytimeAgreementModal: React.FC<
   OnlyOnStorytimeAgreementModalProps
-> = ({ isOpen, onClose, onAccept }) => {
+> = ({ isOpen, onClose, onAccept, readOnly = false }) => {
   const [checked, setChecked] = useState(false);
 
   const handleClose = () => {
@@ -66,7 +67,7 @@ export const OnlyOnStorytimeAgreementModal: React.FC<
   };
 
   const handleAccept = () => {
-    if (!checked) return;
+    if (!checked || !onAccept) return;
     onAccept({
       version: ONLY_ON_STORYTIME_AGREEMENT_VERSION,
       acceptedAt: new Date().toISOString(),
@@ -126,41 +127,54 @@ export const OnlyOnStorytimeAgreementModal: React.FC<
             ))}
           </div>
 
-          <label className="flex items-start gap-2.5 pt-2 cursor-pointer select-none">
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={checked}
-              onClick={() => setChecked((prev) => !prev)}
-              className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
-                checked
-                  ? "bg-complimentary-colour border-complimentary-colour text-white"
-                  : "bg-white border-light-grey-2"
-              }`}
-            >
-              {checked && <Check className="w-3.5 h-3.5" />}
-            </button>
-            <span className={`text-xs text-primary-colour leading-snug ${Magnetik_Medium.className}`}>
-              I confirm this story is original, not published exclusively elsewhere, and I accept the Only on Storytime agreement (v{ONLY_ON_STORYTIME_AGREEMENT_VERSION}).
-            </span>
-          </label>
+          {!readOnly && (
+            <label className="flex items-start gap-2.5 pt-2 cursor-pointer select-none">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={checked}
+                onClick={() => setChecked((prev) => !prev)}
+                className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                  checked
+                    ? "bg-complimentary-colour border-complimentary-colour text-white"
+                    : "bg-white border-light-grey-2"
+                }`}
+              >
+                {checked && <Check className="w-3.5 h-3.5" />}
+              </button>
+              <span className={`text-xs text-primary-colour leading-snug ${Magnetik_Medium.className}`}>
+                I confirm this story is original, not published exclusively elsewhere, and I accept the Only on Storytime agreement (v{ONLY_ON_STORYTIME_AGREEMENT_VERSION}).
+              </span>
+            </label>
+          )}
         </ModalBody>
 
         <ModalFooter className="flex gap-2">
-          <Button
-            variant="bordered"
-            className="border-light-grey-2 text-primary-colour"
-            onPress={handleClose}
-          >
-            Keep Free
-          </Button>
-          <Button
-            className="bg-complimentary-colour text-white"
-            isDisabled={!checked}
-            onPress={handleAccept}
-          >
-            Accept &amp; Enable Exclusive
-          </Button>
+          {readOnly ? (
+            <Button
+              className="bg-primary-colour text-white"
+              onPress={handleClose}
+            >
+              Close
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="bordered"
+                className="border-light-grey-2 text-primary-colour"
+                onPress={handleClose}
+              >
+                Keep Free
+              </Button>
+              <Button
+                className="bg-complimentary-colour text-white"
+                isDisabled={!checked}
+                onPress={handleAccept}
+              >
+                Accept &amp; Enable Exclusive
+              </Button>
+            </>
+          )}
         </ModalFooter>
       </ModalContent>
     </Modal>

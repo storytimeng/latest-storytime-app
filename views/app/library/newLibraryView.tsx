@@ -12,6 +12,8 @@ import {
   Crown,
   BookOpen,
   ChevronRight,
+  RefreshCw,
+  AlertCircle,
 } from "lucide-react";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { OfflineAwareStoryCard } from "@/components/reusables";
@@ -19,6 +21,7 @@ import { StoryCoverImage } from "@/components/reusables/customUI";
 import { useReadingHistory } from "@/src/hooks/useReadingHistory";
 import { useOfflineStories } from "@/src/hooks/useOfflineStories";
 import { usePremiumFeatures } from "@/src/hooks/usePremiumFeatures";
+import { useApiUserStats } from "@/src/hooks/useApiUserStats";
 import { formatBytes } from "@/lib/offline/db";
 import { usersControllerGetAllReadingProgress } from "@/src/client/sdk.gen";
 import { useSearchParams } from "next/navigation";
@@ -29,6 +32,7 @@ import { ensureValidToken } from "@/src/lib/tokenManager";
 import { getApiBaseUrl } from "@/src/lib/apiBase";
 import { StoryGridSkeleton } from "@/components/skeletons/AppSkeletons";
 import { Skeleton } from "@heroui/skeleton";
+import { WorkspaceReminderBar } from "@/components/reusables/WorkspaceReminderBar";
 
 type LibraryTab = "saved" | "history" | "liked" | "downloads";
 
@@ -45,6 +49,7 @@ const NewLibraryView = () => {
   useAuthGate(true);
   const isOnline = useOnlineStatus();
   const { isPremium } = usePremiumFeatures();
+  const { stats } = useApiUserStats();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
 
@@ -59,7 +64,13 @@ const NewLibraryView = () => {
   }, [tabParam]);
 
   // Reading history (used for History tab + Continue Reading banner)
-  const { history, isLoading: isLoadingHistory, totalPages } = useReadingHistory(page, 20);
+  const {
+    history,
+    isLoading: isLoadingHistory,
+    totalPages,
+    error: historyError,
+    mutate: mutateHistory,
+  } = useReadingHistory(page, 20);
 
   // Reading progress map
   const { data: readingProgress = {} } = useSWR<Record<string, number>>(
@@ -88,7 +99,12 @@ const NewLibraryView = () => {
   );
 
   // Saved / bookmarked stories (separate from Likes & History!)
-  const { data: savedStoriesData = [], isLoading: isLoadingSaved } = useSWR<any[]>(
+  const {
+    data: savedStoriesData = [],
+    isLoading: isLoadingSaved,
+    error: savedError,
+    mutate: mutateSaved,
+  } = useSWR<any[]>(
     activeTab === "saved" && isOnline ? "/stories/saved-library" : null,
     async () => {
       const token = await ensureValidToken();
@@ -99,7 +115,9 @@ const NewLibraryView = () => {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
-      if (!res.ok) return [];
+      if (!res.ok) {
+        throw new Error("Could not load saved stories");
+      }
       const json = await res.json();
       const stories = json?.data?.stories ?? json?.stories ?? [];
       return Array.isArray(stories) ? stories : [];
@@ -108,7 +126,12 @@ const NewLibraryView = () => {
   );
 
   // Liked stories
-  const { data: likedStoriesData = [], isLoading: isLoadingLiked } = useSWR<any[]>(
+  const {
+    data: likedStoriesData = [],
+    isLoading: isLoadingLiked,
+    error: likedError,
+    mutate: mutateLiked,
+  } = useSWR<any[]>(
     activeTab === "liked" && isOnline ? "/users/liked-stories" : null,
     async () => {
       const token = await ensureValidToken();
@@ -119,7 +142,9 @@ const NewLibraryView = () => {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
-      if (!res.ok) return [];
+      if (!res.ok) {
+        throw new Error("Could not load liked stories");
+      }
       const json = await res.json();
       const stories = json?.data?.stories ?? json?.stories ?? [];
       return Array.isArray(stories) ? stories : [];
@@ -227,6 +252,21 @@ const NewLibraryView = () => {
     (activeTab === "history" && isLoadingHistory && page === 1 && isOnline) ||
     (activeTab === "liked" && isLoadingLiked && isOnline) ||
     (activeTab === "downloads" && isLoadingOffline);
+
+  const currentTabError =
+    activeTab === "saved"
+      ? savedError
+      : activeTab === "history"
+        ? historyError
+        : activeTab === "liked"
+          ? likedError
+          : null;
+
+  const retryCurrentTab = useCallback(() => {
+    if (activeTab === "saved") void mutateSaved();
+    else if (activeTab === "history") void mutateHistory();
+    else if (activeTab === "liked") void mutateLiked();
+  }, [activeTab, mutateHistory, mutateLiked, mutateSaved]);
 
   // Infinite scroll for History tab
   const handleObserver = useCallback(
@@ -337,6 +377,45 @@ const NewLibraryView = () => {
               </span>
             </Link>
           ) : null}
+        </div>
+      )}
+
+      {/* Reading Activity Summary (Checklist A.8) */}
+      {isOnline && stats && (
+        <div className="px-4 md:px-6 lg:px-8 pb-3">
+          <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-light-grey-2 bg-white p-3 text-center">
+            <div>
+              <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+                {Number(stats.storiesRead || 0).toLocaleString()}
+              </p>
+              <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+                Stories Read
+              </p>
+            </div>
+            <div className="border-x border-light-grey-2">
+              <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+                {Object.values(readingProgress).filter((p) => p >= 95).length}
+              </p>
+              <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+                Completed
+              </p>
+            </div>
+            <Link href="/community" className="block hover:opacity-80">
+              <p className={`text-sm text-complimentary-colour ${Magnetik_Bold.className}`}>
+                Leaderboard →
+              </p>
+              <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+                Community Rank
+              </p>
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Reading Reminder (Checklist A.4) */}
+      {isOnline && (
+        <div className="px-4 md:px-6 lg:px-8 pb-3">
+          <WorkspaceReminderBar kind="reading" />
         </div>
       )}
 
@@ -457,6 +536,29 @@ const NewLibraryView = () => {
                 </div>
               )}
             </>
+          ) : currentTabError ? (
+            <div className="flex flex-col justify-center items-center px-4 py-14 rounded-2xl border border-light-grey-2 bg-white">
+              <AlertCircle className="w-9 h-9 text-complimentary-colour mb-3" />
+              <h3
+                className={`text-sm text-primary-colour text-center mb-1.5 ${Magnetik_Bold.className}`}
+              >
+                Couldn&apos;t load your stories
+              </h3>
+              <p
+                className={`text-xs text-primary-shade-4 text-center mb-5 max-w-xs ${Magnetik_Regular.className}`}
+              >
+                The connection timed out or failed. Tap below to try loading
+                again.
+              </p>
+              <button
+                type="button"
+                onClick={retryCurrentTab}
+                className={`inline-flex items-center gap-2 rounded-full bg-complimentary-colour text-white px-5 py-2.5 text-xs hover:opacity-95 transition-opacity ${Magnetik_Medium.className}`}
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Try Again</span>
+              </button>
+            </div>
           ) : (
             <div className="flex flex-col justify-center items-center px-4 py-16">
               <div className="flex justify-center items-center bg-complimentary-colour/10 mb-4 rounded-full w-20 h-20">

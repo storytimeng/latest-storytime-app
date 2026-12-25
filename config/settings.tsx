@@ -1,6 +1,8 @@
 import {
   Bell,
   Shield,
+  Eye,
+  Flag,
   Key,
   HelpCircle,
   Phone,
@@ -38,6 +40,12 @@ export const SETTINGS_OPTIONS: SettingOption[] = [
     // No route, opens modal
   },
   {
+    id: "privacy-data",
+    label: "Privacy & Data",
+    icon: <Eye size={20} />,
+    hasToggle: false,
+  },
+  {
     id: "change-password",
     label: "Change password",
     icon: <Key size={20} />,
@@ -71,6 +79,13 @@ export const SETTINGS_OPTIONS: SettingOption[] = [
     icon: <Phone size={20} />,
     hasToggle: false,
     // No route, opens modal
+  },
+  {
+    id: "report-issue",
+    label: "Report Content or Privacy Issue",
+    icon: <Flag size={20} />,
+    hasToggle: false,
+    route: "/support?type=report",
   },
   {
     id: "delete-account",

@@ -10,8 +10,12 @@ import {
   Trash2,
   Crown,
   ChevronRight,
+  RefreshCw,
+  AlertCircle,
 } from "lucide-react";
 import { usePremiumFeatures } from "@/src/hooks/usePremiumFeatures";
+import { WorkspaceReminderBar } from "@/components/reusables/WorkspaceReminderBar";
+import { ExclusivityDashboardPanel } from "@/components/reusables/ExclusivityDashboardPanel";
 
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { StoryCard } from "@/components/reusables/customUI";
@@ -116,7 +120,7 @@ const PenView = () => {
   // Get current user profile
   const { user } = useUserProfile();
   // Fetch stories from user's library (always revalidate on mount so newly saved drafts appear immediately)
-  const { stories, isLoading, mutate } = useLibrary();
+  const { stories, isLoading, error: libraryError, mutate } = useLibrary();
 
   useEffect(() => {
     void mutate();
@@ -130,7 +134,7 @@ const PenView = () => {
     }
   }, [stories, penCache]);
 
-  // Filter stories by tab. Prefer the live fetch; fall back to the
+  // Effective list to render. Prefer the live fetch; fall back to the
   // cached value so a cold start renders immediately.
   const effectiveStories = useMemo(
     () =>
@@ -155,7 +159,26 @@ const PenView = () => {
   // Delete story hook
   const { deleteStory, isDeleting } = useDeleteStory();
 
-  // Filter stories by tab
+  // Writing Activity & Performance metrics across user's stories (Checklist A.5 & A.8)
+  const writerStats = useMemo(() => {
+    const all = (effectiveStories ?? []) as ExtendedStory[];
+    const published = all.filter((s) => storyStatusKind(s) !== "draft");
+    const draftsCount = all.length - published.length;
+    const totalViews = published.reduce(
+      (sum, s) => sum + Number((s as any).viewCount || 0),
+      0,
+    );
+    const totalLikes = published.reduce(
+      (sum, s) => sum + Number((s as any).likeCount || 0),
+      0,
+    );
+    return {
+      publishedCount: published.length,
+      draftsCount,
+      totalViews,
+      totalLikes,
+    };
+  }, [effectiveStories]);
   const filteredStories = useMemo(() => {
     if (!effectiveStories) return [];
     switch (selectedTab) {
@@ -316,6 +339,11 @@ const PenView = () => {
             </span>
           </div>
         </Button>
+
+        <div className="w-full mt-6 space-y-3">
+          <WorkspaceReminderBar kind="writing" />
+          <ExclusivityDashboardPanel />
+        </div>
       </div>
     </div>
   );
@@ -347,6 +375,42 @@ const PenView = () => {
         </Button>
       </div>
 
+      {/* Writing Activity & Performance Summary (Checklist A.5 & A.8) */}
+      <div className="grid grid-cols-4 gap-2 rounded-2xl border border-light-grey-2 bg-white p-3 text-center">
+        <div>
+          <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+            {writerStats.publishedCount}
+          </p>
+          <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+            Published
+          </p>
+        </div>
+        <div className="border-l border-light-grey-2">
+          <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+            {writerStats.draftsCount}
+          </p>
+          <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+            Drafts
+          </p>
+        </div>
+        <div className="border-l border-light-grey-2">
+          <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+            {writerStats.totalViews.toLocaleString()}
+          </p>
+          <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+            Total Views
+          </p>
+        </div>
+        <div className="border-l border-light-grey-2">
+          <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+            {writerStats.totalLikes.toLocaleString()}
+          </p>
+          <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+            Total Likes
+          </p>
+        </div>
+      </div>
+
       {/* Resume Draft Shortcut */}
       {latestDraft && (
         <button
@@ -370,6 +434,12 @@ const PenView = () => {
           </span>
         </button>
       )}
+
+      {/* Writing Reminder (Checklist A.5) */}
+      <WorkspaceReminderBar kind="writing" />
+
+      {/* Only on Storytime Agreement Reference & Review Notices (Checklist A.6) */}
+      <ExclusivityDashboardPanel />
 
       {/* Create New Story Button */}
       <div>
@@ -503,6 +573,37 @@ const PenView = () => {
   // Render appropriate view based on state — never flash EmptyState while loading
   if (isLoading && !hasStories) {
     return <PenPageSkeleton />;
+  }
+
+  if (libraryError && !hasStories) {
+    return (
+      <div className="mx-auto px-4 md:px-6 lg:px-8 pt-16 max-w-[28rem] md:max-w-3xl min-h-screen bg-accent-shade-1">
+        <div className="rounded-2xl border border-light-grey-2 bg-white p-6 text-center space-y-3">
+          <AlertCircle className="w-9 h-9 text-complimentary-colour mx-auto" />
+          <h2
+            className={`text-base text-primary-colour ${Magnetik_Bold.className}`}
+          >
+            Couldn&apos;t load your workspace
+          </h2>
+          <p
+            className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
+          >
+            Your drafts and published stories are safe — we just couldn&apos;t
+            reach the server right now.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              void mutate();
+            }}
+            className={`inline-flex items-center gap-2 rounded-full bg-complimentary-colour text-white px-5 py-2.5 text-xs hover:opacity-95 transition-opacity ${Magnetik_Medium.className}`}
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Try Again</span>
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (!hasStories) {

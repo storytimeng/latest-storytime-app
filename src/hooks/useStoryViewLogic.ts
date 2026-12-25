@@ -232,6 +232,10 @@ export function useStoryViewLogic({
         language: capitalizeLanguage(story.language || "english"),
         goAnonymous: story.anonymous || false,
         onlyOnStorytime: story.onlyOnStorytime || false,
+        exclusivityAgreementVersion:
+          (story as any).exclusivityAgreementVersion || undefined,
+        exclusivityAgreementAcceptedAt:
+          (story as any).exclusivityAgreementAcceptedAt || undefined,
         trigger: story.trigger || false,
         copyright: story.copyright || false,
         chapter: (story as any).chapter || false,
@@ -570,6 +574,31 @@ export function useStoryViewLogic({
           if (formData.episodes !== initialData?.episodes) {
             (updatePayload as any).episodes = formData.episodes;
           }
+          if (formData.language !== initialData?.language) {
+            (updatePayload as any).language = formData.language.toLowerCase();
+          }
+          if (formData.goAnonymous !== initialData?.goAnonymous) {
+            (updatePayload as any).anonymous = formData.goAnonymous;
+          }
+          if (formData.onlyOnStorytime !== initialData?.onlyOnStorytime) {
+            (updatePayload as any).onlyOnStorytime = formData.onlyOnStorytime;
+          }
+          if (formData.onlyOnStorytime) {
+            if (formData.exclusivityAgreementVersion) {
+              (updatePayload as any).exclusivityAgreementVersion =
+                formData.exclusivityAgreementVersion;
+            }
+            if (formData.exclusivityAgreementAcceptedAt) {
+              (updatePayload as any).exclusivityAgreementAcceptedAt =
+                formData.exclusivityAgreementAcceptedAt;
+            }
+          }
+          if (formData.trigger !== initialData?.trigger) {
+            (updatePayload as any).trigger = formData.trigger;
+          }
+          if (formData.copyright !== initialData?.copyright) {
+            (updatePayload as any).copyright = formData.copyright;
+          }
 
           // Update story metadata (excludes chapters/episodes)
           let storyUpdateSuccess = true;
@@ -832,6 +861,13 @@ export function useStoryViewLogic({
             language: formData.language.toLowerCase() as any,
             anonymous: formData.goAnonymous,
             onlyOnStorytime: formData.onlyOnStorytime,
+            ...(formData.onlyOnStorytime && {
+              exclusivityAgreementVersion:
+                formData.exclusivityAgreementVersion || "1.0",
+              exclusivityAgreementAcceptedAt:
+                formData.exclusivityAgreementAcceptedAt ||
+                new Date().toISOString(),
+            }),
             trigger: formData.trigger,
             copyright: formData.copyright,
             imageUrl: formData.coverImage || undefined,

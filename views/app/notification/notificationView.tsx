@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronRight, Trash2, CheckCheck } from "lucide-react";
 import {
   Modal,
@@ -21,6 +22,7 @@ import {
 import { useNotifications } from "@/src/hooks/useNotifications";
 import { useOnlineStatus } from "@/src/hooks/useOnlineStatus";
 import { cn } from "@/lib/utils";
+import { rewriteForCapacitor } from "@/lib/linkRewrite";
 import { PushNotificationPrompt } from "@/components/reusables/PushNotificationPrompt";
 
 interface Notification {
@@ -35,6 +37,7 @@ interface Notification {
 }
 
 const NotificationView = () => {
+  const router = useRouter();
   const {
     notifications,
     isLoading,
@@ -327,13 +330,33 @@ const NotificationView = () => {
             >
               Delete
             </Button>
-            <Button
-              color="primary"
-              onPress={handleCloseModal}
-              className={`bg-complimentary-colour text-universal-white ${Magnetik_Medium.className}`}
-            >
-              Close
-            </Button>
+            <div className="flex items-center gap-2">
+              {(selectedNotification?.metadata?.deepLink ||
+                selectedNotification?.metadata?.storyId) && (
+                <Button
+                  variant="bordered"
+                  onPress={() => {
+                    const target =
+                      selectedNotification?.metadata?.deepLink ||
+                      `/story/${selectedNotification.metadata.storyId}`;
+                    handleCloseModal();
+                    router.push(rewriteForCapacitor(target));
+                  }}
+                  className={`border-complimentary-colour text-complimentary-colour ${Magnetik_Medium.className}`}
+                >
+                  {selectedNotification?.type === "reminder_read"
+                    ? "Continue reading"
+                    : "Open"}
+                </Button>
+              )}
+              <Button
+                color="primary"
+                onPress={handleCloseModal}
+                className={`bg-complimentary-colour text-universal-white ${Magnetik_Medium.className}`}
+              >
+                Close
+              </Button>
+            </div>
           </ModalFooter>
         </ModalContent>
       </Modal>

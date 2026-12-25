@@ -10,7 +10,7 @@ import {
 } from "@/components/reusables";
 import GenreSection from "./GenreSection";
 import { Magnetik_Medium, Magnetik_Bold, Magnetik_Regular } from "@/lib/font";
-import { Search } from "lucide-react";
+import { Search, Trophy, RefreshCw, AlertCircle } from "lucide-react";
 import { useGenres } from "@/src/hooks/useGenres";
 import { useStoriesFilterStore } from "@/src/stores/useStoriesFilterStore";
 import { useUserStore } from "@/src/stores/useUserStore";
@@ -112,6 +112,8 @@ const HomeView = () => {
   const {
     stories: rawExclusiveStories,
     isLoading: exclusiveLoading,
+    error: exclusiveError,
+    mutate: mutateExclusive,
     loadMore: loadMoreExclusive,
     hasMore: hasMoreExclusive,
     isLoadingMore: isLoadingMoreExclusive,
@@ -139,6 +141,8 @@ const HomeView = () => {
   const {
     stories: recentStories,
     isLoading: recentLoading,
+    error: recentError,
+    mutate: mutateRecent,
     loadMore: loadMoreRecent,
     hasMore: hasMoreRecent,
     isLoadingMore: isLoadingMoreRecent,
@@ -153,6 +157,8 @@ const HomeView = () => {
   const {
     stories: trendingStories,
     isLoading: trendingLoading,
+    error: trendingError,
+    mutate: mutateTrending,
     loadMore: loadMoreTrending,
     hasMore: hasMoreTrending,
     isLoadingMore: isLoadingMoreTrending,
@@ -167,6 +173,8 @@ const HomeView = () => {
   const {
     stories: popularStoriesData,
     isLoading: popularLoading,
+    error: popularError,
+    mutate: mutatePopular,
     loadMore: loadMorePopular,
     hasMore: hasMorePopular,
     isLoadingMore: isLoadingMorePopular,
@@ -321,15 +329,25 @@ const HomeView = () => {
             <span className="text-xl">👋</span>
           </div>
         </div>
-        <Link href="/search" aria-label="Search stories">
-          <Button
-            variant="ghost"
-            aria-label="Search stories"
-            className="p-2 rounded-full text-secondary bg-accent-shade-2"
+        <div className="flex items-center gap-2">
+          <Link
+            href="/community"
+            aria-label="Community and Leaderboard"
+            className={`inline-flex items-center gap-1.5 rounded-full bg-white border border-light-grey-2 px-3 py-2 text-xs text-primary-colour hover:border-complimentary-colour transition-colors ${Magnetik_Medium.className}`}
           >
-            <Search className="w-6 h-6 text-complimentary-colour" />
-          </Button>
-        </Link>
+            <Trophy className="w-4 h-4 text-complimentary-colour" />
+            <span className="hidden sm:inline">Community</span>
+          </Link>
+          <Link href="/search" aria-label="Search stories">
+            <Button
+              variant="ghost"
+              aria-label="Search stories"
+              className="p-2 rounded-full text-secondary bg-accent-shade-2"
+            >
+              <Search className="w-6 h-6 text-complimentary-colour" />
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Introductory headline & statement (Checklist A.1) */}
@@ -459,6 +477,45 @@ const HomeView = () => {
           </>
         ) : (
           <>
+            {/* Show retry card if feeds failed and no cached stories are available */}
+            {!recentLoading &&
+              !trendingLoading &&
+              !popularLoading &&
+              effectiveRecent.length === 0 &&
+              effectiveTrending.length === 0 &&
+              effectivePopular.length === 0 &&
+              Boolean(
+                recentError || trendingError || popularError || exclusiveError,
+              ) && (
+                <div className="rounded-2xl border border-light-grey-2 bg-white p-6 text-center space-y-3">
+                  <AlertCircle className="w-8 h-8 text-complimentary-colour mx-auto" />
+                  <p
+                    className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}
+                  >
+                    Couldn&apos;t load stories right now
+                  </p>
+                  <p
+                    className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
+                  >
+                    The network connection may be slow or unstable. Tap below to
+                    try again.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void mutateExclusive();
+                      void mutateRecent();
+                      void mutateTrending();
+                      void mutatePopular();
+                    }}
+                    className={`inline-flex items-center gap-2 rounded-full bg-complimentary-colour text-white px-5 py-2.5 text-xs hover:opacity-95 transition-opacity ${Magnetik_Medium.className}`}
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Try Again</span>
+                  </button>
+                </div>
+              )}
+
             {/* Show all stories when no filters - using memoized sections */}
             {RecentStoriesSection}
             {TrendingStoriesSection}

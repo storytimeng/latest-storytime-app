@@ -1348,9 +1348,11 @@ const StoryForm: React.FC<StoryFormProps> = ({
       <OnlyOnStorytimeAgreementModal
         isOpen={isAgreementOpen}
         onClose={() => setIsAgreementOpen(false)}
-        onAccept={() => {
+        onAccept={({ version, acceptedAt }) => {
           setIsAgreementOpen(false);
           handleFieldChange("onlyOnStorytime", true);
+          handleFieldChange("exclusivityAgreementVersion", version);
+          handleFieldChange("exclusivityAgreementAcceptedAt", acceptedAt);
           showToast({
             type: "success",
             message: "Only on Storytime exclusivity agreement accepted.",

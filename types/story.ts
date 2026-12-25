@@ -21,6 +21,8 @@ export interface StoryFormData {
   language: string;
   goAnonymous: boolean;
   onlyOnStorytime: boolean;
+  exclusivityAgreementVersion?: string;
+  exclusivityAgreementAcceptedAt?: string;
   trigger: boolean;
   copyright: boolean;
   storyStatus: string;

@@ -11,9 +11,13 @@ import Image from "next/image";
 export default function AuthView() {
   return (
     <div className="w-full max-w-md mx-auto">
-      <div className="mb-6 text-center text-primary-colour body-text-big-bold-auto">
-        Welcome to Storytime
-      </div>
+      <h1 className="mb-2 text-center text-primary-colour body-text-big-bold-auto">
+        Welcome to Storytime!
+      </h1>
+      <p className="mb-6 text-center text-sm text-primary-shade-4 leading-relaxed">
+        Discover, read and share stories. Whether you&apos;re here to read or
+        write, there&apos;s a place for you.
+      </p>
 
       <div>
         <div
@@ -44,14 +48,23 @@ export default function AuthView() {
       </div>
 
       <div className="space-y-3">
-        <div className="flex flex-col gap-2">
-          <Link href="/auth/login">
-            <Button variant="large">Log In</Button>
-          </Link>
+        <div className="flex flex-col gap-2.5">
           <Link href="/auth/signup">
-            <Button variant="skip">Sign Up</Button>
+            <Button variant="large">Create an Account</Button>
+          </Link>
+          <Link href="/auth/login">
+            <Button variant="skip">Log In</Button>
           </Link>
         </div>
+        <p className="text-center text-xs text-primary-shade-4 pt-1">
+          Already have an account?{" "}
+          <Link
+            href="/auth/login"
+            className="font-semibold text-primary-colour hover:underline"
+          >
+            Log in.
+          </Link>
+        </p>
 
         {/* Divider */}
         <div className="hidden items-center my-4">
