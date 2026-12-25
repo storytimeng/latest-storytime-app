@@ -350,20 +350,20 @@ const HomeView = () => {
         </div>
       </div>
 
-      {/* Introductory headline & statement (Checklist A.1) */}
+      {/* Introductory headline & statement (A1-04, A1-05) */}
       <section className="rounded-2xl bg-gradient-to-br from-[#FFF4E6] to-[#FFE7C7] border border-[#F3D9B5] px-4 py-4 md:px-6 md:py-5">
         <h1
           className={`text-lg md:text-2xl text-[#361B17] leading-snug ${Magnetik_Bold.className}`}
         >
-          Your next favourite story starts here
+          Discover stories on Storytime
         </h1>
         <p
           className={`mt-1 text-xs md:text-sm text-[#5A3528] leading-relaxed ${Magnetik_Regular.className}`}
         >
-          <span className={Magnetik_Medium.className}>
-            Discover stories across different genres.
-          </span>{" "}
-          Home to budding authors and readers.
+          Discover stories across different genres. Stories are free to read,
+          while titles marked Only on Storytime are Premium. You can read the
+          first chapter or a few lines before subscribing to access the full
+          story.
         </p>
       </section>
 

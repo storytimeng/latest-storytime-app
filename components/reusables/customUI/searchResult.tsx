@@ -4,6 +4,7 @@ import { Magnetik_Regular, Magnetik_Bold } from "@/lib";
 import { cn } from "@/lib";
 import { StoryCoverImage } from "./StoryCoverImage";
 import { StoryStatusIcon } from "./StoryStatusIcon";
+import { StoryAccessBadge } from "./StoryAccessBadge";
 
 interface SearchResultProps {
   title: string;
@@ -14,6 +15,7 @@ interface SearchResultProps {
   likeCount?: number;
   commentCount?: number;
   viewCount?: number;
+  onlyOnStorytime?: boolean;
 }
 
 function formatStatCount(count: number): string {
@@ -35,6 +37,7 @@ const SearchResult = ({
   likeCount = 0,
   commentCount = 0,
   viewCount = 0,
+  onlyOnStorytime = false,
 }: SearchResultProps) => {
   return (
     <div className="flex items-center gap-3 p-2 hover:bg-light-grey-2 rounded-lg transition-colors duration-200">
@@ -56,6 +59,10 @@ const SearchResult = ({
           >
             {title}
           </p>
+          <StoryAccessBadge
+            onlyOnStorytime={onlyOnStorytime}
+            className="shrink-0"
+          />
           {storyStatus ? (
             <StoryStatusIcon status={storyStatus} className="shrink-0" />
           ) : null}

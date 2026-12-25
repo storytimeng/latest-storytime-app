@@ -224,6 +224,7 @@ const SearchView = () => {
                   likeCount?: number;
                   commentCount?: number;
                   viewCount?: number;
+                  onlyOnStorytime?: boolean;
                   author?: { penName?: string; name?: string };
                 }) => (
                   <Link
@@ -244,6 +245,7 @@ const SearchView = () => {
                       likeCount={story.likeCount ?? 0}
                       commentCount={story.commentCount ?? 0}
                       viewCount={story.viewCount ?? 0}
+                      onlyOnStorytime={story.onlyOnStorytime}
                     />
                   </Link>
                 ),

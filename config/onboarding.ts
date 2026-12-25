@@ -49,7 +49,7 @@ export const ONBOARDING_CONFIG = {
     descriptionHeight: 60,
   },
   routes: {
-    onComplete: "/auth/login",
-    onSkip: "/auth/login",
+    onComplete: "/home",
+    onSkip: "/home",
   },
 };

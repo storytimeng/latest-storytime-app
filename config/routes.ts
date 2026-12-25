@@ -35,11 +35,9 @@ export const ROUTES = {
 };
 
 export const NAVIGATION_CONFIG = {
-  defaultRoute: ROUTES.onboarding,
+  defaultRoute: ROUTES.home,
   authRequiredRoutes: [
-    ROUTES.app.main,
     ROUTES.app.library,
-    ROUTES.app.search,
     ROUTES.app.pen,
     ROUTES.app.profile,
     ROUTES.app.notification,

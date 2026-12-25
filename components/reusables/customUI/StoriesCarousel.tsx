@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { StoryResponseDto } from "@/src/client/types.gen";
 import { StoryCoverImage } from "./StoryCoverImage";
+import { StoryAccessBadge } from "./StoryAccessBadge";
 
 interface StoriesCarouselProps {
   stories: StoryResponseDto[];
@@ -123,6 +124,14 @@ export function StoriesCarousel({
                     className="object-cover rounded-xl"
                     priority={story.id === currentStory.id}
                     sizes="(max-width: 768px) 100vw, 1200px"
+                  />
+
+                  <StoryAccessBadge
+                    onlyOnStorytime={
+                      (story as StoryResponseDto & { onlyOnStorytime?: boolean })
+                        .onlyOnStorytime
+                    }
+                    className="absolute z-10 top-2 left-2"
                   />
 
                   {/* Genre Badge */}

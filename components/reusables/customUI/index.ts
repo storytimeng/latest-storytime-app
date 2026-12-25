@@ -17,6 +17,7 @@ import SettingsList from "./SettingsList";
 import { StoriesCarousel } from "./StoriesCarousel";
 import { StoryCoverImage } from "./StoryCoverImage";
 import { OfflineAwareStoryCard } from "./OfflineAwareStoryCard";
+import { StoryAccessBadge } from "./StoryAccessBadge";
 export {
   Header,
   GenreButton,
@@ -36,6 +37,7 @@ export {
   SettingsList,
   StoriesCarousel,
   StoryCoverImage,
+  StoryAccessBadge,
 };
 
 export * from "./profile-modals";
