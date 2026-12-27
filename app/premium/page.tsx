@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     siteName: APP_CONFIG.name,
     images: [
       {
-        url: `${APP_CONFIG.url}${APP_CONFIG.images.banner}`,
+        url: `${APP_CONFIG.url}/opengraph-image`,
         width: 1200,
         height: 630,
         alt: "Storytime Premium",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title: "Storytime Premium - Unlimited Reading",
     description:
       "Unlock exclusive stories, ad-free reading, and premium features on Storytime.",
-    images: [`${APP_CONFIG.url}${APP_CONFIG.images.banner}`],
+    images: [`${APP_CONFIG.url}/twitter-image`],
   },
 };
 

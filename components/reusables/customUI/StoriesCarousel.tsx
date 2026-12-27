@@ -127,15 +127,15 @@ export function StoriesCarousel({
 
                   {/* Genre Badge */}
                   {story.genres && story.genres.length > 0 && (
-                    <div className="absolute top-2 right-2">
-                      <div className="bg-accent-colour body-text-smallest-medium-auto px-3 py-[3px] rounded-[2px] text-primary-colour">
+                    <div className="absolute top-2 right-2 z-10">
+                      <div className="bg-[#FFEBD0] body-text-smallest-medium-auto px-3 py-[3px] rounded-md text-[#361B17] shadow-sm">
                         {story.genres[0]}
                       </div>
                     </div>
                   )}
 
                   {/* Story Info Overlay */}
-                  <div className="absolute bottom-0 left-0 right-0 p-4 text-center bg-gradient-to-t from-black/100 to-transparent">
+                  <div className="absolute inset-x-0 bottom-0 z-[2] pt-16 pb-4 px-4 text-center bg-gradient-to-t from-black/90 via-black/60 to-transparent">
                     <h3 className="text-white text-lg font-bold mb-1 line-clamp-1">
                       {story.title}
                     </h3>

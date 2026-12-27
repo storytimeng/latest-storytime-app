@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { X, ArrowLeft, LogIn, UserPlus } from "lucide-react";
 import { useAuthModalStore } from "@/src/stores/useAuthModalStore";
@@ -173,8 +174,14 @@ export const AuthModal = () => {
   const renderChoiceView = () => (
     <div className="space-y-5 pt-2">
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-complimentary-colour/15 text-complimentary-colour mx-auto">
-          <span className={`text-xl ${Magnetik_Bold.className}`}>S</span>
+        <div className="inline-flex items-center justify-center w-14 h-14 mx-auto">
+          <Image
+            src="/images/storytime-fallback.png"
+            alt="Storytime"
+            width={56}
+            height={56}
+            className="w-14 h-14 object-contain"
+          />
         </div>
         <h2
           id="auth-modal-heading"

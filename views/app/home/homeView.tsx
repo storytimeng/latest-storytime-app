@@ -434,13 +434,35 @@ const HomeView = () => {
                 type="button"
                 aria-pressed={freeOnly}
                 onClick={() => setFreeOnly((prev) => !prev)}
-                className={`flex-shrink-0 snap-start rounded-lg px-4 py-2 text-xs border transition-colors ${Magnetik_Medium.className} ${
+                className={`relative flex-shrink-0 snap-start rounded-lg px-4 py-2 text-xs font-semibold transition-all duration-200 ${Magnetik_Medium.className} ${
                   freeOnly
-                    ? "bg-[#1B5E20] text-white border-[#1B5E20]"
-                    : "bg-white text-[#1B5E20] border-[#1B5E20]/30 hover:bg-[#E8F5E9]"
+                    ? "bg-primary-colour text-white border border-primary-colour shadow-md"
+                    : "bg-[#FFEBD0] text-[#361B17] border border-[#F3D9B5] hover:bg-[#F8DEC0]"
                 }`}
               >
-                Free to Read
+                {freeOnly && (
+                  <span
+                    className="absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center bg-white border-2 border-primary-colour"
+                    aria-hidden
+                  >
+                    <svg
+                      width="9"
+                      height="9"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M20 6L9 17L4 12"
+                        stroke="#361B17"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
+                <span>Free to Read</span>
               </button>
               {sortedGenres.map((genre: string) => (
                 <GenreButton

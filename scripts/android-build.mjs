@@ -588,6 +588,7 @@ try {
   // ── 1. Hide web-only files (no Android equivalent) ──────────────────────
   console.log("Step 1: Hiding web-only routes...");
   hide("app/opengraph-image.tsx");
+  hide("app/twitter-image.tsx");
   hide("app/api");
   hide("app/robots.ts");
   hide("app/sitemap.ts");

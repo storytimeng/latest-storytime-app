@@ -33,7 +33,7 @@ export function getServerApiBaseUrl(): string {
 
 function resolveAbsoluteImageUrl(imageUrl?: string | null): string {
   if (!imageUrl || !imageUrl.trim()) {
-    return `${APP_CONFIG.url}${APP_CONFIG.images.banner}`;
+    return `${APP_CONFIG.url}/opengraph-image`;
   }
   const trimmed = imageUrl.trim();
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
@@ -121,7 +121,7 @@ export async function buildStoryMetadata(
         siteName: APP_CONFIG.name,
         images: [
           {
-            url: `${APP_CONFIG.url}${APP_CONFIG.images.banner}`,
+            url: `${APP_CONFIG.url}/opengraph-image`,
             width: 1200,
             height: 630,
             alt: APP_CONFIG.name,

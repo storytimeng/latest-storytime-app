@@ -107,10 +107,10 @@ const StoryCard = ({
         {!isPenMode && (
           <div
             className={cn(
-              "absolute z-10 top-2 left-2 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold shadow-sm",
+              "absolute z-10 top-2 left-2 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold shadow-sm",
               story.onlyOnStorytime
                 ? "bg-complimentary-colour text-white"
-                : "bg-[#E8F5E9] text-[#1B5E20] border border-[#C8E6C9]",
+                : "bg-primary-colour text-white",
             )}
           >
             {story.onlyOnStorytime ? (
