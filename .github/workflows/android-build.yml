@@ -52,7 +52,7 @@ jobs:
 
       # Install pnpm using the version declared in package.json's
       # "packageManager" field (single source of truth). Do NOT also pass
-      # `version:` here — action-setup v4 errors if both are set, even when
+      # `version:` here - action-setup v4 errors if both are set, even when
       # the values match.
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -92,7 +92,7 @@ jobs:
           # same fallback, but baking it into the build env means the
           # resulting JS bundle is correct even on a misconfigured run.
           #
-          # ANDROID_KEY_ALIAS is a vars (not a secret) — the alias is the
+          # ANDROID_KEY_ALIAS is a vars (not a secret) - the alias is the
           # least-sensitive piece of signing material (just a label for
           # the key inside the .jks), and android/app/build.gradle
           # already falls back to android/keystore.properties
@@ -120,7 +120,7 @@ jobs:
           echo "NEXT_PUBLIC_DEBUG_PROXY=false" >> $GITHUB_ENV
           echo "NEXT_PUBLIC_PROXY=false" >> $GITHUB_ENV
 
-      # Warn (not fail) if NEXT_PUBLIC_API_URL is empty — the build still
+      # Warn (not fail) if NEXT_PUBLIC_API_URL is empty - the build still
       # proceeds with the back.storytime.ng fallback. If you want a hard
       # failure, change this back to `exit 1` and remove the `||` in the
       # env step above.
@@ -190,7 +190,7 @@ jobs:
           CAPGO_API_KEY: ${{ secrets.CAPGO_API_KEY }}
         run: |
           if [ -z "$CAPGO_API_KEY" ]; then
-            echo "::notice::CAPGO_API_KEY not set (likely a fork PR) — skipping Capgo upload."
+            echo "::notice::CAPGO_API_KEY not set (likely a fork PR) - skipping Capgo upload."
             exit 0
           fi
           NO_CODE_CHECK=""
@@ -224,7 +224,7 @@ jobs:
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          # ANDROID_KEY_ALIAS is a vars (not a secret) — must match the
+          # ANDROID_KEY_ALIAS is a vars (not a secret) - must match the
           # .env.local step above. build.gradle falls back to
           # keystore.properties when this is empty, so a missing vars
           # is non-fatal.

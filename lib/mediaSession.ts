@@ -2,7 +2,7 @@
  * Platform-aware Media Session wrapper.
  *
  * Browsers expose navigator.mediaSession natively. Android WebView inside
- * Capacitor does not — @capgo/capacitor-media-session bridges to a native
+ * Capacitor does not - @capgo/capacitor-media-session bridges to a native
  * foreground service so lock-screen / notification controls work.
  */
 

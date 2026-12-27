@@ -3,7 +3,7 @@ import { useCallback, useSyncExternalStore } from "react";
 /**
  * Generic in-memory + sessionStorage-backed cache for any data the
  * app fetches via SWR but wants to be able to show *instantly* on
- * remount — no flash, no spinner, no extra network round trip.
+ * remount - no flash, no spinner, no extra network round trip.
  *
  * Why this exists:
  * - SWR's own cache lives in module-level closures, which is great
@@ -24,7 +24,7 @@ import { useCallback, useSyncExternalStore } from "react";
  *
  * Listeners:
  *   useDataStateCache.subscribe("my-key", () => ...);
- *   (rarely needed — the hook already does this.)
+ *   (rarely needed - the hook already does this.)
  */
 
 type Listener = () => void;
@@ -64,7 +64,7 @@ function safeSessionSet(key: string, entry: Entry): void {
       JSON.stringify(entry),
     );
   } catch {
-    // Quota or disabled storage — fall back to in-memory only.
+    // Quota or disabled storage - fall back to in-memory only.
   }
 }
 

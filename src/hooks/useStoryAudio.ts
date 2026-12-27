@@ -69,7 +69,7 @@ export function useStoryAudio({
 
   // Set when the OS lock screen / notification "next"/"previous" action
   // fires, so the manifest-ready effect below knows to auto-resume
-  // playback for the new chapter once it loads — matching how a normal
+  // playback for the new chapter once it loads - matching how a normal
   // audiobook/podcast player behaves on hardware "next track". In-app
   // chevron navigation (handleAudioNextChapter in ReadStoryView) goes
   // through a different path that calls stop() directly and never sets
@@ -276,7 +276,7 @@ export function useStoryAudio({
   }, [playSegment]);
 
   // Moved above `play` (and `loadManifest`) so `play` can call it directly
-  // instead of needing a ref — `seek` has no dependency on either of them.
+  // instead of needing a ref - `seek` has no dependency on either of them.
   const seek = useCallback(
     async (seconds: number) => {
       const tts = useTTSStore.getState();
@@ -390,7 +390,7 @@ export function useStoryAudio({
     const totalDurationSeconds = manifestRef.current?.totalDurationSeconds ?? 0;
     const percent = initialProgressPercentRef.current;
 
-    // Resume from saved progress exactly once per chapter/episode — same
+    // Resume from saved progress exactly once per chapter/episode - same
     // 0-95% window used for restoring text scroll position, so a chapter
     // that's already finished (>=95%) still starts fresh rather than
     // re-seeking to the very end.
@@ -531,7 +531,7 @@ export function useStoryAudio({
   // but only when the chapter change was triggered by the OS lock-screen
   // "next"/"previous" controls (see autoplayOnLoadRef above). Keyed on
   // `manifest` state so it fires only after loadManifest's async fetch
-  // actually resolves — by then playRef.current already reflects the new
+  // actually resolves - by then playRef.current already reflects the new
   // chapter's play() closure, since the ref-sync effect above runs earlier
   // in the same commit that produced this render.
   useEffect(() => {

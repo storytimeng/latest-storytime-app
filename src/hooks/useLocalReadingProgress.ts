@@ -11,7 +11,7 @@ import { getCachedValue, dataStateCache } from "@/src/stores/useDataStateCache";
  * flush on unmount. The previous implementation posted every 10
  * seconds, which on a slow connection meant a constant stream of
  * `/stories/{id}/chapters/{id}/progress` PUTs in the background
- * — wasteful both for the user's data plan and the backend.
+ * - wasteful both for the user's data plan and the backend.
  *
  * The contract is identical to the old `useCallback`-based
  * `updateReadingProgress` the read view used before: it returns
@@ -21,7 +21,7 @@ import { getCachedValue, dataStateCache } from "@/src/stores/useDataStateCache";
  * Local state survives:
  *   - Tab close → reopen within the same session (sessionStorage)
  *   - Component remount (in-memory map keyed by `key`)
- *   - App backgrounded (Android PWA / Capacitor) — we resume
+ *   - App backgrounded (Android PWA / Capacitor) - we resume
  *     counting from where we left off using a `lastTickAt` marker
  *     instead of wall-clock, so a backgrounded tab doesn't
  *     accumulate ghost reading time.
@@ -55,7 +55,7 @@ export interface LocalReadingProgressState {
 interface CacheShape extends LocalReadingProgressState {}
 
 interface UseLocalReadingProgressOptions {
-  /** Cache key — must be stable per chapter/episode/story. */
+  /** Cache key - must be stable per chapter/episode/story. */
   key: string;
   /** Server flush interval in ms. Default 10 minutes. */
   flushIntervalMs?: number;
@@ -99,12 +99,14 @@ function loadFromAnyLayer(key: string): CacheShape {
 
 function persist(key: string, value: CacheShape) {
   inMemoryByKey.set(key, value);
-  // Only the most recent per chapter is interesting — the cache
+  // Only the most recent per chapter is interesting - the cache
   // is bounded anyway.
   dataStateCache.set(STATE_CACHE_PREFIX + key, value);
 }
 
-export function useLocalReadingProgress(options: UseLocalReadingProgressOptions) {
+export function useLocalReadingProgress(
+  options: UseLocalReadingProgressOptions,
+) {
   const { key, flushIntervalMs = DEFAULT_FLUSH_INTERVAL_MS, onTick } = options;
 
   // We keep the latest sample in a ref so the flush callback
@@ -134,7 +136,7 @@ export function useLocalReadingProgress(options: UseLocalReadingProgressOptions)
 
   /**
    * Push a new sample from the page's `calculateProgress()`. We do
-   * NOT fire the server here — only the time + percentage are
+   * NOT fire the server here - only the time + percentage are
    * stored locally; the flush interval decides when to ship.
    */
   const updateLocal = useCallback(
@@ -159,19 +161,22 @@ export function useLocalReadingProgress(options: UseLocalReadingProgressOptions)
    * the visibility-change wiring in place). We don't double-
    * count: this is purely additive on the local reading time.
    */
-  const accrueReadingTime = useCallback((seconds: number) => {
-    if (seconds <= 0) return;
-    latestRef.current = {
-      ...latestRef.current,
-      readingTimeSeconds:
-        latestRef.current.readingTimeSeconds + Math.round(seconds),
-    };
-    persist(key, latestRef.current);
-  }, [key]);
+  const accrueReadingTime = useCallback(
+    (seconds: number) => {
+      if (seconds <= 0) return;
+      latestRef.current = {
+        ...latestRef.current,
+        readingTimeSeconds:
+          latestRef.current.readingTimeSeconds + Math.round(seconds),
+      };
+      persist(key, latestRef.current);
+    },
+    [key],
+  );
 
   /**
    * Mark this chapter/episode as complete locally and schedule an
-   * immediate flush. Cheap to call repeatedly — we no-op on the
+   * immediate flush. Cheap to call repeatedly - we no-op on the
    * second call.
    */
   const markComplete = useCallback(() => {
@@ -207,7 +212,7 @@ export function useLocalReadingProgress(options: UseLocalReadingProgressOptions)
     return 0;
   }, [accrueReadingTime]);
 
-  /** Reset the last-tick marker — call when the page becomes
+  /** Reset the last-tick marker - call when the page becomes
    *  visible again so we don't accrue the time the user wasn't
    *  reading. */
   const resetTickClock = useCallback(() => {

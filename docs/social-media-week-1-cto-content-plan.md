@@ -1,4 +1,4 @@
-# Storytime — 1-Week Social Content Plan (CTO Build-in-Public)
+# Storytime - 1-Week Social Content Plan (CTO Build-in-Public)
 
 **Author voice:** CTO, Storytime  
 **Goal:** Drive traffic, curiosity, and early sign-ups to [storytime.ng](https://storytime.ng)  
@@ -12,14 +12,14 @@
 
 **One-liner**
 
-> Storytime is Nigeria’s mobile-first home for stories — read, write, and share fiction and non-fiction from voices you won’t find anywhere else.
+> Storytime is Nigeria’s mobile-first home for stories - read, write, and share fiction and non-fiction from voices you won’t find anywhere else.
 
 **Key messages to repeat**
 
-1. **Mobile-first** — built for your phone first; feels like an app, works in the browser today (PWA).
-2. **For readers AND writers** — not just a library; a place to publish and grow.
-3. **We’re shipping** — the product is live at storytime.ng; **native App Store & Play Store releases are in progress**.
-4. **Built in Nigeria** — infrastructure, design, and stories centred on African storytelling.
+1. **Mobile-first** - built for your phone first; feels like an app, works in the browser today (PWA).
+2. **For readers AND writers** - not just a library; a place to publish and grow.
+3. **We’re shipping** - the product is live at storytime.ng; **native App Store & Play Store releases are in progress**.
+4. **Built in Nigeria** - infrastructure, design, and stories centred on African storytelling.
 
 **Primary CTA**  
 → **Try it now:** [https://storytime.ng](https://storytime.ng)  
@@ -38,16 +38,16 @@
 
 | Pillar                      | Purpose                                                          |
 | --------------------------- | ---------------------------------------------------------------- |
-| **Product reveal**          | Show what exists today — home, library, write, read              |
-| **Behind the build**        | CTO authenticity — architecture, mobile-first, desktop dashboard |
-| **Writer / reader stories** | Emotional hooks — “your story deserves an audience”              |
+| **Product reveal**          | Show what exists today - home, library, write, read              |
+| **Behind the build**        | CTO authenticity - architecture, mobile-first, desktop dashboard |
+| **Writer / reader stories** | Emotional hooks - “your story deserves an audience”              |
 | **Community & ambassador**  | Campus/community storytellers, leaderboard, share links          |
-| **Premium & quality**       | Exclusive stories, subscription — without hard selling           |
+| **Premium & quality**       | Exclusive stories, subscription - without hard selling           |
 | **FOMO / launch energy**    | App stores incoming, early adopters win                          |
 
 ---
 
-## Day 1 — Monday: “Why we built Storytime” (Origin story)
+## Day 1 - Monday: “Why we built Storytime” (Origin story)
 
 **Theme:** Mission + problem we’re solving  
 **Best platforms:** LinkedIn (long), X thread, Instagram carousel
@@ -58,20 +58,20 @@
 
 **Body:**
 
-> As CTO of Storytime, I’ve watched brilliant writers share stories on platforms that weren’t made for long-form narrative — and readers scroll past without ever finding Nigerian fiction that feels like home.
+> As CTO of Storytime, I’ve watched brilliant writers share stories on platforms that weren’t made for long-form narrative - and readers scroll past without ever finding Nigerian fiction that feels like home.
 >
-> So we built **Storytime** — a **mobile-first** platform where you can **read**, **write**, and **discover** stories across genres, from campus life to romance to faith to thriller.
+> So we built **Storytime** - a **mobile-first** platform where you can **read**, **write**, and **discover** stories across genres, from campus life to romance to faith to thriller.
 >
-> It’s live today at **storytime.ng**. Install it to your home screen for an app-like experience. **iOS and Android app store releases are underway** — but you don’t have to wait.
+> It’s live today at **storytime.ng**. Install it to your home screen for an app-like experience. **iOS and Android app store releases are underway** - but you don’t have to wait.
 >
 > This week I’ll pull back the curtain on what we’ve shipped. If you write or read stories, I want your honest feedback.
 
 **CTA:** Try Storytime → storytime.ng | Comment “STORY” and I’ll DM you the quickest way to get started.
 
-### X / Twitter (thread — 5 tweets)
+### X / Twitter (thread - 5 tweets)
 
-1. We built @storytimeng because Nigerian stories deserve a home built _for_ them — not adapted from somewhere else. 📖🇳🇬
-2. **Mobile-first.** Open storytime.ng on your phone. Add to Home Screen. It feels like an app — because that’s how we designed it.
+1. We built @storytimeng because Nigerian stories deserve a home built _for_ them - not adapted from somewhere else. 📖🇳🇬
+2. **Mobile-first.** Open storytime.ng on your phone. Add to Home Screen. It feels like an app - because that’s how we designed it.
 3. **Readers:** browse genres, save to your library, pick up where you left off.
 4. **Writers:** draft, publish chapters, build an audience.
 5. App Store & Play Store drops are in progress. Early users shape what we ship next. 👇 storytime.ng
@@ -79,20 +79,20 @@
 ### Instagram carousel (5 slides)
 
 1. **Slide 1:** “Stories born in Nigeria. Built for your phone.” + logo
-2. **Slide 2:** The problem — great stories, wrong platforms
+2. **Slide 2:** The problem - great stories, wrong platforms
 3. **Slide 3:** What Storytime is (read · write · discover)
-4. **Slide 4:** Screenshot — home / genre browse (use real app capture)
+4. **Slide 4:** Screenshot - home / genre browse (use real app capture)
 5. **Slide 5:** “Live now · App stores coming soon” → link in bio
 
 ### TikTok / Reels (15–30 sec)
 
-**Script:** “I’m the CTO of Storytime — Nigeria’s mobile-first storytelling app. You can read and write stories today at storytime.ng. App stores? We’re almost there. But if you love stories, go try it now and tell me what you think.”
+**Script:** “I’m the CTO of Storytime - Nigeria’s mobile-first storytelling app. You can read and write stories today at storytime.ng. App stores? We’re almost there. But if you love stories, go try it now and tell me what you think.”
 
 ---
 
-## Day 2 — Tuesday: “Mobile-first isn’t a slogan” (Product demo)
+## Day 2 - Tuesday: “Mobile-first isn’t a slogan” (Product demo)
 
-**Theme:** Show the mobile experience — PWA, tabs, reading flow  
+**Theme:** Show the mobile experience - PWA, tabs, reading flow  
 **Best platforms:** TikTok/Reels, X, Instagram Story
 
 ### LinkedIn post
@@ -108,11 +108,11 @@
 > - Bottom navigation: Home · Library · Write · Notifications
 > - Story reader optimised for long sessions
 > - Offline-friendly patterns where it matters
-> - One tap to **Add to Home Screen** — no store required (yet)
+> - One tap to **Add to Home Screen** - no store required (yet)
 >
 > Native **App Store & Google Play** submissions are in progress. The mobile web experience is the real product today.
 >
-> Open storytime.ng on your phone. If it feels slow or clunky, reply here — that’s exactly what I’m fixing.
+> Open storytime.ng on your phone. If it feels slow or clunky, reply here - that’s exactly what I’m fixing.
 
 **CTA:** storytime.ng on mobile → Add to Home Screen
 
@@ -120,7 +120,7 @@
 
 > POV: You open Storytime on your phone at 11pm “just one chapter” and suddenly it’s 1am.  
 > Mobile-first reading isn’t a feature. It’s the foundation.  
-> 📱 storytime.ng — app stores loading…
+> 📱 storytime.ng - app stores loading…
 
 ### Instagram Story sequence (4 frames)
 
@@ -131,12 +131,12 @@
 
 ### TikTok idea
 
-**Format:** Split screen — “Other apps” (tiny text, cluttered) vs “Storytime” (clean reader, warm colours).  
+**Format:** Split screen - “Other apps” (tiny text, cluttered) vs “Storytime” (clean reader, warm colours).  
 **Caption:** Built mobile-first. Try it → storytime.ng
 
 ---
 
-## Day 3 — Wednesday: “For writers” (Write & publish)
+## Day 3 - Wednesday: “For writers” (Write & publish)
 
 **Theme:** Pen tool, new story, my stories, author opportunity  
 **Best platforms:** LinkedIn, X, Instagram (writer audience)
@@ -159,13 +159,13 @@
 >
 > Draft on mobile → organise chapters → share with readers who actually came for stories.
 >
-> We’re **mobile-first** because most Nigerian creators write on their phones — not at a desk.
+> We’re **mobile-first** because most Nigerian creators write on their phones - not at a desk.
 >
 > Platform is live. **App store release ongoing.** Be one of the early voices before the crowd arrives.
 >
 > Start here: storytime.ng → Write
 
-**CTA:** Writers — publish your first chapter this week. Tag us @storytimeng
+**CTA:** Writers - publish your first chapter this week. Tag us @storytimeng
 
 ### X post
 
@@ -184,9 +184,9 @@ Share a **blurred screenshot** of the Write / New Story flow with caption: “Th
 
 ---
 
-## Day 4 — Thursday: “Under the hood” (CTO build-in-public)
+## Day 4 - Thursday: “Under the hood” (CTO build-in-public)
 
-**Theme:** Technical credibility + curiosity — architecture, desktop dashboard, scale  
+**Theme:** Technical credibility + curiosity - architecture, desktop dashboard, scale  
 **Best platforms:** LinkedIn, X, dev-community cross-post (optional)
 
 ### LinkedIn post
@@ -197,9 +197,9 @@ Share a **blurred screenshot** of the Write / New Story flow with caption: “Th
 
 > A quick CTO transparency post on how Storytime is built:
 >
-> **1. Mobile shell (PWA)** — `/home`, `/library`, `/write` … optimised for phone-width, installable, fast iteration.
+> **1. Mobile shell (PWA)** - `/home`, `/library`, `/write` … optimised for phone-width, installable, fast iteration.
 >
-> **2. Desktop dashboard** — `/app/*` — sidebar, library grids, writer tools for tablet & laptop users without breaking the mobile experience.
+> **2. Desktop dashboard** - `/app/*` - sidebar, library grids, writer tools for tablet & laptop users without breaking the mobile experience.
 >
 > Same auth. Same stories. Same API. Two intentional experiences.
 >
@@ -207,11 +207,11 @@ Share a **blurred screenshot** of the Write / New Story flow with caption: “Th
 >
 > Stack: Next.js, TypeScript, PWA, API-backed content, subscription & ambassador systems live.
 >
-> **App stores:** packaging the mobile PWA into native wrappers — deployment in progress.
+> **App stores:** packaging the mobile PWA into native wrappers - deployment in progress.
 >
 > If you’re a dev or product person, I’m happy to share what we learned building dual-shell architecture in public.
 
-**CTA:** Engineers & PMs — what would you want to see in a storytelling app? Comment below.
+**CTA:** Engineers & PMs - what would you want to see in a storytelling app? Comment below.
 
 ### X thread (technical but accessible)
 
@@ -219,7 +219,7 @@ Share a **blurred screenshot** of the Write / New Story flow with caption: “Th
 2. Answer: one API, two shells. Mobile PWA + `/app` desktop dashboard.
 3. Middleware routes you to the right experience. Your preference sticks.
 4. Mobile ships first. Always. Desktop catches power users.
-5. storytime.ng — try both on your devices. Store apps soon.
+5. storytime.ng - try both on your devices. Store apps soon.
 
 ### Visual
 
@@ -228,7 +228,7 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 
 ---
 
-## Day 5 — Friday: “Discovery & community” (Genres, library, ambassadors)
+## Day 5 - Friday: “Discovery & community” (Genres, library, ambassadors)
 
 **Theme:** Social proof, genres, ambassador program, leaderboard energy  
 **Best platforms:** Instagram, X, TikTok
@@ -239,18 +239,18 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 
 **Body:**
 
-> Storytime isn’t a solo scroll — it’s a ecosystem:
+> Storytime isn’t a solo scroll - it’s a ecosystem:
 >
-> 📚 **Library** — save stories, continue reading  
-> 🔍 **Search & genres** — romance, thriller, campus, faith, and more  
-> 🏆 **Ambassador program** — campus & community storytellers sharing links, earning recognition on leaderboards  
-> ⭐ **Premium** — exclusive stories for readers who want more
+> 📚 **Library** - save stories, continue reading  
+> 🔍 **Search & genres** - romance, thriller, campus, faith, and more  
+> 🏆 **Ambassador program** - campus & community storytellers sharing links, earning recognition on leaderboards  
+> ⭐ **Premium** - exclusive stories for readers who want more
 >
 > We’re building the social layer around _stories_, not around outrage.
 >
 > Mobile-first. Live today. **App stores on the way.**
 >
-> If you’re on a Nigerian campus and you love stories — our Ambassador track might be for you. Explore at storytime.ng → Ambassador
+> If you’re on a Nigerian campus and you love stories - our Ambassador track might be for you. Explore at storytime.ng → Ambassador
 
 ### X post
 
@@ -263,7 +263,7 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 
 ### Instagram Reel
 
-**Format:** Fast cuts — genre icons → library → “Continue reading” → ambassador leaderboard teaser  
+**Format:** Fast cuts - genre icons → library → “Continue reading” → ambassador leaderboard teaser  
 **Text overlay:** “Find your people. Find your stories.”  
 **End card:** storytime.ng · App stores soon
 
@@ -273,18 +273,18 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 
 ---
 
-## Day 6 — Saturday: “Reader weekend” (Emotional / binge hook)
+## Day 6 - Saturday: “Reader weekend” (Emotional / binge hook)
 
 **Theme:** Weekend reading habit, emotional storytelling, premium teaser  
 **Best platforms:** Instagram, TikTok, X
 
-### LinkedIn (shorter — weekend tone)
+### LinkedIn (shorter - weekend tone)
 
 > Saturday plan: coffee, silence, one Storytime chapter.  
 > Then another.  
 > Then “okay just one more.”  
 > Mobile-first reading for slow weekends. storytime.ng  
-> (App stores coming — add to home screen for now.)
+> (App stores coming - add to home screen for now.)
 
 ### X post
 
@@ -293,13 +293,13 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 > ☑️ storytime.ng  
 > ☑️ “I’ll sleep after this chapter” (narrator: they did not)
 
-### Instagram carousel — “5 signs you need Storytime”
+### Instagram carousel - “5 signs you need Storytime”
 
 1. You re-read the same 3 books every year
 2. Your screen time is 90% other people’s drama
 3. You have a story in your notes from 2022
 4. You want Nigerian voices, not algorithm noise
-5. You’re still waiting for the app store — **you don’t have to** (PWA works today)
+5. You’re still waiting for the app store - **you don’t have to** (PWA works today)
 
 ### TikTok
 
@@ -308,18 +308,18 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 
 ---
 
-## Day 7 — Sunday: “Week 1 recap + what’s next” (Launch momentum)
+## Day 7 - Sunday: “Week 1 recap + what’s next” (Launch momentum)
 
 **Theme:** Recap, gratitude, forward look, strongest CTA of the week  
 **Best platforms:** LinkedIn, X, all channels
 
 ### LinkedIn post (week recap)
 
-**Hook:** Week 1 of building Storytime in public — here’s what exists today.
+**Hook:** Week 1 of building Storytime in public - here’s what exists today.
 
 **Body:**
 
-> This week I shared what we’ve been building as CTO of **Storytime** — Nigeria’s **mobile-first** storytelling platform.
+> This week I shared what we’ve been building as CTO of **Storytime** - Nigeria’s **mobile-first** storytelling platform.
 >
 > **What you can do TODAY on storytime.ng:**
 > ✅ Read stories across genres  
@@ -329,11 +329,11 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 > ✅ Join the Ambassador community (campus & community tracks)
 >
 > **What’s coming:**
-> 📱 **App Store & Google Play** — submission in progress  
+> 📱 **App Store & Google Play** - submission in progress  
 > 🖥️ Desktop dashboard improvements at `/app`  
 > 🌍 More genres, more voices, more features driven by YOUR feedback
 >
-> If you tried Storytime this week — thank you. If you haven’t — this is your sign.
+> If you tried Storytime this week - thank you. If you haven’t - this is your sign.
 >
 > Open it on your phone. Add to Home Screen. Read one story. Write one paragraph.
 >
@@ -349,27 +349,27 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 > • Ambassador program ✅  
 > • Desktop dashboard ✅ shipping  
 > • App stores 🔜 in progress  
-> If you missed it: storytime.ng — go now.
+> If you missed it: storytime.ng - go now.
 
-### Instagram Story — “Thank you + next week tease”
+### Instagram Story - “Thank you + next week tease”
 
 - Reshare best comment/DM of the week (with permission)
-- “App store badges coming soon — follow to be first”
+- “App store badges coming soon - follow to be first”
 - Countdown sticker optional: “Store launch” (use real internal date when confirmed)
 
 ---
 
-## Posting schedule (suggested times — WAT)
+## Posting schedule (suggested times - WAT)
 
 | Day | LinkedIn      | X                  | Instagram           | TikTok/Reels      |
 | --- | ------------- | ------------------ | ------------------- | ----------------- |
 | Mon | 8:00 AM       | 12:00 PM + 7:00 PM | 6:00 PM carousel    | 7:30 PM           |
-| Tue | —             | 1:00 PM            | Stories (afternoon) | 8:00 PM           |
-| Wed | 8:00 AM       | 12:00 PM           | 6:00 PM             | —                 |
-| Thu | 8:00 AM       | Thread 9:00 AM     | —                   | Optional dev clip |
-| Fri | —             | 5:00 PM poll       | 6:00 PM Reel        | 8:00 PM           |
+| Tue | -             | 1:00 PM            | Stories (afternoon) | 8:00 PM           |
+| Wed | 8:00 AM       | 12:00 PM           | 6:00 PM             | -                 |
+| Thu | 8:00 AM       | Thread 9:00 AM     | -                   | Optional dev clip |
+| Fri | -             | 5:00 PM poll       | 6:00 PM Reel        | 8:00 PM           |
 | Sat | 10:00 AM      | 11:00 AM           | 4:00 PM carousel    | 8:00 PM           |
-| Sun | 7:00 PM recap | 12:00 PM           | Stories recap       | —                 |
+| Sun | 7:00 PM recap | 12:00 PM           | Stories recap       | -                 |
 
 ---
 
@@ -432,15 +432,15 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 
 ## Optional Week 2 tease (keep momentum)
 
-- “Reader picks” — top stories of the week
-- Ambassador spotlight — interview one campus ambassador
-- Writer challenge — “First chapter in 7 days”
+- “Reader picks” - top stories of the week
+- Ambassador spotlight - interview one campus ambassador
+- Writer challenge - “First chapter in 7 days”
 - App store launch livestream or countdown
 - Behind-the-scenes: notification system, premium exclusives
 
 ---
 
-## Quick reference — Storytime facts for posts
+## Quick reference - Storytime facts for posts
 
 | Fact            | Detail                                                                             |
 | --------------- | ---------------------------------------------------------------------------------- |
@@ -448,7 +448,7 @@ Simple architecture diagram (can be hand-drawn or Excalidraw):
 | **URL**         | [storytime.ng](https://storytime.ng)                                               |
 | **Social**      | @storytimeng (X, IG, FB, TikTok, YouTube)                                          |
 | **Positioning** | Mobile-first platform for reading & writing Nigerian/African stories               |
-| **Live today**  | Web PWA — home, library, write, read, genres, search, profile, premium, ambassador |
+| **Live today**  | Web PWA - home, library, write, read, genres, search, profile, premium, ambassador |
 | **Desktop**     | Dashboard at `/app/*` (sidebar experience for larger screens)                      |
 | **In progress** | Native iOS & Android app store deployment                                          |
 | **For writers** | Create stories, chapters, manage in “My stories”                                   |

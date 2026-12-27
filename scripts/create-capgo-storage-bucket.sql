@@ -4,7 +4,7 @@
 -- Creates the `capgo` Supabase Storage bucket that the TUS upload path
 -- writes bundle ZIPs to. The fork's `app_versions.storage_provider` column
 -- is set to 'r2-direct' on upload, but the file itself goes to Supabase
--- Storage — so without this bucket, devices get a 404 when fetching an
+-- Storage - so without this bucket, devices get a 404 when fetching an
 -- "active" bundle.
 --
 -- Also adds the RLS policies so the service_role can write (the CLI
@@ -37,7 +37,7 @@ CREATE POLICY "service_role full access on capgo bucket"
   WITH CHECK (bucket_id = 'capgo');
 
 -- 3) Allow anon to INSERT (write) into specific upload paths so the
---    CLI's TUS upload — which authenticates with the anon key —
+--    CLI's TUS upload - which authenticates with the anon key -
 --    actually works. Reads stay locked to service_role (signed URLs).
 CREATE POLICY "anon can upload via tus to capgo bucket"
   ON storage.objects

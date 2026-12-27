@@ -55,7 +55,7 @@ function getAuthorDisplayName(author?: SeoStoryData["author"]): string {
 function truncateDescription(text?: string, maxLen = 160): string {
   const cleaned = (text || "").replace(/\s+/g, " ").trim();
   if (!cleaned) {
-    return "Read this captivating story on Storytime — Home to budding authors and curious readers.";
+    return "Read this captivating story on Storytime - Home to budding authors and curious readers.";
   }
   if (cleaned.length <= maxLen) return cleaned;
   return `${cleaned.slice(0, maxLen - 1).trimEnd()}…`;
@@ -95,9 +95,7 @@ export async function buildStoryMetadata(
   const story = await fetchPublicStoryForSeo(id);
   const canonicalUrl = `${APP_CONFIG.url}/story/${id}`;
   const pageUrl = options?.isReader ? `${canonicalUrl}/read` : canonicalUrl;
-  const normalizedStatus = String(
-    story?.storyStatus || story?.status || "",
-  )
+  const normalizedStatus = String(story?.storyStatus || story?.status || "")
     .trim()
     .toLowerCase();
   const isNonIndexableStory =
@@ -138,7 +136,9 @@ export async function buildStoryMetadata(
     : `${story.title} by ${authorName}`;
   const description = truncateDescription(story.description);
   const ogImage = resolveAbsoluteImageUrl(story.imageUrl);
-  const genres = Array.isArray(story.genres) ? story.genres.filter(Boolean) : [];
+  const genres = Array.isArray(story.genres)
+    ? story.genres.filter(Boolean)
+    : [];
 
   return {
     title: titleText,
@@ -162,7 +162,7 @@ export async function buildStoryMetadata(
         }
       : {}),
     openGraph: {
-      title: `${story.title} — by ${authorName} | ${APP_CONFIG.name}`,
+      title: `${story.title} - by ${authorName} | ${APP_CONFIG.name}`,
       description,
       url: pageUrl,
       siteName: APP_CONFIG.name,
@@ -181,7 +181,7 @@ export async function buildStoryMetadata(
     twitter: {
       card: "summary_large_image",
       site: APP_CONFIG.socialMeta.twitterSite,
-      title: `${story.title} — by ${authorName}`,
+      title: `${story.title} - by ${authorName}`,
       description,
       images: [ogImage],
     },

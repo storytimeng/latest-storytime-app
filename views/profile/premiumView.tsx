@@ -45,10 +45,14 @@ const features = [
 const COMPARISON_ROWS = [
   { feature: "Browse all stories & genres", free: "Yes", premium: "Yes" },
   { feature: "Read Free stories in full", free: "Yes", premium: "Yes" },
-  { feature: "Only on Storytime Chapter 1 preview", free: "Yes", premium: "Yes" },
-  { feature: "Full Only on Storytime stories", free: "—", premium: "Included" },
-  { feature: "Natural voice narration", free: "—", premium: "Included" },
-  { feature: "Offline chapter downloads", free: "—", premium: "Included" },
+  {
+    feature: "Only on Storytime Chapter 1 preview",
+    free: "Yes",
+    premium: "Yes",
+  },
+  { feature: "Full Only on Storytime stories", free: "-", premium: "Included" },
+  { feature: "Natural voice narration", free: "-", premium: "Included" },
+  { feature: "Offline chapter downloads", free: "-", premium: "Included" },
 ];
 
 function formatExpiryDate(isoDate: string): string {
@@ -116,7 +120,7 @@ const PremiumView = () => {
   };
 
   return (
-    <div className="min-h-screen bg-accent-shade-1 max-w-[28rem] md:max-w-2xl lg:max-w-4xl mx-auto px-0 md:px-6">
+    <div className="mx-auto px-0 md:px-6 max-w-[28rem] md:max-w-2xl lg:max-w-4xl min-h-screen bg-accent-shade-1">
       <div className="px-4 pt-5 pb-4">
         <div className="flex items-center gap-4">
           <Link href="/home">
@@ -125,7 +129,7 @@ const PremiumView = () => {
         </div>
       </div>
 
-      <div className="px-4 pb-24 space-y-8">
+      <div className="space-y-8 px-4 pb-24">
         <div className="flex flex-col items-center space-y-4 text-center">
           <div className="relative w-24 h-24">
             <Image
@@ -137,7 +141,7 @@ const PremiumView = () => {
             />
           </div>
 
-          <p className="text-[11px] font-bold uppercase tracking-wider text-complimentary-colour">
+          <p className="font-bold text-[11px] text-complimentary-colour uppercase tracking-wider">
             Storytime Premium
           </p>
           <h1
@@ -145,12 +149,14 @@ const PremiumView = () => {
           >
             Experience more with Storytime.
           </h1>
-          <p className={`text-sm text-primary-shade-4 max-w-md ${Magnetik_Regular.className}`}>
+          <p
+            className={`text-sm text-primary-shade-4 max-w-md ${Magnetik_Regular.className}`}
+          >
             Unlock more stories and enjoy a richer reading experience.
           </p>
 
           {premiumLoading && isAuthenticated() && (
-            <Loader2 className="w-5 h-5 animate-spin text-complimentary-colour" />
+            <Loader2 className="w-5 h-5 text-complimentary-colour animate-spin" />
           )}
 
           {isPremium && !premiumLoading && (
@@ -175,7 +181,7 @@ const PremiumView = () => {
         <div className="space-y-6">
           {features.map((feature, index) => (
             <div key={index} className="flex items-start gap-4">
-              <div className="flex items-center justify-center flex-shrink-0 w-12 h-12 rounded-lg bg-complimentary-colour/10">
+              <div className="flex flex-shrink-0 justify-center items-center bg-complimentary-colour/10 rounded-lg w-12 h-12">
                 {feature.icon}
               </div>
               <div className="flex-1">
@@ -194,23 +200,31 @@ const PremiumView = () => {
           ))}
         </div>
 
-        <div className="rounded-2xl border border-light-grey-2 bg-white overflow-hidden">
-          <div className="grid grid-cols-3 bg-black/[0.03] px-4 py-2.5 text-xs font-semibold text-primary-colour">
+        <div className="bg-white border border-light-grey-2 rounded-2xl overflow-hidden">
+          <div className="grid grid-cols-3 bg-black/[0.03] px-4 py-2.5 font-semibold text-primary-colour text-xs">
             <span>Feature</span>
             <span className="text-center">Free</span>
-            <span className="text-center text-complimentary-colour">Premium</span>
+            <span className="text-complimentary-colour text-center">
+              Premium
+            </span>
           </div>
           <div className="divide-y divide-light-grey-2/70">
             {COMPARISON_ROWS.map((row) => (
               <div
                 key={row.feature}
-                className="grid grid-cols-3 items-center px-4 py-2.5 text-xs"
+                className="items-center grid grid-cols-3 px-4 py-2.5 text-xs"
               >
-                <span className={`text-primary-colour pr-2 ${Magnetik_Regular.className}`}>
+                <span
+                  className={`text-primary-colour pr-2 ${Magnetik_Regular.className}`}
+                >
                   {row.feature}
                 </span>
-                <span className="text-center text-primary-shade-4">{row.free}</span>
-                <span className={`text-center text-complimentary-colour ${Magnetik_Medium.className}`}>
+                <span className="text-primary-shade-4 text-center">
+                  {row.free}
+                </span>
+                <span
+                  className={`text-center text-complimentary-colour ${Magnetik_Medium.className}`}
+                >
                   {row.premium}
                 </span>
               </div>
@@ -235,8 +249,9 @@ const PremiumView = () => {
             <p
               className={`text-primary-shade-4 text-xs leading-relaxed ${Magnetik_Regular.className}`}
             >
-              Total price and exact access duration (30, 180, or 365 days) are shown before payment.
-              Cancel anytime from Settings. For billing or refund help, contact Storytime Support.
+              Total price and exact access duration (30, 180, or 365 days) are
+              shown before payment. Cancel anytime from Settings. For billing or
+              refund help, contact Storytime Support.
             </p>
           ) : (
             isPremium &&

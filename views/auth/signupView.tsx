@@ -273,12 +273,12 @@ export default function SignupView({
   };
 
   return (
-    <div className="w-full max-w-md mx-auto">
-      <div className="mb-8 text-center space-y-2">
-        <h1 className="text-primary-colour body-text-big-bold-auto">
+    <div className="mx-auto w-full max-w-md">
+      <div className="space-y-2 mb-8 text-center">
+        <h1 className="body-text-big-bold-auto text-primary-colour">
           Welcome to Storytime!
         </h1>
-        <p className="text-xs sm:text-sm text-primary-shade-4 leading-relaxed">
+        <p className="text-primary-shade-4 text-xs sm:text-sm leading-relaxed">
           Discover, read and share stories. Whether you&apos;re here to read or
           write, there&apos;s a place for you.
         </p>
@@ -287,7 +287,7 @@ export default function SignupView({
       {/* Form */}
       <form className="space-y-4">
         {/* First Name and Last Name */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="gap-4 grid grid-cols-2">
           <div data-error={!!errors.firstName}>
             <FormField
               label="First Name"
@@ -360,12 +360,12 @@ export default function SignupView({
             isRequired={true}
           />
 
-          {/* Password Requirements — always visible upfront before errors (Checklist B.10) */}
+          {/* Password Requirements - always visible upfront before errors (Checklist B.10) */}
           <div
             aria-label="Password requirements"
-            className="mt-3 rounded-xl bg-black/[0.02] border border-light-grey-2 p-3 space-y-1.5"
+            className="space-y-1.5 bg-black/[0.02] mt-3 p-3 border border-light-grey-2 rounded-xl"
           >
-            <p className="text-[11px] font-semibold text-primary-colour">
+            <p className="font-semibold text-[11px] text-primary-colour">
               Password must include:
             </p>
             {passwordRequirements.map((req) => (
@@ -380,7 +380,7 @@ export default function SignupView({
                   {req.isValid ? (
                     <Check className="w-3 h-3 text-white" />
                   ) : (
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary-shade-3" />
+                    <span className="bg-primary-shade-3 rounded-full w-1.5 h-1.5" />
                   )}
                 </div>
                 <span
@@ -397,15 +397,16 @@ export default function SignupView({
           </div>
         </div>
 
-        {/* Date of Birth — grouped with explicit labels & birthday explanation (Checklist B.10) */}
+        {/* Date of Birth - grouped with explicit labels & birthday explanation (Checklist B.10) */}
         <fieldset className="space-y-2">
-          <legend className="block text-sm body-text-small-medium-auto text-primary-colour">
+          <legend className="block body-text-small-medium-auto text-primary-colour text-sm">
             Date of Birth <span className="text-red">*</span>
           </legend>
-          <p className="text-xs text-primary-shade-4">
-            Requested for birthday celebrations and age eligibility (13+) — never displayed publicly.
+          <p className="text-primary-shade-4 text-xs">
+            Requested for birthday celebrations and age eligibility (13+) -
+            never displayed publicly.
           </p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="gap-3 grid grid-cols-3">
             {/* Day */}
             <div data-error={!!errors.birthDay}>
               <Select
@@ -481,7 +482,7 @@ export default function SignupView({
 
         {/* Terms Agreement */}
         <div
-          className="flex items-start pt-2 space-x-3"
+          className="flex items-start space-x-3 pt-2"
           data-error={!!errors.agreeToTerms}
         >
           <input
@@ -491,7 +492,7 @@ export default function SignupView({
             onChange={(e) =>
               handleInputChange("agreeToTerms", e.target.checked)
             }
-            className="w-4 h-4 mt-1 rounded text-primary-colour border-light-grey-2 focus:ring-primary-colour focus:ring-2"
+            className="mt-1 border-light-grey-2 rounded focus:ring-2 focus:ring-primary-colour w-4 h-4 text-primary-colour"
           />
           <label
             htmlFor="agreeToTerms"
@@ -519,7 +520,7 @@ export default function SignupView({
           {errors.agreeToTerms && (
             <div className="flex items-center gap-1 mt-1">
               <X className="flex-shrink-0 w-4 h-4 text-red" />
-              <span className="text-xs text-red">{errors.agreeToTerms}</span>
+              <span className="text-red text-xs">{errors.agreeToTerms}</span>
             </div>
           )}
         </div>
@@ -540,17 +541,17 @@ export default function SignupView({
       </form>
 
       <div className="hidden items-center my-6">
-        <div className="flex-1 border-t border-light-grey-1"></div>
-        <div className="px-4 body-text-small-regular text-[#708090] body-text-small-auto-regular">
+        <div className="flex-1 border-light-grey-1 border-t"></div>
+        <div className="px-4 body-text-small-auto-regular body-text-small-regular text-[#708090]">
           or
         </div>
-        <div className="flex-1 border-t border-light-grey-1"></div>
+        <div className="flex-1 border-light-grey-1 border-t"></div>
       </div>
 
       <div className="hidden space-y-3">
         <Button
           variant="google"
-          startContent={<div className="w-5 h-5 rounded bg-grey-1"></div>}
+          startContent={<div className="bg-grey-1 rounded w-5 h-5"></div>}
           className="hidden"
         >
           Continue with Google

@@ -70,7 +70,7 @@ export function Providers({ children, themeProps }: ProvidersProps) {
           });
 
         // ── Download started (silent, only emit info toast on actual progress) ──
-        // We intentionally don't show a toast on percent === 0 anymore — that
+        // We intentionally don't show a toast on percent === 0 anymore - that
         // fires on every cold start because Capgo rechecks for updates, and
         // users were seeing the same "downloading" toast repeatedly.
         CapacitorUpdater.addListener("download", (_event) => {

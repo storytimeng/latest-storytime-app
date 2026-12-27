@@ -19,7 +19,7 @@ export function TabRoutePreloader() {
         try {
           router.prefetch(route);
         } catch {
-          // Some paths may not exist in static export — skip silently.
+          // Some paths may not exist in static export - skip silently.
         }
       }
       // Warm the lazy-loaded tab view bundles in parallel.

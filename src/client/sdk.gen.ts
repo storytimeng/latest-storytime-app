@@ -3908,7 +3908,7 @@ export const adminControllerGetOverviewReport = <
 /**
  * Start database migration
  *
- * Streams pg_dump from the current DATABASE_URL (source) into your target database — no intermediate file, no disk usage.
+ * Streams pg_dump from the current DATABASE_URL (source) into your target database - no intermediate file, no disk usage.
  *
  * **Before triggering:**
  * 1. Set `MIGRATION_ENABLED=true` in Coolify environment variables
@@ -3919,7 +3919,7 @@ export const adminControllerGetOverviewReport = <
  * 2. Set `MIGRATION_ENABLED=false` (or remove it)
  * 3. Redeploy
  *
- * The endpoint self-blocks after a successful run — it cannot be re-triggered until the app restarts.
+ * The endpoint self-blocks after a successful run - it cannot be re-triggered until the app restarts.
  */
 export const adminControllerStartDatabaseMigration = <
   ThrowOnError extends boolean = false,
@@ -4676,7 +4676,7 @@ export const adminSubscriptionsControllerUpgradeSubscription = <
 /**
  * Get current mobile app billing config
  *
- * Returns the current billing mode and force flag. Public — no auth required. The app combines this with its build-time reveal date to decide which UI to show.
+ * Returns the current billing mode and force flag. Public - no auth required. The app combines this with its build-time reveal date to decide which UI to show.
  */
 export const appConfigControllerGetConfig = <
   ThrowOnError extends boolean = false,

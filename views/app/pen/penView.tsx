@@ -340,7 +340,7 @@ const PenView = () => {
           </div>
         </Button>
 
-        <div className="w-full mt-6 space-y-3">
+        <div className="space-y-3 mt-6 w-full">
           <WorkspaceReminderBar kind="writing" />
           <ExclusivityDashboardPanel />
         </div>
@@ -352,12 +352,16 @@ const PenView = () => {
   const renderMyStoriesPreview = () => (
     <div className="space-y-5">
       {/* Write Dashboard Header + Go Premium */}
-      <div className="flex items-center justify-between pt-5">
+      <div className="flex justify-between items-center pt-5">
         <div>
-          <h1 className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}>
+          <h1
+            className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}
+          >
             Write
           </h1>
-          <p className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}>
+          <p
+            className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
+          >
             Manage your drafts, published stories, and writing goals
           </p>
         </div>
@@ -370,42 +374,58 @@ const PenView = () => {
           }`}
           onPress={() => router.push("/premium")}
         >
-          <Crown className="w-3.5 h-3.5 mr-1" />
+          <Crown className="mr-1 w-3.5 h-3.5" />
           {isPremium ? "My Premium" : "Go Premium"}
         </Button>
       </div>
 
       {/* Writing Activity & Performance Summary (Checklist A.5 & A.8) */}
-      <div className="grid grid-cols-4 gap-2 rounded-2xl border border-light-grey-2 bg-white p-3 text-center">
+      <div className="gap-2 grid grid-cols-4 bg-white p-3 border border-light-grey-2 rounded-2xl text-center">
         <div>
-          <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+          <p
+            className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}
+          >
             {writerStats.publishedCount}
           </p>
-          <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+          <p
+            className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}
+          >
             Published
           </p>
         </div>
-        <div className="border-l border-light-grey-2">
-          <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+        <div className="border-light-grey-2 border-l">
+          <p
+            className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}
+          >
             {writerStats.draftsCount}
           </p>
-          <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+          <p
+            className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}
+          >
             Drafts
           </p>
         </div>
-        <div className="border-l border-light-grey-2">
-          <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+        <div className="border-light-grey-2 border-l">
+          <p
+            className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}
+          >
             {writerStats.totalViews.toLocaleString()}
           </p>
-          <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+          <p
+            className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}
+          >
             Total Views
           </p>
         </div>
-        <div className="border-l border-light-grey-2">
-          <p className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}>
+        <div className="border-light-grey-2 border-l">
+          <p
+            className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}
+          >
             {writerStats.totalLikes.toLocaleString()}
           </p>
-          <p className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
+          <p
+            className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}
+          >
             Total Likes
           </p>
         </div>
@@ -416,20 +436,26 @@ const PenView = () => {
         <button
           type="button"
           onClick={() => handleEditStory(latestDraft.id)}
-          className="w-full flex items-center justify-between gap-3 rounded-2xl border border-complimentary-colour/30 bg-[#FFF4E6] p-4 text-left hover:border-complimentary-colour transition-colors"
+          className="flex justify-between items-center gap-3 bg-[#FFF4E6] p-4 border border-complimentary-colour/30 hover:border-complimentary-colour rounded-2xl w-full text-left transition-colors"
         >
           <div className="min-w-0">
-            <p className={`text-[10px] uppercase tracking-wider text-complimentary-colour ${Magnetik_Bold.className}`}>
+            <p
+              className={`text-[10px] uppercase tracking-wider text-complimentary-colour ${Magnetik_Bold.className}`}
+            >
               Resume Draft
             </p>
-            <p className={`text-sm text-[#361B17] truncate ${Magnetik_Bold.className}`}>
+            <p
+              className={`text-sm text-[#361B17] truncate ${Magnetik_Bold.className}`}
+            >
               {latestDraft.title || "Untitled Draft"}
             </p>
-            <p className={`text-[11px] text-[#6B573F] ${Magnetik_Regular.className}`}>
+            <p
+              className={`text-[11px] text-[#6B573F] ${Magnetik_Regular.className}`}
+            >
               Saved draft · tap to continue editing
             </p>
           </div>
-          <span className="w-9 h-9 rounded-full bg-complimentary-colour text-white flex items-center justify-center shrink-0">
+          <span className="flex justify-center items-center bg-complimentary-colour rounded-full w-9 h-9 text-white shrink-0">
             <ChevronRight className="w-5 h-5" />
           </span>
         </button>
@@ -570,7 +596,7 @@ const PenView = () => {
     </div>
   );
 
-  // Render appropriate view based on state — never flash EmptyState while loading
+  // Render appropriate view based on state - never flash EmptyState while loading
   if (isLoading && !hasStories) {
     return <PenPageSkeleton />;
   }
@@ -578,8 +604,8 @@ const PenView = () => {
   if (libraryError && !hasStories) {
     return (
       <div className="mx-auto px-4 md:px-6 lg:px-8 pt-16 max-w-[28rem] md:max-w-3xl min-h-screen bg-accent-shade-1">
-        <div className="rounded-2xl border border-light-grey-2 bg-white p-6 text-center space-y-3">
-          <AlertCircle className="w-9 h-9 text-complimentary-colour mx-auto" />
+        <div className="space-y-3 bg-white p-6 border border-light-grey-2 rounded-2xl text-center">
+          <AlertCircle className="mx-auto w-9 h-9 text-complimentary-colour" />
           <h2
             className={`text-base text-primary-colour ${Magnetik_Bold.className}`}
           >
@@ -588,7 +614,7 @@ const PenView = () => {
           <p
             className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
           >
-            Your drafts and published stories are safe — we just couldn&apos;t
+            Your drafts and published stories are safe - we just couldn&apos;t
             reach the server right now.
           </p>
           <button

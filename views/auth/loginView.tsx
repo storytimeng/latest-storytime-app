@@ -144,7 +144,10 @@ export default function LoginView({ onSuccess, onSwitchView }: LoginViewProps) {
 
   const handleVerifyTwoFactor = async () => {
     if (!twoFactorEmail || !twoFactorOtp.trim()) {
-      showToast({ type: "error", message: "Enter the 6-digit code sent to your email" });
+      showToast({
+        type: "error",
+        message: "Enter the 6-digit code sent to your email",
+      });
       return;
     }
 
@@ -232,7 +235,10 @@ export default function LoginView({ onSuccess, onSwitchView }: LoginViewProps) {
           Two-Factor Verification
         </div>
         <p className="text-grey-2 text-sm text-center">
-          Enter the 6-digit code sent to <span className="font-medium text-primary-colour">{twoFactorEmail}</span>
+          Enter the 6-digit code sent to{" "}
+          <span className="font-medium text-primary-colour">
+            {twoFactorEmail}
+          </span>
         </p>
         <FormField
           label="Verification Code"
@@ -264,12 +270,12 @@ export default function LoginView({ onSuccess, onSwitchView }: LoginViewProps) {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="mb-8 text-center space-y-1.5">
+      <div className="space-y-1.5 mb-8 text-center">
         <h1 className="body-text-big-bold-auto text-primary-colour">
           Log In to Storytime
         </h1>
-        <p className="text-xs sm:text-sm text-primary-shade-4">
-          Welcome back — sign in with your email address or pen name.
+        <p className="text-primary-shade-4 text-xs sm:text-sm">
+          Welcome back - sign in with your email address or pen name.
         </p>
       </div>
       {/* Form */}

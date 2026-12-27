@@ -85,7 +85,7 @@ function resolveBundleVersion() {
       return PROD ? base : `${base}-${stamp}`;
     }
   } catch {
-    /* ignore — fall through */
+    /* ignore - fall through */
   }
 
   // 3. package.json
@@ -97,7 +97,7 @@ function resolveBundleVersion() {
       return PROD ? pkg.version : `${pkg.version}-${stamp}`;
     }
   } catch {
-    /* ignore — fall through */
+    /* ignore - fall through */
   }
 
   // 4. timestamp fallback
@@ -138,7 +138,7 @@ function banner(s) {
 }
 
 // ── 1. guard ──────────────────────────────────────────────────────────────
-banner("Capgo deploy — laptop");
+banner("Capgo deploy - laptop");
 console.log(`  channel  : ${CHANNEL}`);
 console.log(`  bundle   : ${BUNDLE}`);
 console.log(`  api host : ${process.env.CAPGO_API_HOST || "(not set)"}`);
@@ -167,15 +167,15 @@ if (existsSync(path.join(ROOT, "out"))) {
   rmSync(path.join(ROOT, "out"), { recursive: true, force: true });
 }
 
-banner("1/3 — build web static export");
+banner("1/3 - build web static export");
 run(["node", "scripts/android-build.mjs", "--no-apk"], { env: webEnv });
 
 // ── 3. sync to android assets (so the APK picks it up on next build) ─────
-banner("2/3 — cap sync android");
+banner("2/3 - cap sync android");
 run(["pnpm", "exec", "cap", "sync", "android"]);
 
 if (DRY) {
-  banner("Dry run — skipping Capgo upload");
+  banner("Dry run - skipping Capgo upload");
   process.exit(0);
 }
 
@@ -184,7 +184,7 @@ if (DRY) {
 // is configured to use. By default that's Cloudflare R2 (the fork's
 // production backend). If you switch backends, just update the S3_* env
 // vars in `.env.capgo.local`.
-banner("3/3 — upload to Capgo");
+banner("3/3 - upload to Capgo");
 run(
   [
     "npx",

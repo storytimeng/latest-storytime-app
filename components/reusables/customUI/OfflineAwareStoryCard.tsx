@@ -11,7 +11,7 @@ interface Props {
 
 export function OfflineAwareStoryCard({ story, hideStats, isOffline }: Props) {
   // Only bother resolving the blob when we're actually offline and a
-  // blob exists — otherwise just pass the remote URL straight through,
+  // blob exists - otherwise just pass the remote URL straight through,
   // same as before, no behavior change for the common case.
   const resolvedSrc = useOfflineCoverImage(
     isOffline ? story.coverImageBlob : undefined,

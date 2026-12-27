@@ -143,7 +143,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
       isAuthenticated() ||
       (typeof window !== "undefined" && document.cookie.includes("authToken="));
 
-    // Offline reading must work even when the session cookie has expired —
+    // Offline reading must work even when the session cookie has expired -
 
     // the story is already cached locally. We only redirect to login when
 
@@ -197,9 +197,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     story,
     isLoading: isStoryLoading,
     mutate: mutateStory,
-  } = useStory(
-    isOnline ? storyId : undefined,
-  );
+  } = useStory(isOnline ? storyId : undefined);
 
   const { likeCount, isLiked, toggleLike } = useStoryLikes(
     isOnline ? storyId : undefined,
@@ -207,10 +205,10 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     isAuthenticated(),
   );
 
-  const {
-    isSaved: isBookmarked,
-    toggleBookmark,
-  } = useStoryBookmark(isOnline ? storyId : undefined, isAuthenticated());
+  const { isSaved: isBookmarked, toggleBookmark } = useStoryBookmark(
+    isOnline ? storyId : undefined,
+    isAuthenticated(),
+  );
 
   const {
     settings: readerSettings,
@@ -232,7 +230,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
   // for the duration of the read session. On a slow connection
   // each PUT took 200-600ms, and the `await mutate()` after every
   // PUT triggered a fresh GET, so the user was effectively paying
-  // for one POST + one GET every 10s — wasteful both for the user
+  // for one POST + one GET every 10s - wasteful both for the user
   // (data plan) and the backend (request budget).
   //
   // The new flow is:
@@ -259,7 +257,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
 
   // `progressCacheKey` and `localProgress` are declared further
   // down, right after `hasChapters` / `hasEpisodes` /
-  // `selectedChapterId` come into scope — they depend on all
+  // `selectedChapterId` come into scope - they depend on all
   // three and can't be hoisted here.
 
   // Get progress hooks
@@ -570,7 +568,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     artworkUrl:
       (activeStory as any)?.imageUrl || (activeStory as any)?.coverImage,
 
-    // Uses the plain nav handlers directly (no storyAudio.stop() call) —
+    // Uses the plain nav handlers directly (no storyAudio.stop() call) -
 
     // useStoryAudio already stops/reloads playback internally whenever
 
@@ -708,7 +706,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
   };
 
   // Calculate reading progress based on scroll position. Pure
-  // measurement — no side effects, no server I/O. The local
+  // measurement - no side effects, no server I/O. The local
   // accumulator is updated separately via `localProgress.tick()`
   // and `localProgress.updateLocal()`.
 
@@ -717,15 +715,14 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
 
     // Tick the local accumulator. This both:
     //   1. Returns the seconds elapsed since the last tick
-    //      (0 when the page is hidden — we never count time the
+    //      (0 when the page is hidden - we never count time the
     //      user wasn't actually reading).
     //   2. Adds the elapsed time to the running readingTimeSeconds
     //      total inside the hook.
     const elapsed = localProgress.tick();
     const local = localProgress.getLocal();
 
-    const readingTimeSeconds =
-      local.readingTimeSeconds + Math.round(elapsed);
+    const readingTimeSeconds = local.readingTimeSeconds + Math.round(elapsed);
 
     // If we can't measure content, return the time-only snapshot.
 
@@ -783,7 +780,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
   // Flush the current local snapshot to the server. The request is
   // routed through `runAbortable` so a slow PUT is cancelled the
   // moment the user leaves the page (or the page is re-mounted on
-  // a different chapter) — instead of resolving into a dead
+  // a different chapter) - instead of resolving into a dead
   // component and overwriting the next chapter's snapshot.
 
   const lastFlushedReadingTimeRef = useRef(0);
@@ -879,14 +876,18 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     localProgress.updateLocal(measured);
     setReadProgressPercent(measured.percentageRead);
 
-    if (typeof document === "undefined" || document.visibilityState === "visible") {
+    if (
+      typeof document === "undefined" ||
+      document.visibilityState === "visible"
+    ) {
       sessionActiveSecondsRef.current += 5;
     }
 
     if (
       !hasMarkedAsReadRef.current &&
       storyId &&
-      ((sessionActiveSecondsRef.current >= 30 && measured.percentageRead >= 25) ||
+      ((sessionActiveSecondsRef.current >= 30 &&
+        measured.percentageRead >= 25) ||
         measured.percentageRead >= 85)
     ) {
       hasMarkedAsReadRef.current = true;
@@ -963,7 +964,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
   // Local-only progress tick loop. We do this on a short interval
   // (5s) to keep the locally tracked percentage/words fresh for
   // the audio bar's progress indicator, but we do NOT talk to the
-  // server here — that happens on the 10-minute flush below and
+  // server here - that happens on the 10-minute flush below and
   // once on unmount. The previous implementation did both in
   // one loop every 10s, which doubled the server's request
   // budget for no user-visible benefit.
@@ -983,7 +984,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
   // Server-flush loop. Runs every 10 minutes (configurable via
   // `localProgress.flushIntervalMs`) and once on unmount. The
   // request is routed through `runAbortable`, so a slow PUT is
-  // cancelled the moment the user leaves the page — no
+  // cancelled the moment the user leaves the page - no
   // ghost requests land in the backend's logs after the page
   // has gone away.
 
@@ -1025,7 +1026,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     hasFlushedCompletionRef.current = false;
   }, [selectedChapterId]);
 
-  // Loading state — keep the skeleton up until BOTH the network fetch
+  // Loading state - keep the skeleton up until BOTH the network fetch
   // and the offline (IndexedDB) check have settled. Without the second
   // clause, an offline user would see a single render of the
   // "story not found" panel before the offline record arrives, which
@@ -1045,7 +1046,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     );
   }
 
-  // Story not found — use the same shared empty state that the details
+  // Story not found - use the same shared empty state that the details
   // view uses, with copy tailored to which branch we hit. The previous
   // implementation printed a bare "Story not found" / "Story not
   // available offline" line which gave the user no next step and didn't
@@ -1219,7 +1220,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
             <Skeleton className="rounded-lg w-full h-96" />
           </div>
         ) : isPartLoading && !currentContent ? (
-          <div className="px-4 pt-24 pb-8 space-y-4">
+          <div className="space-y-4 px-4 pt-24 pb-8">
             <div className="bg-light-grey-2 rounded-full w-full h-1 overflow-hidden">
               <div className="bg-complimentary-colour rounded-full w-1/3 h-full animate-pulse" />
             </div>
@@ -1275,7 +1276,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
                 />
               </div>
             ) : (
-              <div className="px-4 pt-24 pb-12 text-center md:px-12 lg:px-24 xl:px-32">
+              <div className="px-4 md:px-12 lg:px-24 xl:px-32 pt-24 pb-12 text-center">
                 <p className="text-primary-colour/60 text-sm">
                   No content available for this{" "}
                   {hasNavigation ? partLabel.toLowerCase() : "story"} yet.
@@ -1283,177 +1284,172 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
               </div>
             )}
 
-              {isFirstPreviewUnit && (
-                <div className="mx-4 md:mx-12 lg:mx-24 xl:mx-32 mb-6 rounded-2xl border border-complimentary-colour/30 bg-gradient-to-br from-[#FFF4E6] to-[#FFE7C7] p-5 text-center space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-complimentary-colour">
-                    End of Free Preview
-                  </p>
-                  <h3 className="text-base font-bold text-[#361B17]">
-                    Keep reading with Storytime Premium
-                  </h3>
-                  <p className="text-xs text-[#5A3528] max-w-md mx-auto">
-                    Unlock the remaining{" "}
-                    {hasNavigation
-                      ? `${Math.max(1, navigationList.length - 1)} ${partLabel.toLowerCase()}${navigationList.length - 1 === 1 ? "" : "s"}`
-                      : "story"}
-                    , plus natural voice narration and offline downloads.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      router.push(
-                        `/premium?storyId=${encodeURIComponent(storyId)}&reason=exclusiveStory`,
-                      )
-                    }
-                    className="inline-flex items-center justify-center rounded-full bg-complimentary-colour hover:opacity-90 text-white font-semibold text-sm px-6 py-2.5 shadow-sm transition-opacity"
-                  >
-                    Unlock with Premium
-                  </button>
-                </div>
-              )}
-
-              {hasNavigation ? (
-                <StoryPartFooter
-                  partLabel={partLabel}
-                  currentIndex={currentIndex}
-                  total={navigationList.length}
-                  nextPart={nextPart}
-                  prevPart={prevPart}
-                  onNext={nextPart ? handleNextWithUrl : undefined}
-                  onPrevious={prevPart ? handlePreviousWithUrl : undefined}
-                  isLoading={isPartLoading}
-                />
-              ) : null}
-
-              {/* Interaction Section (only when online) */}
-
-              {isOnline && (
-                <div className="px-4 md:px-12 lg:px-24 xl:px-32 pb-6">
-                  <InteractionSection
-                    likeCount={displayLikeCount}
-                    commentCount={displayCommentCount}
-                    isLiked={isLiked || false}
-                    showComments={true}
-                    onToggleLike={toggleLike}
-                    onToggleComments={() => {}}
-                  />
-
-                  {/* Comments Section */}
-
-                  <div ref={commentsSectionRef} className="pb-24">
-                    <Suspense
-                      fallback={
-                        <div className="py-4">
-                          <Skeleton className="rounded-lg w-full h-20" />
-                        </div>
-                      }
-                    >
-                      <CommentsSection
-                        comments={comments || []}
-                        onSubmitComment={handleCreateComment}
-                        onUpdateComment={handleUpdateComment}
-                        onDeleteComment={handleDeleteComment}
-                        isThreaded={true}
-                        currentUser={
-                          user
-                            ? {
-                                id: user.id,
-
-                                penName:
-                                  user.penName || user.firstName || "Anonymous",
-
-                                avatar:
-                                  user.avatar || user.profilePicture || "",
-                              }
-                            : undefined
-                        }
-                      />
-                    </Suspense>
-                  </div>
-                </div>
-              )}
-
-              {/* Audio player - human narration (with device TTS fallback) */}
-
-              {readingMode === "listen" && (
-                <StoryAudioBar
-                  isVisible={isNavVisible}
-                  isLoading={storyAudio.isLoading}
-                  error={storyAudio.error}
-                  onPlay={storyAudio.play}
-                  onPause={storyAudio.pause}
-                  onResume={storyAudio.resume}
-                  onStop={storyAudio.stop}
-                  onSeek={storyAudio.seek}
-                  currentIndex={currentIndex}
-                  totalChapters={navigationList?.length ?? 0}
-                  partLabel={structure === "episodes" ? "Episode" : "Chapter"}
-                  onPreviousChapter={
-                    hasNavigation ? handleAudioPreviousChapter : undefined
+            {isFirstPreviewUnit && (
+              <div className="space-y-3 bg-gradient-to-br from-[#FFF4E6] to-[#FFE7C7] mx-4 md:mx-12 lg:mx-24 xl:mx-32 mb-6 p-5 border border-complimentary-colour/30 rounded-2xl text-center">
+                <p className="font-bold text-complimentary-colour text-xs uppercase tracking-wider">
+                  End of Free Preview
+                </p>
+                <h3 className="font-bold text-[#361B17] text-base">
+                  Keep reading with Storytime Premium
+                </h3>
+                <p className="mx-auto max-w-md text-[#5A3528] text-xs">
+                  Unlock the remaining{" "}
+                  {hasNavigation
+                    ? `${Math.max(1, navigationList.length - 1)} ${partLabel.toLowerCase()}${navigationList.length - 1 === 1 ? "" : "s"}`
+                    : "story"}
+                  , plus natural voice narration and offline downloads.
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    router.push(
+                      `/premium?storyId=${encodeURIComponent(storyId)}&reason=exclusiveStory`,
+                    )
                   }
-                  onNextChapter={
-                    hasNavigation ? handleAudioNextChapter : undefined
-                  }
-                  usingDeviceTtsFallback={usingDeviceTtsFallback}
-                  serverAudioUnavailable={
-                    !storyAudio.isLoading &&
-                    (Boolean(storyAudio.error) ||
-                      storyAudio.manifest?.status === "unavailable" ||
-                      storyAudio.manifest?.status === "failed")
-                  }
-                  onUseDeviceTts={() => {
-                    storyAudio.stop();
-                    setUsingDeviceTtsFallback(true);
-                    showToast({
-                      type: "info",
-                      message:
-                        "Using your device's built-in voice narration. Hold any text for 3 seconds to jump.",
-                    });
-                  }}
-                  onSwitchBackToNatural={() => {
-                    stopBrowserTTS();
-                    setUsingDeviceTtsFallback(false);
-                    void storyAudio.play();
-                  }}
-                />
-              )}
+                  className="inline-flex justify-center items-center bg-complimentary-colour hover:opacity-90 shadow-sm px-6 py-2.5 rounded-full font-semibold text-white text-sm transition-opacity"
+                >
+                  Unlock with Premium
+                </button>
+              </div>
+            )}
 
-              {/* Pure Read mode bottom navigation (no audio transport) */}
+            {hasNavigation ? (
+              <StoryPartFooter
+                partLabel={partLabel}
+                currentIndex={currentIndex}
+                total={navigationList.length}
+                nextPart={nextPart}
+                prevPart={prevPart}
+                onNext={nextPart ? handleNextWithUrl : undefined}
+                onPrevious={prevPart ? handlePreviousWithUrl : undefined}
+                isLoading={isPartLoading}
+              />
+            ) : null}
 
-              {readingMode === "read" && (
-                <NavigationBar
-                  currentIndex={hasNavigation ? currentIndex : 0}
-                  total={
-                    hasNavigation && navigationList
-                      ? navigationList.length
-                      : 1
-                  }
-                  onPrevious={handlePreviousWithUrl}
-                  onNext={handleNextWithUrl}
-                  isVisible={isNavVisible}
-                  partLabel={structure === "episodes" ? "Episode" : "Chapter"}
-                  onOpenChapters={
-                    hasNavigation
-                      ? () => setShowChapterDrawer(true)
-                      : undefined
-                  }
-                  isLiked={isLiked || false}
+            {/* Interaction Section (only when online) */}
+
+            {isOnline && (
+              <div className="px-4 md:px-12 lg:px-24 xl:px-32 pb-6">
+                <InteractionSection
                   likeCount={displayLikeCount}
-                  onToggleLike={isOnline ? toggleLike : undefined}
                   commentCount={displayCommentCount}
-                  onJumpToComments={
-                    isOnline
-                      ? () =>
-                          commentsSectionRef.current?.scrollIntoView({
-                            behavior: "smooth",
-                            block: "start",
-                          })
-                      : undefined
-                  }
-                  readerTheme={readerSettings.theme}
+                  isLiked={isLiked || false}
+                  showComments={true}
+                  onToggleLike={toggleLike}
+                  onToggleComments={() => {}}
                 />
-              )}
-            </React.Fragment>
+
+                {/* Comments Section */}
+
+                <div ref={commentsSectionRef} className="pb-24">
+                  <Suspense
+                    fallback={
+                      <div className="py-4">
+                        <Skeleton className="rounded-lg w-full h-20" />
+                      </div>
+                    }
+                  >
+                    <CommentsSection
+                      comments={comments || []}
+                      onSubmitComment={handleCreateComment}
+                      onUpdateComment={handleUpdateComment}
+                      onDeleteComment={handleDeleteComment}
+                      isThreaded={true}
+                      currentUser={
+                        user
+                          ? {
+                              id: user.id,
+
+                              penName:
+                                user.penName || user.firstName || "Anonymous",
+
+                              avatar: user.avatar || user.profilePicture || "",
+                            }
+                          : undefined
+                      }
+                    />
+                  </Suspense>
+                </div>
+              </div>
+            )}
+
+            {/* Audio player - human narration (with device TTS fallback) */}
+
+            {readingMode === "listen" && (
+              <StoryAudioBar
+                isVisible={isNavVisible}
+                isLoading={storyAudio.isLoading}
+                error={storyAudio.error}
+                onPlay={storyAudio.play}
+                onPause={storyAudio.pause}
+                onResume={storyAudio.resume}
+                onStop={storyAudio.stop}
+                onSeek={storyAudio.seek}
+                currentIndex={currentIndex}
+                totalChapters={navigationList?.length ?? 0}
+                partLabel={structure === "episodes" ? "Episode" : "Chapter"}
+                onPreviousChapter={
+                  hasNavigation ? handleAudioPreviousChapter : undefined
+                }
+                onNextChapter={
+                  hasNavigation ? handleAudioNextChapter : undefined
+                }
+                usingDeviceTtsFallback={usingDeviceTtsFallback}
+                serverAudioUnavailable={
+                  !storyAudio.isLoading &&
+                  (Boolean(storyAudio.error) ||
+                    storyAudio.manifest?.status === "unavailable" ||
+                    storyAudio.manifest?.status === "failed")
+                }
+                onUseDeviceTts={() => {
+                  storyAudio.stop();
+                  setUsingDeviceTtsFallback(true);
+                  showToast({
+                    type: "info",
+                    message:
+                      "Using your device's built-in voice narration. Hold any text for 3 seconds to jump.",
+                  });
+                }}
+                onSwitchBackToNatural={() => {
+                  stopBrowserTTS();
+                  setUsingDeviceTtsFallback(false);
+                  void storyAudio.play();
+                }}
+              />
+            )}
+
+            {/* Pure Read mode bottom navigation (no audio transport) */}
+
+            {readingMode === "read" && (
+              <NavigationBar
+                currentIndex={hasNavigation ? currentIndex : 0}
+                total={
+                  hasNavigation && navigationList ? navigationList.length : 1
+                }
+                onPrevious={handlePreviousWithUrl}
+                onNext={handleNextWithUrl}
+                isVisible={isNavVisible}
+                partLabel={structure === "episodes" ? "Episode" : "Chapter"}
+                onOpenChapters={
+                  hasNavigation ? () => setShowChapterDrawer(true) : undefined
+                }
+                isLiked={isLiked || false}
+                likeCount={displayLikeCount}
+                onToggleLike={isOnline ? toggleLike : undefined}
+                commentCount={displayCommentCount}
+                onJumpToComments={
+                  isOnline
+                    ? () =>
+                        commentsSectionRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        })
+                    : undefined
+                }
+                readerTheme={readerSettings.theme}
+              />
+            )}
+          </React.Fragment>
         )}
       </div>
 

@@ -17,7 +17,7 @@
  *   }, [...]);
  *
  * On unmount, all controllers tracked by this page are aborted
- * automatically — even ones the consumer forgot to clean up
+ * automatically - even ones the consumer forgot to clean up
  * individually. The `pageId` defaults to the caller's name + a
  * unique per-mount id, so two simultaneous mounts of the same
  * page (e.g. a layout + a child) don't trample each other.
@@ -53,7 +53,7 @@ export function usePageInflight(
   options: UsePageInflightOptions = {},
 ): UsePageInflightResult {
   const reactId = useId();
-  // We use a ref so the pageId is stable across renders — the
+  // We use a ref so the pageId is stable across renders - the
   // consumer's `useEffect` deps need a value they can compare
   // by reference.
   const pageId = useMemo(

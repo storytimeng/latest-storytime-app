@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * useAppRouter — a platform-aware wrapper around the Next.js router
+ * useAppRouter - a platform-aware wrapper around the Next.js router
  * that avoids `useRouter()` (which would force every consumer to be
  * inside a `<Suspense>` boundary).
  *
- * On the web: a no-op shim — call sites that need the real router
+ * On the web: a no-op shim - call sites that need the real router
  * should keep using `useRouter` from `next/navigation`. AppLink does
  * NOT use this hook.
  *
@@ -50,7 +50,7 @@ export function useAppRouter(): AppRouter {
   const isAndroid = IS_ANDROID;
 
   // Track pathname so consumers can react to it. We only need this on
-  // Android — the App Router manages path state for us on the web.
+  // Android - the App Router manages path state for us on the web.
   const [pathname, setPathname] = useState<string>(
     typeof window === "undefined" ? "/" : window.location.pathname,
   );

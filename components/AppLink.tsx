@@ -48,7 +48,7 @@ export const Link = forwardRef<HTMLAnchorElement, AppLinkProps>(
       router.prefetch(finalHref);
     }, [finalHref, prefetch, isExternal, router]);
 
-    // Mount-based prefetch — matches next/link's default eagerness.
+    // Mount-based prefetch - matches next/link's default eagerness.
     // Comment this block out (and rely on onMouseEnter/onTouchStart below
     // instead) if you'd rather prefetch lazily for link-heavy views like
     // the navbar or story-card grids.
@@ -78,7 +78,7 @@ export const Link = forwardRef<HTMLAnchorElement, AppLinkProps>(
         // NextLink has its own internal click/navigation handling; layering
         // manual preventDefault + router.push on top of it was suspected to
         // race. StoryGroup's story-card navigation uses this exact plain
-        // pattern (no NextLink) and has been reliable in every test so far —
+        // pattern (no NextLink) and has been reliable in every test so far -
         // this isolates whether that's the actual deciding factor.
         if (replace) {
           router.replace(finalHref, { scroll });

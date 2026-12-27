@@ -24,8 +24,8 @@ const Navbar = () => {
 
   const isActive = (path: string) => {
     // The Home tab is mounted at both `/` (root) and `/home`
-    // (the (tabs) route group), so both URLs — and any direct
-    // sub-paths like `/home/featured` — should light up the
+    // (the (tabs) route group), so both URLs - and any direct
+    // sub-paths like `/home/featured` - should light up the
     // Home icon.
     if (path === "/home") {
       return (
@@ -69,9 +69,9 @@ const Navbar = () => {
   return (
     <>
       {/* ── Mobile bottom navbar (hidden on md+) ─────────────────────────── */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#f8f7f7] border-t border-[#AFAFAF] w-full sm:max-w-md sm:mx-auto rounded-t-xl z-40 safe-area-bottom">
+      <div className="md:hidden right-0 bottom-0 safe-area-bottom left-0 z-40 fixed bg-[#f8f7f7] sm:mx-auto border-[#AFAFAF] border-t rounded-t-xl w-full sm:max-w-md">
         <nav
-          className="flex items-center justify-around px-1 py-2 sm:py-3 sm:px-2"
+          className="flex justify-around items-center px-1 sm:px-2 py-2 sm:py-3"
           aria-label="Main navigation"
         >
           {navItems.map(({ path, icon: Icon, label }) => {
@@ -81,7 +81,7 @@ const Navbar = () => {
                 key={path}
                 href={path}
                 prefetch={true}
-                className="flex flex-col items-center gap-0.5 sm:gap-1 min-w-0 flex-1 px-1 sm:px-2"
+                className="flex flex-col flex-1 items-center gap-0.5 sm:gap-1 px-1 sm:px-2 min-w-0"
                 aria-label={label}
                 aria-current={active ? "page" : undefined}
               >
@@ -107,11 +107,11 @@ const Navbar = () => {
           <Link
             href="/notification"
             prefetch={true}
-            className="flex flex-col items-center gap-0.5 sm:gap-1 min-w-0 flex-1 px-1 sm:px-2"
+            className="flex flex-col flex-1 items-center gap-0.5 sm:gap-1 px-1 sm:px-2 min-w-0"
             aria-label="Notification"
             aria-current={notificationActive ? "page" : undefined}
           >
-            <span className="relative inline-flex items-center justify-center">
+            <span className="inline-flex relative justify-center items-center">
               <Bell
                 className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
                   notificationActive ? "fill-[#361B17]" : "text-[#361B17]"
@@ -119,9 +119,9 @@ const Navbar = () => {
               />
               {unreadCount > 0 && (
                 <>
-                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-red-500 opacity-75 animate-ping" />
+                  <span className="-top-1 -right-1 absolute bg-red-500 opacity-75 rounded-full w-3.5 h-3.5 animate-ping" />
                   <span
-                    className="absolute -top-1 -right-1 flex items-center justify-center w-3.5 h-3.5 rounded-full bg-red-500 text-white font-bold leading-none"
+                    className="-top-1 -right-1 absolute flex justify-center items-center bg-red-500 rounded-full w-3.5 h-3.5 font-bold text-white leading-none"
                     style={{ fontSize: "7px" }}
                   >
                     {unreadCount > 9 ? "9+" : unreadCount}
@@ -143,8 +143,8 @@ const Navbar = () => {
       </div>
 
       {/* ── Tablet / desktop top navbar (hidden below md) ────────────────── */}
-      <header className="hidden md:flex sticky top-0 z-40 w-full bg-[#f8f7f7] border-b border-[#AFAFAF] shadow-sm">
-        <div className="flex items-center justify-between w-full max-w-3xl px-6 mx-auto lg:max-w-5xl xl:max-w-6xl lg:px-8 h-14">
+      <header className="hidden top-0 z-40 sticky md:flex bg-[#f8f7f7] shadow-sm border-[#AFAFAF] border-b w-full">
+        <div className="flex justify-between items-center mx-auto px-6 lg:px-8 w-full max-w-3xl lg:max-w-5xl xl:max-w-6xl h-14">
           {/* Brand */}
           <Link
             href="/home"
@@ -172,15 +172,15 @@ const Navbar = () => {
                       : `text-[#361B17]/70 hover:bg-[#361B17]/5 hover:text-[#361B17] ${Magnetik_Medium.className}`
                   }`}
                 >
-                  <span className="relative inline-flex">
+                  <span className="inline-flex relative">
                     <Icon
                       className={`w-4 h-4 ${active ? "fill-[#361B17]" : ""}`}
                     />
                     {isNotification && unreadCount > 0 && (
                       <>
-                        <span className="absolute w-3 h-3 bg-red-500 rounded-full opacity-75 -top-1 -right-1 animate-ping" />
+                        <span className="-top-1 -right-1 absolute bg-red-500 opacity-75 rounded-full w-3 h-3 animate-ping" />
                         <span
-                          className="absolute flex items-center justify-center w-3 h-3 font-bold leading-none text-white bg-red-500 rounded-full -top-1 -right-1"
+                          className="-top-1 -right-1 absolute flex justify-center items-center bg-red-500 rounded-full w-3 h-3 font-bold text-white leading-none"
                           style={{ fontSize: "6px" }}
                         >
                           {unreadCount > 9 ? "9+" : unreadCount}
@@ -190,7 +190,7 @@ const Navbar = () => {
                   </span>
                   {label}
                   {active && (
-                    <span className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-[#361B17]" />
+                    <span className="right-3 bottom-0 left-3 absolute bg-[#361B17] rounded-full h-0.5" />
                   )}
                 </Link>
               );
@@ -224,7 +224,7 @@ const Navbar = () => {
                 <img
                   src="/images/storytime-fallback.png"
                   alt="profile"
-                  className="object-cover w-full h-full"
+                  className="w-full h-full object-cover"
                 />
               }
             />

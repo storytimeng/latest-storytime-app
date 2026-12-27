@@ -36,7 +36,7 @@ import { APP_CACHE_KEYS } from "@/src/stores/dataCacheKeys";
  * "global queries stay alive regardless of which page is mounted"
  * pattern: when the user lands on a destination page, the request
  * for that page's data is either already in flight, or already
- * resolved — the page renders instantly instead of showing a
+ * resolved - the page renders instantly instead of showing a
  * spinner.
  */
 const REFETCH_INTERVAL_MS = 5 * 60 * 1000;
@@ -51,7 +51,7 @@ export function AppDataPreloader() {
   // in the effect below).
   const hasMountedRef = useRef(false);
 
-  // The hooks themselves are all the work — calling them kicks off
+  // The hooks themselves are all the work - calling them kicks off
   // the SWR fetches (or returns cached data on re-mount). Each hook
   // has a `fallbackData` wired into its `useSWR` so it can render
   // from the state cache synchronously on first paint.
@@ -72,7 +72,7 @@ export function AppDataPreloader() {
       // Touch each cache key's storedAt so consumers can re-check
       // freshness, and revalidate by clearing the SWR cached data
       // and letting the next mount re-fetch. Easier: just nudge
-      // `mutate` via window event — but the simplest thing is to
+      // `mutate` via window event - but the simplest thing is to
       // dispatch a custom event the views can listen to. For now,
       // we simply nudge by writing a noop marker; the hooks' own
       // `refreshInterval`/`revalidateOnReconnect` settings handle
@@ -84,12 +84,12 @@ export function AppDataPreloader() {
 
   // Re-fetch when the device comes back online after being offline.
   // SWR's per-hook `revalidateOnReconnect: true` setting already
-  // handles individual endpoints — we just bump our internal marker
+  // handles individual endpoints - we just bump our internal marker
   // so the next render knows we transitioned.
   useEffect(() => {
     if (!isOnline) return;
     if (!isAuthenticatedFn()) return;
-    // No explicit action required — SWR will refetch hooks that
+    // No explicit action required - SWR will refetch hooks that
     // opt into `revalidateOnReconnect`. We just want to make sure
     // any non-SWR cache (the state cache) is also invalidated if
     // the device was offline long enough for `storedAt` to become
@@ -101,7 +101,7 @@ export function AppDataPreloader() {
   }, [isOnline, isAuthenticatedFn]);
 
   // Re-fire when the user identity changes (login / logout / switch
-  // account). SWR's key includes the URL — not the user id — so a
+  // account). SWR's key includes the URL - not the user id - so a
   // user change doesn't automatically invalidate the cache. We do
   // it here: when `userId` changes, clear the in-memory state cache
   // so the new user's first request is a clean fetch and the old

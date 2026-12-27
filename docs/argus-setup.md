@@ -23,11 +23,11 @@ Storytime uses [Argus](https://docs.arguserror.xyz/introduction) for error track
 | App                     | Variable                               | Platform |
 | ----------------------- | -------------------------------------- | -------- |
 | `storytime-backend-1.0` | `ARGUS_DSN`                            | Node.js  |
-| `storytime-backend-1.0` | `ARGUS_RELEASE` (optional)             | —        |
+| `storytime-backend-1.0` | `ARGUS_RELEASE` (optional)             | -        |
 | `latest-storytime-app`  | `NEXT_PUBLIC_ARGUS_DSN`                | React    |
-| `latest-storytime-app`  | `NEXT_PUBLIC_ARGUS_RELEASE` (optional) | —        |
+| `latest-storytime-app`  | `NEXT_PUBLIC_ARGUS_RELEASE` (optional) | -        |
 | `admin-dashboard`       | `NEXT_PUBLIC_ARGUS_DSN`                | React    |
-| `admin-dashboard`       | `NEXT_PUBLIC_ARGUS_RELEASE` (optional) | —        |
+| `admin-dashboard`       | `NEXT_PUBLIC_ARGUS_RELEASE` (optional) | -        |
 
 If the DSN is unset, Argus stays disabled (safe for local work).
 
@@ -35,7 +35,7 @@ If the DSN is unset, Argus stays disabled (safe for local work).
 
 1. Set the DSN for the target app and restart it
 2. Trigger a test error (throw in a page, or hit a 500 on the API)
-3. Open **Issues** in the Argus dashboard — the event should appear within a few seconds
+3. Open **Issues** in the Argus dashboard - the event should appear within a few seconds
 
 ## Manual capture
 

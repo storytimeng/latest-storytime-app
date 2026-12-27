@@ -160,7 +160,7 @@ const buildEnv = {
  * pre-populated the env), the audio player and every other consumer of
  * that var fall back to localhost. The CI workflow DOES write a fresh
  * .env.local before invoking us, but local dev machines sometimes
- * don't have one — parse the existing file (if any) and inject any
+ * don't have one - parse the existing file (if any) and inject any
  * NEXT_PUBLIC_* keys we don't already have.
  */
 function loadEnvFileIntoBuildEnv(filePath) {
@@ -181,7 +181,7 @@ function loadEnvFileIntoBuildEnv(filePath) {
       ) {
         value = value.slice(1, -1);
       }
-      // Only seed vars that aren't already in process.env — explicit
+      // Only seed vars that aren't already in process.env - explicit
       // env wins over file contents, which is what the user expects.
       if (key && process.env[key] === undefined) {
         buildEnv[key] = value;
@@ -198,7 +198,7 @@ loadEnvFileIntoBuildEnv(".env.android");
 /**
  * Resolve `NEXT_PUBLIC_BILLING_REVEAL_AT` from `NEXT_PUBLIC_BILLING_REVEAL_DAYS`
  * (or accept an explicit ISO timestamp). Baked into the JS bundle so the
- * `lib/billingMode.ts` resolver can use it as a build-time clock — the
+ * `lib/billingMode.ts` resolver can use it as a build-time clock - the
  * backend `/app-config` endpoint can still override it remotely via
  * `force: true`.
  *
@@ -237,7 +237,7 @@ resolveBillingRevealDate();
 
 /**
  * Fail fast if NEXT_PUBLIC_API_URL is missing. This is a compile-time
- * inlined value — if it's blank when `next build` runs, every consumer
+ * inlined value - if it's blank when `next build` runs, every consumer
  * (audio player, API client, etc.) silently falls back to localhost in
  * the shipped APK, and there's no way to fix it after the fact since
  * Capacitor just serves the static bundle with no env to read at
@@ -249,11 +249,11 @@ function checkRequiredPublicEnv() {
   if (missing.length > 0) {
     console.error(
       `\n❌ Missing required env var(s): ${missing.join(", ")}\n` +
-        "   These are inlined into the JS bundle at build time — if they're\n" +
+        "   These are inlined into the JS bundle at build time - if they're\n" +
         "   blank, the app silently falls back to localhost at runtime and\n" +
         "   there's no way to fix it after the APK is built.\n\n" +
         "   Local dev: set them in .env.local at the repo root.\n" +
-        "   CI: check the repo's Actions → Variables tab (not Secrets) —\n" +
+        "   CI: check the repo's Actions → Variables tab (not Secrets) -\n" +
         "   an unset `vars.X` reference resolves to an empty string\n" +
         "   silently, it does not fail the workflow.\n",
     );
@@ -280,7 +280,10 @@ function movePathSync(src, dest) {
   try {
     fs.renameSync(src, dest);
   } catch (err) {
-    if (err && (err.code === "EPERM" || err.code === "EBUSY" || err.code === "EXDEV")) {
+    if (
+      err &&
+      (err.code === "EPERM" || err.code === "EBUSY" || err.code === "EXDEV")
+    ) {
       fs.cpSync(src, dest, { recursive: true, force: true });
       fs.rmSync(src, { recursive: true, force: true });
       return;
@@ -333,7 +336,7 @@ function checkSigning() {
 
   if (RELEASE && !hasLocalProps && !hasEnvSigning) {
     console.warn(
-      "⚠  No signing config found — neither android/keystore.properties nor ANDROID_KEYSTORE_* env vars are set.\n" +
+      "⚠  No signing config found - neither android/keystore.properties nor ANDROID_KEYSTORE_* env vars are set.\n" +
         "   The release build WILL fail with 'storeFile not set'.",
     );
   } else if (RELEASE) {
@@ -599,12 +602,12 @@ try {
   // before `next build`, the audio player and every other consumer
   // of NEXT_PUBLIC_API_URL fall back to the default (localhost) and
   // the release build ships with a broken API base URL. The env file
-  // doesn't need to be hidden — Capacitor/Cordova don't read it.
+  // doesn't need to be hidden - Capacitor/Cordova don't read it.
 
   // ── 2. Flatten/exclude dynamic-segment routes for static export ─────────
   // story/page.tsx, all-genres/page.tsx, edit-story/page.tsx, and
   // category/page.tsx already live in app/ as fully self-contained,
-  // query-param-based flattened routes — no android-pages swap needed.
+  // query-param-based flattened routes - no android-pages swap needed.
   // Their [id] siblings rely on generateStaticParams → a single fallback
   // id, which only resolves real ids under SSR; under static export
   // there's no server to fall back to, so any real id 404s. Since
@@ -617,13 +620,13 @@ try {
   hide("app/edit-story/[id]");
 
   // r is the one exception: app/r/page.tsx imports its client from
-  // "./[slug]/client" — a real cross-dependency into the folder we're
+  // "./[slug]/client" - a real cross-dependency into the folder we're
   // about to hide. Copy that client out and fix the import before hiding.
   writeTempFile("app/r/client.tsx", R_CLIENT_CONTENT);
   writeTempFile("app/r/page.tsx", R_PAGE_FIXED_IMPORT);
   hide("app/r/[slug]");
 
-  // category/[slug] uses a fixed KNOWN_SLUGS list, not a runtime id —
+  // category/[slug] uses a fixed KNOWN_SLUGS list, not a runtime id -
   // every real slug gets a real file. Not hidden; left as a normal
   // static-export dynamic route.
 

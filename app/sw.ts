@@ -86,7 +86,7 @@ const readerShellHandler = {
         return response;
       }
     } catch {
-      // Network unavailable — fall through to cache
+      // Network unavailable - fall through to cache
     }
 
     const cached = await cache.match(shellKey);

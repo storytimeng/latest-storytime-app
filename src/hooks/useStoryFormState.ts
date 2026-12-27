@@ -150,7 +150,7 @@ export function useStoryFormState({
   const validateForm = useCallback((): boolean => {
     const errors: Partial<Record<keyof StoryFormData, string>> = {};
 
-    const titleRegex = /^[\p{L}\p{N}\s.,'’"“”?!:;()—–\-\/&]+$/u;
+    const titleRegex = /^[\p{L}\p{N}\s.,'’"“”?!:;()-–\-\/&]+$/u;
     if (!formData.title.trim()) {
       errors.title = "Story title is required";
     } else if (!titleRegex.test(formData.title)) {

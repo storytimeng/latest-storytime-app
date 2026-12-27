@@ -40,8 +40,8 @@ export function useUserProfile() {
     if (data) {
       console.log("useUserProfile: setting store user:", data);
       setUser(data);
-      // Write through to the state cache so the next mount — and
-      // the global AppDataPreloader — can read it synchronously.
+      // Write through to the state cache so the next mount - and
+      // the global AppDataPreloader - can read it synchronously.
       dataStateCache.set(PROFILE_CACHE_KEY, data);
     }
   }, [data, setUser]);

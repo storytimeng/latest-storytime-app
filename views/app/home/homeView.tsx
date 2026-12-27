@@ -52,7 +52,7 @@ const HomeView = () => {
     setHasMounted(true);
   }, []);
 
-  // Warm-start caches — they may already have data from a prior
+  // Warm-start caches - they may already have data from a prior
   // session, in which case the view can render without waiting on
   // the network. Each hook's SWR call still fires in the background.
   const exclusiveCache = useStateCachedFetch<any[]>(HOME_CACHE_KEYS.exclusive);
@@ -292,8 +292,8 @@ const HomeView = () => {
   }
 
   return (
-    <div className="min-h-screen px-4 md:px-6 lg:px-8 pt-4 space-y-4 bg-accent-shade-1 relative">
-      <div className="relative flex items-center justify-between py-2 bg-accent-shade-1">
+    <div className="relative space-y-4 px-4 md:px-6 lg:px-8 pt-4 min-h-screen bg-accent-shade-1">
+      <div className="relative flex justify-between items-center py-2 bg-accent-shade-1">
         <div className="flex items-center gap-3">
           <Link href="/profile" aria-label="Go to profile">
             <Avatar
@@ -310,7 +310,7 @@ const HomeView = () => {
                 <img
                   src="/images/storytime-fallback.png"
                   alt="fallback"
-                  className="object-cover w-full h-full"
+                  className="w-full h-full object-cover"
                 />
               }
             />
@@ -351,7 +351,7 @@ const HomeView = () => {
       </div>
 
       {/* Introductory headline & statement (Checklist A.1) */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#FFF4E6] to-[#FFE7C7] border border-[#F3D9B5] px-4 py-4 md:px-6 md:py-5">
+      <section className="bg-gradient-to-br from-[#FFF4E6] to-[#FFE7C7] px-4 md:px-6 py-4 md:py-5 border border-[#F3D9B5] rounded-2xl">
         <h1
           className={`text-lg md:text-2xl text-[#361B17] leading-snug ${Magnetik_Bold.className}`}
         >
@@ -372,38 +372,38 @@ const HomeView = () => {
         !freeOnly &&
         ((exclusiveLoading && exclusiveStories.length === 0) ||
           exclusiveStories.length > 0) && (
-        <div className="">
-          <div className="flex items-center justify-between mb-2 h-fit">
-            <h2 className={`body-text-small-medium-auto primary-colour`}>
-              Only on Storytime
-            </h2>
-            <Link href={`/category/only-on-storytime`}>
-              <Button
-                variant="ghost"
-                className={`text-grey-2 body-text-smallest-medium-auto`}
-              >
-                See more
-              </Button>
-            </Link>
-          </div>
+          <div className="">
+            <div className="flex justify-between items-center mb-2 h-fit">
+              <h2 className={`body-text-small-medium-auto primary-colour`}>
+                Only on Storytime
+              </h2>
+              <Link href={`/category/only-on-storytime`}>
+                <Button
+                  variant="ghost"
+                  className={`text-grey-2 body-text-smallest-medium-auto`}
+                >
+                  See more
+                </Button>
+              </Link>
+            </div>
 
-          {exclusiveLoading && exclusiveStories.length === 0 ? (
-            <div className="relative h-52 md:h-80 rounded-xl bg-accent-colour animate-pulse" />
-          ) : (
-            <StoriesCarousel
-              stories={exclusiveStories.slice(0, 5)}
-              autoPlay={true}
-              autoPlayInterval={5000}
-              showControls={true}
-              showDots={true}
-            />
-          )}
-        </div>
-      )}
+            {exclusiveLoading && exclusiveStories.length === 0 ? (
+              <div className="relative rounded-xl h-52 md:h-80 animate-pulse bg-accent-colour" />
+            ) : (
+              <StoriesCarousel
+                stories={exclusiveStories.slice(0, 5)}
+                autoPlay={true}
+                autoPlayInterval={5000}
+                showControls={true}
+                showDots={true}
+              />
+            )}
+          </div>
+        )}
 
       {/* Genre Pick */}
-      <div className="mb-6 sticky top-[72px] z-40 bg-accent-shade-1 py-2">
-        <div className="flex items-center justify-between">
+      <div className="top-[72px] z-40 sticky mb-6 py-2 bg-accent-shade-1">
+        <div className="flex justify-between items-center">
           <h2 className={`body-text-small-medium-auto primary-colour`}>
             Genre Pick
           </h2>
@@ -424,12 +424,12 @@ const HomeView = () => {
               {[...Array(6)].map((_, i) => (
                 <div
                   key={i}
-                  className="flex-shrink-0 w-24 h-10 rounded-lg bg-accent-colour animate-pulse"
+                  className="flex-shrink-0 rounded-lg w-24 h-10 animate-pulse bg-accent-colour"
                 />
               ))}
             </div>
           ) : (
-            <div className="flex gap-3 pb-2 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory">
+            <div className="flex gap-3 pb-2 overflow-x-auto scroll-smooth snap-mandatory snap-x scrollbar-hide">
               <button
                 type="button"
                 aria-pressed={freeOnly}
@@ -442,7 +442,7 @@ const HomeView = () => {
               >
                 {freeOnly && (
                   <span
-                    className="absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center bg-white border-2 border-primary-colour"
+                    className="-top-1 -right-1 absolute flex justify-center items-center bg-white border-2 border-primary-colour rounded-full w-4 h-4"
                     aria-hidden
                   >
                     <svg
@@ -478,7 +478,7 @@ const HomeView = () => {
       </div>
 
       {/* Story Sections */}
-      <div className="pb-20 md:pb-6 space-y-4">
+      <div className="space-y-4 pb-20 md:pb-6">
         {selectedGenres.length > 0 ? (
           <>
             {/* Show filtered results - separate section for each selected genre */}
@@ -509,8 +509,8 @@ const HomeView = () => {
               Boolean(
                 recentError || trendingError || popularError || exclusiveError,
               ) && (
-                <div className="rounded-2xl border border-light-grey-2 bg-white p-6 text-center space-y-3">
-                  <AlertCircle className="w-8 h-8 text-complimentary-colour mx-auto" />
+                <div className="space-y-3 bg-white p-6 border border-light-grey-2 rounded-2xl text-center">
+                  <AlertCircle className="mx-auto w-8 h-8 text-complimentary-colour" />
                   <p
                     className={`text-sm text-primary-colour ${Magnetik_Bold.className}`}
                   >

@@ -410,7 +410,10 @@ const StoryForm: React.FC<StoryFormProps> = ({
 
   const resolveCurrentContent = useCallback(() => {
     const strip = (html?: string) =>
-      (html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").trim();
+      (html || "")
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/gi, " ")
+        .trim();
     if (strip(latestContentRef.current)) return latestContentRef.current;
     if (strip(formData.content)) return formData.content || "";
     return latestContentRef.current || formData.content || "";
@@ -1095,71 +1098,72 @@ const StoryForm: React.FC<StoryFormProps> = ({
             </label>
             {((storyStructure.hasChapters && chapters.length > 0) ||
               (storyStructure.hasEpisodes && parts.length > 0)) && (
-            <div className="space-y-2 p-3 border border-gray-200 rounded-lg max-h-[300px] overflow-y-auto">
-              {(storyStructure.hasChapters ? chapters : parts)
-                .slice(0, 5)
-                .map((item, sliceIndex) => {
-                  // Find the actual index in the full array
-                  const actualIndex = storyStructure.hasChapters
-                    ? chapters.findIndex((ch) => ch.id === item.id)
-                    : parts.findIndex((p) => p.id === item.id);
+              <div className="space-y-2 p-3 border border-gray-200 rounded-lg max-h-[300px] overflow-y-auto">
+                {(storyStructure.hasChapters ? chapters : parts)
+                  .slice(0, 5)
+                  .map((item, sliceIndex) => {
+                    // Find the actual index in the full array
+                    const actualIndex = storyStructure.hasChapters
+                      ? chapters.findIndex((ch) => ch.id === item.id)
+                      : parts.findIndex((p) => p.id === item.id);
 
-                  return (
-                    <button
-                      type="button"
-                      key={item.id}
-                      onClick={() => {
-                        console.log("[storyForm] Chapter/Episode clicked:", {
-                          itemId: item.id,
-                          actualIndex,
-                          title: item.title,
-                          hasChapters: storyStructure.hasChapters,
-                        });
+                    return (
+                      <button
+                        type="button"
+                        key={item.id}
+                        onClick={() => {
+                          console.log("[storyForm] Chapter/Episode clicked:", {
+                            itemId: item.id,
+                            actualIndex,
+                            title: item.title,
+                            hasChapters: storyStructure.hasChapters,
+                          });
 
-                        if (storyStructure.hasChapters) {
-                          setSelectedChapterIndex(actualIndex);
-                        } else {
-                          setSelectedPartIndex(actualIndex);
-                        }
-                        setCurrentStep("writing");
-                      }}
-                      className="flex justify-between items-center bg-white hover:bg-gray-50 p-3 border border-gray-200 rounded-lg w-full transition-colors"
-                    >
-                      <div className="text-left">
-                        <p
-                          className={`text-primary-colour text-sm ${Magnetik_Medium.className}`}
-                        >
-                          {storyStructure.hasChapters
-                            ? `Chapter ${actualIndex + 1}`
-                            : `Episode ${actualIndex + 1}`}
-                        </p>
-                        <p className="max-w-[250px] text-gray-500 text-xs truncate">
-                          {item.title || "Untitled"}
-                        </p>
-                      </div>
-                      <ChevronRight size={20} className="text-gray-400" />
-                    </button>
-                  );
-                })}
-              {(storyStructure.hasChapters ? chapters.length : parts.length) >
-                5 && (
-                <Button
-                  variant="light"
-                  size="sm"
-                  onClick={() => setCurrentStep("writing")}
-                  className="py-2 w-full text-gray-600 hover:text-primary-colour text-xs"
-                >
-                  <span className={Magnetik_Regular.className}>
-                    +
-                    {(storyStructure.hasChapters
-                      ? chapters.length
-                      : parts.length) - 5}{" "}
-                    more {storyStructure.hasChapters ? "chapters" : "episodes"}{" "}
-                    - Click to view all
-                  </span>
-                </Button>
-              )}
-            </div>
+                          if (storyStructure.hasChapters) {
+                            setSelectedChapterIndex(actualIndex);
+                          } else {
+                            setSelectedPartIndex(actualIndex);
+                          }
+                          setCurrentStep("writing");
+                        }}
+                        className="flex justify-between items-center bg-white hover:bg-gray-50 p-3 border border-gray-200 rounded-lg w-full transition-colors"
+                      >
+                        <div className="text-left">
+                          <p
+                            className={`text-primary-colour text-sm ${Magnetik_Medium.className}`}
+                          >
+                            {storyStructure.hasChapters
+                              ? `Chapter ${actualIndex + 1}`
+                              : `Episode ${actualIndex + 1}`}
+                          </p>
+                          <p className="max-w-[250px] text-gray-500 text-xs truncate">
+                            {item.title || "Untitled"}
+                          </p>
+                        </div>
+                        <ChevronRight size={20} className="text-gray-400" />
+                      </button>
+                    );
+                  })}
+                {(storyStructure.hasChapters ? chapters.length : parts.length) >
+                  5 && (
+                  <Button
+                    variant="light"
+                    size="sm"
+                    onClick={() => setCurrentStep("writing")}
+                    className="py-2 w-full text-gray-600 hover:text-primary-colour text-xs"
+                  >
+                    <span className={Magnetik_Regular.className}>
+                      +
+                      {(storyStructure.hasChapters
+                        ? chapters.length
+                        : parts.length) - 5}{" "}
+                      more{" "}
+                      {storyStructure.hasChapters ? "chapters" : "episodes"} -
+                      Click to view all
+                    </span>
+                  </Button>
+                )}
+              </div>
             )}
             <Button
               variant="ghost"
@@ -1302,11 +1306,18 @@ const StoryForm: React.FC<StoryFormProps> = ({
         <p className={`text-primary-colour ${Magnetik_Bold.className}`}>
           Free Story vs. Only on Storytime
         </p>
-        <p className={`text-primary-shade-4 leading-relaxed ${Magnetik_Regular.className}`}>
-          <strong>Free Story:</strong> Accessible in full to all registered readers at no cost.
+        <p
+          className={`text-primary-shade-4 leading-relaxed ${Magnetik_Regular.className}`}
+        >
+          <strong>Free Story:</strong> Accessible in full to all registered
+          readers at no cost.
         </p>
-        <p className={`text-primary-shade-4 leading-relaxed ${Magnetik_Regular.className}`}>
-          <strong>Only on Storytime:</strong> Exclusive Premium story. Chapter 1 is a free preview; remaining chapters require Premium and are eligible for annual royalties under our exclusivity agreement.
+        <p
+          className={`text-primary-shade-4 leading-relaxed ${Magnetik_Regular.className}`}
+        >
+          <strong>Only on Storytime:</strong> Exclusive Premium story. Chapter 1
+          is a free preview; remaining chapters require Premium and are eligible
+          for annual royalties under our exclusivity agreement.
         </p>
       </div>
 
@@ -1314,7 +1325,10 @@ const StoryForm: React.FC<StoryFormProps> = ({
       <div className="space-y-4">
         {[
           { key: "goAnonymous", label: "Go anonymous" },
-          { key: "onlyOnStorytime", label: "Only on Storytime (Exclusive Premium)" },
+          {
+            key: "onlyOnStorytime",
+            label: "Only on Storytime (Exclusive Premium)",
+          },
           { key: "trigger", label: "18+ Content" },
           { key: "copyright", label: "Show copyright notice" },
         ].map(({ key, label }) => (
@@ -1884,7 +1898,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
             id="content"
             isInvalid={!!formErrors.content}
             errorMessage={formErrors.content || ""}
-            placeholder="Write your full story here. There is no word limit — write as much as your story needs."
+            placeholder="Write your full story here. There is no word limit - write as much as your story needs."
             value={formData.content || ""}
             onChange={(value) => {
               latestContentRef.current = value;
@@ -1894,13 +1908,15 @@ const StoryForm: React.FC<StoryFormProps> = ({
             isRichText={true}
           />
           <p className="text-gray-500 text-xs">
-            This is your story body — write the full narrative here. The blurb
+            This is your story body - write the full narrative here. The blurb
             you wrote earlier is just a short summary shown on the story card;
             your readers will see this content when they open the story.
           </p>
           {mode === "edit" && (
             <div className="space-y-2 pt-2 border-gray-200 border-t">
-              <p className={`text-xs text-gray-600 ${Magnetik_Medium.className}`}>
+              <p
+                className={`text-xs text-gray-600 ${Magnetik_Medium.className}`}
+              >
                 Want to split this story into chapters or episodes? Your current
                 content will be moved into the first chapter/episode.
               </p>
@@ -1909,7 +1925,9 @@ const StoryForm: React.FC<StoryFormProps> = ({
                   variant="bordered"
                   size="sm"
                   className="flex-1 border-complimentary-colour text-complimentary-colour"
-                  onPress={() => convertStandaloneToStructure("chapters", false)}
+                  onPress={() =>
+                    convertStandaloneToStructure("chapters", false)
+                  }
                 >
                   Convert to Chapters
                 </Button>
@@ -1917,7 +1935,9 @@ const StoryForm: React.FC<StoryFormProps> = ({
                   variant="bordered"
                   size="sm"
                   className="flex-1 border-complimentary-colour text-complimentary-colour"
-                  onPress={() => convertStandaloneToStructure("episodes", false)}
+                  onPress={() =>
+                    convertStandaloneToStructure("episodes", false)
+                  }
                 >
                   Convert to Episodes
                 </Button>
@@ -1969,7 +1989,7 @@ const StoryForm: React.FC<StoryFormProps> = ({
 
       const submitPublish = () => {
         if (isLoading) return;
-        // Use resolveCurrentContent() as authoritative source — it checks
+        // Use resolveCurrentContent() as authoritative source - it checks
         // latestContentRef (updated synchronously on blur) and formData.content.
         const currentContent = resolveCurrentContent();
 

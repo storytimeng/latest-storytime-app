@@ -7,7 +7,7 @@ import { PlayBillingPlans } from "@/components/premium/PlayBillingPlans";
 import { PremiumView } from "@/views";
 
 /**
- * /pricing — the route used by the Android tab bar.
+ * /pricing - the route used by the Android tab bar.
  *
  * On Android in Reader App mode, the Play Store does not allow in-app
  * pricing UI. We swap the body out for `AndroidPricingNotice` which
@@ -15,17 +15,17 @@ import { PremiumView } from "@/views";
  * is enabled), we render the full plan UI.
  *
  * The web build of this page (in `/app/pricing`) keeps the static SEO
- * metadata — this client component just takes over the body.
+ * metadata - this client component just takes over the body.
  */
 export default function PricingPageBody() {
   const { source, mode, ready, revealPassed } = useBillingMode();
 
   if (!ready) {
     return (
-      <div className="p-6 space-y-4">
-        <Skeleton className="w-full h-24 rounded-xl" />
-        <Skeleton className="w-full h-12 rounded-xl" />
-        <Skeleton className="w-full h-12 rounded-xl" />
+      <div className="space-y-4 p-6">
+        <Skeleton className="rounded-xl w-full h-24" />
+        <Skeleton className="rounded-xl w-full h-12" />
+        <Skeleton className="rounded-xl w-full h-12" />
       </div>
     );
   }
@@ -38,6 +38,6 @@ export default function PricingPageBody() {
     return <PlayBillingPlans />;
   }
 
-  // Android: Reader App mode — direct users to subscribe on the web.
+  // Android: Reader App mode - direct users to subscribe on the web.
   return <AndroidPricingNotice />;
 }

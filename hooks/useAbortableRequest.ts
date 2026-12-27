@@ -33,7 +33,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
 export interface AbortableRun<T> {
-  /** AbortSignal — pass to fetch-style APIs. */
+  /** AbortSignal - pass to fetch-style APIs. */
   signal: AbortSignal;
 }
 
@@ -65,10 +65,10 @@ export function useAbortableRequest(): UseAbortableRequestResult {
   }, []);
 
   const run = useCallback(
-    async <T,>(task: AbortableTask<T>): Promise<T | undefined> => {
+    async <T>(task: AbortableTask<T>): Promise<T | undefined> => {
       // Cancel any prior in-flight call before starting a new
       // one. Without this, two ticks of the progress interval
-      // could race each other — the second one would overwrite
+      // could race each other - the second one would overwrite
       // the first's optimistic SWR cache, and the slower one
       // would land last with stale data.
       abort();
@@ -89,7 +89,7 @@ export function useAbortableRequest(): UseAbortableRequestResult {
         }
         throw error;
       } finally {
-        // Only clear the ref if it's still ours — the unmount
+        // Only clear the ref if it's still ours - the unmount
         // path may have already nulled it.
         if (controllerRef.current === controller) {
           controllerRef.current = null;

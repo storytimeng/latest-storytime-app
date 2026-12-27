@@ -54,7 +54,7 @@ export function useOfflineContent(storyId: string) {
         );
       }
     } catch (error) {
-      // IndexedDB failure is not fatal — just continue without offline data.
+      // IndexedDB failure is not fatal - just continue without offline data.
       console.error("Failed to load offline data:", error);
     } finally {
       setIsLoaded(true);
@@ -69,7 +69,7 @@ export function useOfflineContent(storyId: string) {
    * True only when the device is offline AND the specific chapter/episode
    * being requested actually exists in local storage. A stale or partial
    * offline record for the story metadata (hasOfflineRecord) is NOT enough
-   * on its own to shadow the network fetch — that was the previous bug:
+   * on its own to shadow the network fetch - that was the previous bug:
    * any local record at all forced every chapter to resolve from offline
    * storage, even chapters that were never downloaded, silently blanking
    * the reader with zero network calls.
@@ -78,7 +78,7 @@ export function useOfflineContent(storyId: string) {
     (contentId: string | null | undefined) => {
       if (!contentId || !hasOfflineRecord) return false;
       // OfflineChapter/OfflineEpisode rows use a composite `id` of
-      // `${userId}_${chapterId}` — the raw ID we're matching against
+      // `${userId}_${chapterId}` - the raw ID we're matching against
       // (from the URL / navigation list) lives in chapterId/episodeId,
       // not `id`. Matching on `id` here always failed silently.
       return offlineContent.some(
@@ -97,7 +97,7 @@ export function useOfflineContent(storyId: string) {
       };
       await storiesStore.put(updated);
     } catch {
-      // Ignore — best-effort.
+      // Ignore - best-effort.
     }
   }, [userId, storyId, offlineStory]);
 

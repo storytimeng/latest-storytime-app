@@ -15,7 +15,7 @@ import { useOnlineStatus } from "@/src/hooks/useOnlineStatus";
  * - `preload()`-style keys that route through a registered fetcher.
  * - A safe no-op when the network is offline or the cache is warm.
  *
- * The `fetches` argument is `{ key, fetcher, payload? }` triples —
+ * The `fetches` argument is `{ key, fetcher, payload? }` triples -
  * `key` is the SWR key, `fetcher` is an async function that resolves
  * the data (the same one the destination view's SWR hook uses), and
  * `payload` is whatever you want to ship through the state cache
@@ -61,7 +61,7 @@ export function useStateCachePrefetch(specs: PrefetchSpec<any>[]) {
           // Best-effort. The destination view will retry on mount.
         });
     }
-    // We intentionally don't include `specs` in deps — we want the
+    // We intentionally don't include `specs` in deps - we want the
     // prefetch to fire exactly once per mount. Callers that need to
     // re-prefetch (e.g. on a search-term change) should mount a new
     // instance with a new key.
@@ -82,7 +82,7 @@ export function useRoutePrefetch(paths: string[]) {
       try {
         router.prefetch(path);
       } catch {
-        // Some Capacitor-internal paths don't have a real route —
+        // Some Capacitor-internal paths don't have a real route -
         // silently skip them.
       }
     }

@@ -11,11 +11,11 @@ import {
  * Fetches the backend's app-config and resolves it against the build-time
  * reveal date. Returns:
  *
- *   - `mode`     — the active mode (defaults to "reader" on any failure)
- *   - `ready`    — false on the first paint, true once SWR has settled
+ *   - `mode`     - the active mode (defaults to "reader" on any failure)
+ *   - `ready`    - false on the first paint, true once SWR has settled
  *                  (success OR error). Use this to show a skeleton.
- *   - `remote`   — the raw backend payload, for debugging
- *   - `mutate()` — re-fetch (useful for an admin "refresh" button or to
+ *   - `remote`   - the raw backend payload, for debugging
+ *   - `mutate()` - re-fetch (useful for an admin "refresh" button or to
  *                  call after a deep-link forces a recheck).
  *
  * The hook is deliberately "fail safe to reader": if the network is down,
@@ -37,7 +37,7 @@ export function useBillingMode(): ResolvedBilling & {
       return await getAppConfig();
     },
     {
-      refreshInterval: 5 * 60_000, // 5 min — pick up remote flips quickly
+      refreshInterval: 5 * 60_000, // 5 min - pick up remote flips quickly
       revalidateOnFocus: true,
       revalidateOnReconnect: true,
       dedupingInterval: 30_000,

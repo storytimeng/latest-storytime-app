@@ -3,7 +3,14 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import useSWR from "swr";
-import { ArrowLeft, CheckCircle2, Flag, Mail, Phone, Shield } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Flag,
+  Mail,
+  Phone,
+  Shield,
+} from "lucide-react";
 import { Button } from "@heroui/button";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { useUserStore } from "@/src/stores/useUserStore";
@@ -12,7 +19,11 @@ import { getApiBaseUrl } from "@/src/lib/apiBase";
 import { showToast } from "@/lib/showNotification";
 
 type CategoryOption = {
-  id: "content_report" | "youth_safety" | "privacy_data_request" | "account_support";
+  id:
+    | "content_report"
+    | "youth_safety"
+    | "privacy_data_request"
+    | "account_support";
   label: string;
   hint: string;
 };
@@ -127,7 +138,7 @@ function SupportFormInner() {
       setSubmittedId(payload?.reportId || "submitted");
       showToast({
         type: "success",
-        message: "Submitted — our team will review your request.",
+        message: "Submitted - our team will review your request.",
       });
     } catch (err: any) {
       showToast({
@@ -140,35 +151,42 @@ function SupportFormInner() {
   };
 
   return (
-    <div className="min-h-screen bg-accent-shade-1 pb-24">
-      <div className="mx-auto max-w-xl px-4 pt-5 space-y-5">
+    <div className="pb-24 min-h-screen bg-accent-shade-1">
+      <div className="space-y-5 mx-auto px-4 pt-5 max-w-xl">
         <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label="Go back"
             onClick={() => router.back()}
-            className="p-2 rounded-full hover:bg-black/5 text-primary-colour"
+            className="hover:bg-black/5 p-2 rounded-full text-primary-colour"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-2">
             <Flag className="w-5 h-5 text-complimentary-colour" />
-            <h1 className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}>
+            <h1
+              className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}
+            >
               Support, Safety &amp; Privacy Requests
             </h1>
           </div>
         </div>
 
         {submittedId ? (
-          <div className="rounded-2xl border border-emerald-200 bg-white p-6 text-center space-y-3">
-            <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-            <h2 className={`text-lg text-primary-colour ${Magnetik_Bold.className}`}>
+          <div className="space-y-3 bg-white p-6 border border-emerald-200 rounded-2xl text-center">
+            <CheckCircle2 className="mx-auto w-10 h-10 text-emerald-600" />
+            <h2
+              className={`text-lg text-primary-colour ${Magnetik_Bold.className}`}
+            >
               We&apos;ve received your report
             </h2>
-            <p className={`text-xs text-primary-shade-4 leading-relaxed ${Magnetik_Regular.className}`}>
-              Thank you for helping keep Storytime safe and welcoming. Our moderation and support team reviews reports promptly.
+            <p
+              className={`text-xs text-primary-shade-4 leading-relaxed ${Magnetik_Regular.className}`}
+            >
+              Thank you for helping keep Storytime safe and welcoming. Our
+              moderation and support team reviews reports promptly.
             </p>
-            <div className="pt-2 flex justify-center gap-3">
+            <div className="flex justify-center gap-3 pt-2">
               <Button
                 variant="bordered"
                 onPress={() => {
@@ -189,7 +207,7 @@ function SupportFormInner() {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-light-grey-2 bg-white p-5 space-y-4"
+            className="space-y-4 bg-white p-5 border border-light-grey-2 rounded-2xl"
           >
             <fieldset className="space-y-2">
               <legend
@@ -197,7 +215,7 @@ function SupportFormInner() {
               >
                 What can we help with?
               </legend>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="gap-2 grid grid-cols-1 sm:grid-cols-2">
                 {CATEGORIES.map((opt) => {
                   const active = category === opt.id;
                   return (
@@ -293,17 +311,19 @@ function SupportFormInner() {
         )}
 
         {/* Direct Contact Fallback */}
-        <div className="rounded-2xl border border-light-grey-2 bg-white/80 p-4 space-y-2 text-xs text-primary-shade-4">
+        <div className="space-y-2 bg-white/80 p-4 border border-light-grey-2 rounded-2xl text-primary-shade-4 text-xs">
           <div className="flex items-center gap-2 text-primary-colour">
             <Shield className="w-4 h-4 text-complimentary-colour" />
-            <span className={Magnetik_Bold.className}>Direct Support Contact</span>
+            <span className={Magnetik_Bold.className}>
+              Direct Support Contact
+            </span>
           </div>
           {supportContact?.email && (
             <p className="flex items-center gap-2">
               <Mail className="w-3.5 h-3.5" />
               <a
                 href={`mailto:${supportContact.email}`}
-                className="underline text-primary-colour"
+                className="text-primary-colour underline"
               >
                 {supportContact.email}
               </a>
@@ -323,7 +343,7 @@ function SupportFormInner() {
 
 export default function SupportPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-accent-shade-1 p-6" />}>
+    <Suspense fallback={<div className="p-6 min-h-screen bg-accent-shade-1" />}>
       <SupportFormInner />
     </Suspense>
   );

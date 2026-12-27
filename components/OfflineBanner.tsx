@@ -18,8 +18,8 @@ import React from "react";
  *   - Hidden entirely when the network is up and the queue is empty.
  *
  * Two states surface a banner:
- *   1. Offline (orange) — shows count of pending offline actions if any.
- *   2. Reconnecting / syncing (green) — until the queue drains.
+ *   1. Offline (orange) - shows count of pending offline actions if any.
+ *   2. Reconnecting / syncing (green) - until the queue drains.
  */
 export const OfflineBanner = React.memo(() => {
   const isOnline = useOnlineStatus();
@@ -50,7 +50,7 @@ export const OfflineBanner = React.memo(() => {
       role="status"
       aria-live="polite"
       // Outer wrapper: pass clicks through to the page below.
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-center px-2 pt-1"
+      className="top-0 z-[100] fixed inset-x-0 flex justify-center px-2 pt-1 pointer-events-none"
     >
       <div
         className={cn(
@@ -61,7 +61,7 @@ export const OfflineBanner = React.memo(() => {
         )}
       >
         <Icon
-          className={cn("h-3.5 w-3.5", isSyncing && "animate-spin")}
+          className={cn("w-3.5 h-3.5", isSyncing && "animate-spin")}
           aria-hidden
         />
         <span className="leading-none">{label}</span>

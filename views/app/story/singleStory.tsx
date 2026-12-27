@@ -217,7 +217,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
 
   // --- Offline fallback -----------------------------------------------
   // The network fetch can fail for reasons that have nothing to do with
-  // whether the device *itself* is online — the backend can be down,
+  // whether the device *itself* is online - the backend can be down,
   // slow, or unreachable while wifi still reports "connected". So we
   // never gate this on navigator.onLine; we simply check IndexedDB
   // whenever the network fetch has finished and produced nothing.
@@ -236,7 +236,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
     }
 
     if (fetchedStory) {
-      // Network succeeded — no need for the offline record this render.
+      // Network succeeded - no need for the offline record this render.
       setUsingOfflineFallback(false);
       setOfflineCheckDone(true);
       return;
@@ -852,7 +852,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
     }
   };
 
-  // Sync + downloaded-status check — skip entirely when we're already
+  // Sync + downloaded-status check - skip entirely when we're already
   // rendering from the offline fallback (there's nothing fresh to sync
   // against; the "server" here IS the offline copy).
   useEffect(() => {
@@ -904,7 +904,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
   ]);
 
   // When rendering from the offline fallback, everything we have IS
-  // downloaded — reflect that immediately instead of waiting on the
+  // downloaded - reflect that immediately instead of waiting on the
   // sync effect above (which we intentionally skip in this mode).
   useEffect(() => {
     if (usingOfflineFallback) setIsDownloaded(true);
@@ -1880,7 +1880,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                             e.stopPropagation();
                             handleSingleDownload(item, index);
                           }}
-                          title="Download failed — tap to retry"
+                          title="Download failed - tap to retry"
                           className="flex justify-center items-center bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-full w-8 h-8 text-red-500 transition-colors"
                         >
                           <AlertCircle size={16} />
@@ -2051,7 +2051,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           <div className="space-y-8">
             <div className="flex items-center gap-4 bg-white/5 mb-6 p-6 rounded-2xl">
               <div className="font-bold text-primary text-3xl sm:text-5xl">
-                {totalRatings > 0 ? starRating.toFixed(1) : "—"}
+                {totalRatings > 0 ? starRating.toFixed(1) : "-"}
               </div>
               <div className="space-y-2">
                 <p className="font-semibold text-primary/60 text-xs uppercase tracking-wide">

@@ -20,11 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (IS_ANDROID) return { title: "Storytime" };
   const { slug } = await params;
   const raw = decodeURIComponent(slug ?? "");
-  const label = raw
-    .replace(/-/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  const label = raw.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const url = `${APP_CONFIG.url}/category/${encodeURIComponent(raw)}`;
-  const description = `Explore ${label} stories on Storytime — read original African fiction, romance, sci-fi, and serialized stories.`;
+  const description = `Explore ${label} stories on Storytime - read original African fiction, romance, sci-fi, and serialized stories.`;
 
   return {
     title: `${label} Stories`,

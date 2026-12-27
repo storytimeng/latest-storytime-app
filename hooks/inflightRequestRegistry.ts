@@ -81,7 +81,7 @@ export function cancelPageInflight(pageId: PageId) {
 }
 
 /** Cancel every in-flight request across every page. Used
- *  sparingly — typically only on full app teardown. */
+ *  sparingly - typically only on full app teardown. */
 export function cancelAllInflight() {
   for (const pageId of Array.from(byPage.keys())) {
     cancelPageInflight(pageId);

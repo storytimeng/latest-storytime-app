@@ -4,7 +4,7 @@
  * Decision precedence (top wins, all errors fall through to "reader"):
  *
  *   1. If `IS_ANDROID` is false (web / PWA), the app is on the open web.
- *      Show the full in-app pricing UI — Google Play policy doesn't apply.
+ *      Show the full in-app pricing UI - Google Play policy doesn't apply.
  *
  *   2. If the SWR fetch from the backend succeeds and returns
  *      `{ force: true, mode: ... }`, use that mode verbatim.
@@ -15,7 +15,7 @@
  *
  *   4. On any network error, parse error, missing env var, or backend
  *      returning a malformed payload: stay in "reader". This is the
- *      security-safe default — the same posture a Reader App requires to
+ *      security-safe default - the same posture a Reader App requires to
  *      stay Play-Store-compliant.
  */
 import { isNativeAndroid } from "@/lib/platform";
@@ -94,7 +94,7 @@ export function resolveBillingMode(
     };
   }
 
-  // 4. Default — stay in Reader App mode.
+  // 4. Default - stay in Reader App mode.
   return {
     mode: "reader",
     source: "default-reader",

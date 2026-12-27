@@ -14,7 +14,7 @@
  *      pages in this app source data through SWR, so this re-fetches the
  *      current screen with no visible state change.
  *   2. If the mutation throws (network error etc.) fall back to a soft
- *      reload — `router.refresh()` for App Router data + a `window.location`
+ *      reload - `router.refresh()` for App Router data + a `window.location`
  *      reload as a last resort so the user always gets fresh content.
  *
  * Implementation notes:
@@ -44,7 +44,7 @@ export interface PullToRefreshWrapperProps {
 
 const RefreshingIndicator = () => (
   <div
-    className="flex items-center justify-center gap-2 py-2 text-sm font-medium text-default-600"
+    className="flex justify-center items-center gap-2 py-2 font-medium text-default-600 text-sm"
     role="status"
     aria-live="polite"
   >
@@ -76,7 +76,7 @@ export function PullToRefreshWrapper({ children }: PullToRefreshWrapperProps) {
       //    complements the SWR revalidation above.
       router.refresh();
     } catch (err) {
-      // SWR mutate itself doesn't throw on individual fetch failures —
+      // SWR mutate itself doesn't throw on individual fetch failures -
       // each fetcher resolves/rejects independently. So a true throw here
       // means something deeper is broken (e.g. SWR context unavailable).
       // Fall back to a hard reload so the user isn't stuck with stale UI.
@@ -97,7 +97,7 @@ export function PullToRefreshWrapper({ children }: PullToRefreshWrapperProps) {
       // isPullable default is false; enable it explicitly.
       isPullable
       // The lib's default 67px / 95px thresholds are good for our design
-      // — we don't override them.
+      // - we don't override them.
       refreshingContent={<RefreshingIndicator />}
       pullingContent={<RefreshingIndicator />}
       // `resistance` controls the perceived "weight" of the pull (1 = 1:1).

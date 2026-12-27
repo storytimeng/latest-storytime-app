@@ -32,7 +32,7 @@ interface NavigationBarProps {
 }
 
 /**
- * Pure Read-mode bottom bar — NO audio transport controls here.
+ * Pure Read-mode bottom bar - NO audio transport controls here.
  * Audio playback lives exclusively in StoryAudioBar (Listen mode).
  */
 export const NavigationBar = React.memo(
@@ -59,13 +59,13 @@ export const NavigationBar = React.memo(
       <nav
         aria-label="Reading navigation"
         className={cn(
-          "fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl backdrop-blur-md z-40 transition-transform duration-300 ease-in-out border-t shadow-lg",
+          "bottom-0 left-1/2 z-40 fixed shadow-lg backdrop-blur-md border-t w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl transition-transform -translate-x-1/2 duration-300 ease-in-out",
           themeStyle.headerClass,
           themeStyle.borderClass,
           isVisible ? "translate-y-0" : "translate-y-full pointer-events-none",
         )}
       >
-        <div className="flex items-center justify-between px-3 md:px-6 h-14 gap-1">
+        <div className="flex justify-between items-center gap-1 px-3 md:px-6 h-14">
           {/* Previous Chapter */}
           <button
             type="button"
@@ -75,9 +75,7 @@ export const NavigationBar = React.memo(
             className={cn(
               "flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs transition-colors",
               Magnetik_Medium.className,
-              hasPrev
-                ? "hover:bg-black/10"
-                : "opacity-30 cursor-not-allowed",
+              hasPrev ? "hover:bg-black/10" : "opacity-30 cursor-not-allowed",
             )}
           >
             <ChevronLeft className="w-4 h-4" />
@@ -92,7 +90,7 @@ export const NavigationBar = React.memo(
                 onClick={onOpenChapters}
                 aria-label="Open chapter list"
                 className={cn(
-                  "flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs hover:bg-black/10 transition-colors",
+                  "flex items-center gap-1.5 hover:bg-black/10 px-2.5 py-2 rounded-lg text-xs transition-colors",
                   Magnetik_Medium.className,
                 )}
               >
@@ -108,7 +106,7 @@ export const NavigationBar = React.memo(
                 type="button"
                 onClick={onToggleLike}
                 aria-label={isLiked ? "Unlike story" : "Like story"}
-                className="flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs hover:bg-black/10 transition-colors"
+                className="flex items-center gap-1 hover:bg-black/10 px-2.5 py-2 rounded-lg text-xs transition-colors"
               >
                 <Heart
                   className={cn(
@@ -125,7 +123,7 @@ export const NavigationBar = React.memo(
                 type="button"
                 onClick={onJumpToComments}
                 aria-label="Jump to comments"
-                className="flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs hover:bg-black/10 transition-colors"
+                className="flex items-center gap-1 hover:bg-black/10 px-2.5 py-2 rounded-lg text-xs transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span className="tabular-nums">{commentCount}</span>

@@ -99,7 +99,7 @@ export function useStoryContent({
   // ============================================================
   // Stage 2: network hooks.
   // The old code passed `!isUsingOfflineData` here, but that value
-  // is itself derived from the hook's *result* — a TDZ cycle. We
+  // is itself derived from the hook's *result* - a TDZ cycle. We
   // break it with a conservative "should we even try the network?"
   // flag that only depends on `isOnline` + offline availability.
   // On the first render it's identical to the old expression; on
@@ -169,7 +169,7 @@ export function useStoryContent({
 
   // True once we've actually tried the network for this specific
   // chapter/episode and it settled without giving us matching
-  // content — covers a dead/unreachable backend just as well as a
+  // content - covers a dead/unreachable backend just as well as a
   // real offline device, since neither navigator.onLine nor a
   // generic "isOnline" flag can be trusted to reflect whether
   // *our* server is reachable.
@@ -180,7 +180,7 @@ export function useStoryContent({
       (isEpisodeMode && !isEpisodeLoading && !networkHasCurrentContent));
 
   // Recomputed against the CURRENT selectedChapterId, not just the
-  // initial one from the URL — so switching chapters while offline
+  // initial one from the URL - so switching chapters while offline
   // correctly re-evaluates whether the new chapter is actually
   // available locally, instead of freezing the offline/online
   // decision at mount time.

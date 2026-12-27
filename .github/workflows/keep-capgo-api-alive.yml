@@ -26,5 +26,5 @@ jobs:
           if [ "$STATUS" = "200" ]; then
             echo "Render service is awake"
           else
-            echo "::warning::Render dashboard returned $STATUS — service may be cold-starting or down. Check https://dashboard.render.com"
+            echo "::warning::Render dashboard returned $STATUS - service may be cold-starting or down. Check https://dashboard.render.com"
           fi

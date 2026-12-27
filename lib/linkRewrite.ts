@@ -1,5 +1,5 @@
 /**
- * linkRewrite — Convert dynamic-route hrefs to static, query-param
+ * linkRewrite - Convert dynamic-route hrefs to static, query-param
  * versions when running in the Capacitor (Android) build.
  *
  * The motivation is well documented in the accompanying Medium article
@@ -66,7 +66,7 @@ const REWRITES: Array<{
     },
   },
   {
-    // /category/<slug>  — already a static route with generateStaticParams,
+    // /category/<slug>  - already a static route with generateStaticParams,
     // but we still want the static, query-param version on Android so
     // unknown slugs don't 404.
     pattern: /^\/category\/([^/?#]+)(\?.*)?(#.*)?$/,

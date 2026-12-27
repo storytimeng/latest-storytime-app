@@ -7,7 +7,7 @@
  * via `useDataStateCache` and the SWR `fallbackData` option.
  *
  * Centralising them here makes it impossible for the preloader and
- * the view to disagree on the key — a divergence that previously
+ * the view to disagree on the key - a divergence that previously
  * caused the preloader to warm one key and the view to read another,
  * silently regressing the "instant render" path back to a spinner.
  */

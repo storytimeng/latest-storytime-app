@@ -7,7 +7,7 @@
  *
  * One important caveat: the backend wraps every controller response in a
  * generic envelope (`{ statusType, statusCode, message, data, ... }`).
- * The generated SDK does NOT unwrap this — it trusts the server to
+ * The generated SDK does NOT unwrap this - it trusts the server to
  * return the DTO directly. So we call the SDK function, and if we get
  * the envelope back, we unwrap the inner `data` field. This is
  * deliberately forgiving: if a future refactor removes the envelope,

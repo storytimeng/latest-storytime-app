@@ -210,7 +210,7 @@ export function useOfflineStories() {
             };
             await episodesStore.put(episode);
           } else {
-            // "chapters" AND "single" both live in chaptersStore — but
+            // "chapters" AND "single" both live in chaptersStore - but
             // ALWAYS respect item.number, never hardcode it.
             const chapter: OfflineChapter = {
               id: `${userId}_${item.id}`,

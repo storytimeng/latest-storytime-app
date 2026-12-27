@@ -137,9 +137,9 @@ export const StoryAudioBar = React.memo(
           isVisible ? "translate-y-0" : "translate-y-full pointer-events-none"
         }`}
       >
-        <div className="px-4 pt-3 pb-4 space-y-2.5">
+        <div className="space-y-2.5 px-4 pt-3 pb-4">
           {/* Status line */}
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex justify-center items-center gap-2">
             <Headphones className="w-4 h-4 text-complimentary-colour" />
             <span
               className={`text-xs text-primary-shade-4 ${Magnetik_Medium.className}`}
@@ -149,25 +149,25 @@ export const StoryAudioBar = React.memo(
                 : "Natural voice narration"}
             </span>
             {isLoading && (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-primary-shade-4" />
+              <Loader2 className="w-3.5 h-3.5 text-primary-shade-4 animate-spin" />
             )}
           </div>
 
           {/* Device TTS fallback banner when generated audio isn't available */}
           {(serverAudioUnavailable || (error && !usingDeviceTtsFallback)) && (
-            <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
+            <div className="flex justify-between items-center gap-2 bg-amber-50 px-3 py-2 border border-amber-200 rounded-lg text-amber-900 text-xs">
               <div className="flex items-center gap-1.5 min-w-0">
                 <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                 <span className="truncate">
                   {error ||
-                    "Generated narration isn't ready yet — you can use your device's built-in TTS."}
+                    "Generated narration isn't ready yet - you can use your device's built-in TTS."}
                 </span>
               </div>
               {onUseDeviceTts && !usingDeviceTtsFallback && (
                 <button
                   type="button"
                   onClick={onUseDeviceTts}
-                  className="shrink-0 rounded-md bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 text-[11px] font-semibold transition-colors"
+                  className="bg-amber-600 hover:bg-amber-700 px-2.5 py-1 rounded-md font-semibold text-[11px] text-white transition-colors shrink-0"
                 >
                   Use Device TTS
                 </button>
@@ -176,11 +176,11 @@ export const StoryAudioBar = React.memo(
           )}
 
           {usingDeviceTtsFallback && onSwitchBackToNatural && (
-            <div className="flex items-center justify-center">
+            <div className="flex justify-center items-center">
               <button
                 type="button"
                 onClick={onSwitchBackToNatural}
-                className="text-[11px] text-complimentary-colour underline hover:opacity-80"
+                className="hover:opacity-80 text-[11px] text-complimentary-colour underline"
               >
                 Retry natural voice narration
               </button>
@@ -188,18 +188,18 @@ export const StoryAudioBar = React.memo(
           )}
 
           {/* Audio transport: Back 15s · Play/Pause · Forward 15s */}
-          <div className="flex items-center justify-center gap-6">
+          <div className="flex justify-center items-center gap-6">
             <Button
               isIconOnly
               variant="light"
               aria-label="Back 15 seconds"
               onPress={handleSkipBack15}
               isDisabled={isLoading || store.elapsedSeconds <= 0}
-              className="text-primary-colour hover:bg-black/5 w-12 h-12"
+              className="hover:bg-black/5 w-12 h-12 text-primary-colour"
             >
               <div className="flex flex-col items-center leading-none">
                 <RotateCcw className="w-5 h-5" />
-                <span className="text-[9px] font-semibold mt-0.5">-15s</span>
+                <span className="mt-0.5 font-semibold text-[9px]">-15s</span>
               </div>
             </Button>
 
@@ -220,9 +220,9 @@ export const StoryAudioBar = React.memo(
               isDisabled={isLoading}
             >
               {store.isPlaying && !store.isPaused ? (
-                <Pause className="w-6 h-6 fill-current" />
+                <Pause className="fill-current w-6 h-6" />
               ) : (
-                <Play className="w-6 h-6 fill-current ml-0.5" />
+                <Play className="fill-current ml-0.5 w-6 h-6" />
               )}
             </Button>
 
@@ -232,11 +232,11 @@ export const StoryAudioBar = React.memo(
               aria-label="Forward 15 seconds"
               onPress={handleSkipForward15}
               isDisabled={isLoading || !store.estimatedDurationSeconds}
-              className="text-primary-colour hover:bg-black/5 w-12 h-12"
+              className="hover:bg-black/5 w-12 h-12 text-primary-colour"
             >
               <div className="flex flex-col items-center leading-none">
                 <RotateCw className="w-5 h-5" />
-                <span className="text-[9px] font-semibold mt-0.5">+15s</span>
+                <span className="mt-0.5 font-semibold text-[9px]">+15s</span>
               </div>
             </Button>
           </div>
@@ -270,7 +270,7 @@ export const StoryAudioBar = React.memo(
             </span>
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex justify-between items-center">
             <div className="flex items-center gap-1">
               <PremiumGate
                 feature="playbackSpeedControl"
@@ -290,7 +290,7 @@ export const StoryAudioBar = React.memo(
                       {store.playbackRate}x
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="p-2 flex-row gap-1">
+                  <PopoverContent className="flex-row gap-1 p-2">
                     {PLAYBACK_RATES.map((rate) => (
                       <Button
                         key={rate}
@@ -327,7 +327,7 @@ export const StoryAudioBar = React.memo(
                     {selectedVoice?.name ?? "Voice"}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="p-2 flex flex-col gap-1 min-w-[10rem]">
+                <PopoverContent className="flex flex-col gap-1 p-2 min-w-[10rem]">
                   {voices.map((voice) => (
                     <Button
                       key={voice.id}
@@ -345,7 +345,7 @@ export const StoryAudioBar = React.memo(
                       onPress={() => handleVoiceSelect(voice.id)}
                     >
                       {voice.name}
-                      <span className="ml-auto text-[10px] opacity-70">
+                      <span className="opacity-70 ml-auto text-[10px]">
                         {voice.locale}
                       </span>
                     </Button>
@@ -354,7 +354,7 @@ export const StoryAudioBar = React.memo(
               </Popover>
             </div>
 
-            <div className="flex-1 text-center px-2 flex items-center justify-center gap-1 min-w-0">
+            <div className="flex flex-1 justify-center items-center gap-1 px-2 min-w-0 text-center">
               {hasChapterNav && currentIndex !== undefined ? (
                 <>
                   <button
@@ -362,7 +362,7 @@ export const StoryAudioBar = React.memo(
                     aria-label={`Previous ${partLabel.toLowerCase()}`}
                     disabled={currentIndex === 0}
                     onClick={onPreviousChapter}
-                    className="flex items-center gap-0.5 px-1.5 py-1 rounded text-[11px] text-primary-shade-4 hover:text-primary-colour disabled:opacity-30"
+                    className="flex items-center gap-0.5 disabled:opacity-30 px-1.5 py-1 rounded text-[11px] text-primary-shade-4 hover:text-primary-colour"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Prev</span>
@@ -377,7 +377,7 @@ export const StoryAudioBar = React.memo(
                     aria-label={`Next ${partLabel.toLowerCase()}`}
                     disabled={currentIndex >= totalChapters - 1}
                     onClick={onNextChapter}
-                    className="flex items-center gap-0.5 px-1.5 py-1 rounded text-[11px] text-primary-shade-4 hover:text-primary-colour disabled:opacity-30"
+                    className="flex items-center gap-0.5 disabled:opacity-30 px-1.5 py-1 rounded text-[11px] text-primary-shade-4 hover:text-primary-colour"
                   >
                     <span className="hidden sm:inline">Next</span>
                     <ChevronRight className="w-3.5 h-3.5" />

@@ -31,9 +31,7 @@ const parseCertificate = (cert: any) => {
     name:
       numeric > 0
         ? `${numeric.toLocaleString()} ${numeric === 1 ? "Story" : "Stories"} Written`
-        : cleanId
-            .replace(/_/g, " ")
-            .replace(/\b\w/g, (l) => l.toUpperCase()),
+        : cleanId.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
   };
 };
 
@@ -77,7 +75,7 @@ const CertificateCard = ({
             className="object-cover"
           />
         ) : (
-          <div className="flex flex-col items-center justify-center gap-1 p-3 text-center">
+          <div className="flex flex-col justify-center items-center gap-1 p-3 text-center">
             {isLocked ? (
               <Lock size={20} className="text-primary-shade-3" />
             ) : (
@@ -86,7 +84,7 @@ const CertificateCard = ({
             <span
               className={`text-lg text-primary-colour ${Magnetik_Bold.className}`}
             >
-              {certificate.count || "—"}
+              {certificate.count || "-"}
             </span>
           </div>
         )}
@@ -115,9 +113,7 @@ export const CertificateModal = () => {
   const [selectedCertificate, setSelectedCertificate] = useState<any>(null);
 
   const earnedCertificates = Array.from(
-    new Map(
-      certificates.map(parseCertificate).map((c) => [c.id, c]),
-    ).values(),
+    new Map(certificates.map(parseCertificate).map((c) => [c.id, c])).values(),
   );
 
   const earnedCounts = new Set(
@@ -134,9 +130,9 @@ export const CertificateModal = () => {
           <h2 className={`text-xl ${Magnetik_Bold.className}`}>Certificates</h2>
         </ModalHeader>
         <ModalBody className="pb-6">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="gap-3 grid grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="aspect-[3/2] rounded-xl" />
+              <Skeleton key={i} className="rounded-xl aspect-[3/2]" />
             ))}
           </div>
         </ModalBody>
@@ -155,7 +151,7 @@ export const CertificateModal = () => {
 
     return (
       <>
-        <ModalHeader className="flex items-center gap-2 pb-3 border-b border-light-grey-2">
+        <ModalHeader className="flex items-center gap-2 pb-3 border-light-grey-2 border-b">
           <Button
             isIconOnly
             variant="light"
@@ -171,8 +167,8 @@ export const CertificateModal = () => {
             {selectedCertificate.name}
           </h2>
         </ModalHeader>
-        <ModalBody className="py-5 overflow-y-auto max-h-[68vh] space-y-5">
-          <div className="relative rounded-xl border border-light-grey-2 bg-[#FFF8F0] overflow-hidden aspect-[3/2] flex items-center justify-center shadow-sm">
+        <ModalBody className="space-y-5 py-5 max-h-[68vh] overflow-y-auto">
+          <div className="relative flex justify-center items-center bg-[#FFF8F0] shadow-sm border border-light-grey-2 rounded-xl aspect-[3/2] overflow-hidden">
             {selectedCertificate.imageUrl ? (
               <Image
                 src={selectedCertificate.imageUrl}
@@ -199,7 +195,7 @@ export const CertificateModal = () => {
           </div>
 
           {issuedDate && (
-            <div className="bg-white border border-light-grey-2 rounded-xl px-4 py-3 text-center">
+            <div className="bg-white px-4 py-3 border border-light-grey-2 rounded-xl text-center">
               <p
                 className={`text-sm text-primary-colour ${Magnetik_Medium.className}`}
               >
@@ -239,10 +235,12 @@ export const CertificateModal = () => {
 
   return (
     <>
-      <ModalHeader className="flex flex-col gap-0.5 border-b border-light-grey-2 pb-3">
+      <ModalHeader className="flex flex-col gap-0.5 pb-3 border-light-grey-2 border-b">
         <div className="flex items-center gap-2">
           <Award className="w-5 h-5 text-complimentary-colour" />
-          <h2 className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}>
+          <h2
+            className={`text-xl text-primary-colour ${Magnetik_Bold.className}`}
+          >
             Certificates
           </h2>
         </div>
@@ -252,7 +250,7 @@ export const CertificateModal = () => {
           {earnedCertificates.length} of {CERTIFICATE_MILESTONES.length} earned
         </p>
       </ModalHeader>
-      <ModalBody className="py-4 overflow-y-auto max-h-[68vh] space-y-6">
+      <ModalBody className="space-y-6 py-4 max-h-[68vh] overflow-y-auto">
         {earnedCertificates.length > 0 ? (
           <div>
             <h3
@@ -260,7 +258,7 @@ export const CertificateModal = () => {
             >
               Earned
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="gap-3 grid grid-cols-2 sm:grid-cols-3">
               {earnedCertificates.map((cert: any) => (
                 <CertificateCard
                   key={cert.id}
@@ -271,11 +269,15 @@ export const CertificateModal = () => {
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-light-grey-2 bg-white/60 p-6 text-center">
-            <p className={`text-sm text-primary-colour ${Magnetik_Medium.className}`}>
+          <div className="bg-white/60 p-6 border border-light-grey-2 border-dashed rounded-2xl text-center">
+            <p
+              className={`text-sm text-primary-colour ${Magnetik_Medium.className}`}
+            >
               No certificates earned yet
             </p>
-            <p className={`text-xs text-primary-shade-4 mt-1 ${Magnetik_Regular.className}`}>
+            <p
+              className={`text-xs text-primary-shade-4 mt-1 ${Magnetik_Regular.className}`}
+            >
               Publish your first story to earn your first author certificate.
             </p>
           </div>
@@ -288,7 +290,7 @@ export const CertificateModal = () => {
             >
               Upcoming Milestones <Lock size={12} />
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="gap-3 grid grid-cols-2 sm:grid-cols-3">
               {upcomingCertificates.map((cert) => (
                 <CertificateCard key={cert.id} certificate={cert} isLocked />
               ))}

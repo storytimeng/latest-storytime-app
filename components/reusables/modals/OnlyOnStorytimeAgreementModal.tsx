@@ -93,17 +93,22 @@ export const OnlyOnStorytimeAgreementModal: React.FC<
         <ModalHeader className="flex items-center gap-2 pr-10">
           <Crown className="w-5 h-5 text-complimentary-colour shrink-0" />
           <div>
-            <h2 className={`text-base text-primary-colour ${Magnetik_Bold.className}`}>
-              Only on Storytime — Exclusivity Agreement
+            <h2
+              className={`text-base text-primary-colour ${Magnetik_Bold.className}`}
+            >
+              Only on Storytime - Exclusivity Agreement
             </h2>
-            <p className={`text-[11px] text-primary-shade-4 ${Magnetik_Regular.className}`}>
-              Version {ONLY_ON_STORYTIME_AGREEMENT_VERSION} · First chapter stays free as a preview
+            <p
+              className={`text-[11px] text-primary-shade-4 ${Magnetik_Regular.className}`}
+            >
+              Version {ONLY_ON_STORYTIME_AGREEMENT_VERSION} · First chapter
+              stays free as a preview
             </p>
           </div>
         </ModalHeader>
 
-        <ModalBody className="py-4 space-y-3">
-          <div className="rounded-xl bg-[#FFF4E6] border border-[#F3D9B5] p-3 text-xs text-[#5A3528] leading-relaxed">
+        <ModalBody className="space-y-3 py-4">
+          <div className="bg-[#FFF4E6] p-3 border border-[#F3D9B5] rounded-xl text-[#5A3528] text-xs leading-relaxed">
             <strong>Only on Storytime</strong> stories are placed in our{" "}
             <strong>Premium</strong> catalog. Readers get Chapter/Episode 1 as a
             free preview; subsequent chapters require a Premium subscription.
@@ -113,9 +118,11 @@ export const OnlyOnStorytimeAgreementModal: React.FC<
             {CLAUSES.map((clause) => (
               <div
                 key={clause.title}
-                className="rounded-xl bg-white border border-light-grey-2 p-3"
+                className="bg-white p-3 border border-light-grey-2 rounded-xl"
               >
-                <p className={`text-xs text-primary-colour ${Magnetik_Bold.className}`}>
+                <p
+                  className={`text-xs text-primary-colour ${Magnetik_Bold.className}`}
+                >
                   {clause.title}
                 </p>
                 <p
@@ -142,8 +149,12 @@ export const OnlyOnStorytimeAgreementModal: React.FC<
               >
                 {checked && <Check className="w-3.5 h-3.5" />}
               </button>
-              <span className={`text-xs text-primary-colour leading-snug ${Magnetik_Medium.className}`}>
-                I confirm this story is original, not published exclusively elsewhere, and I accept the Only on Storytime agreement (v{ONLY_ON_STORYTIME_AGREEMENT_VERSION}).
+              <span
+                className={`text-xs text-primary-colour leading-snug ${Magnetik_Medium.className}`}
+              >
+                I confirm this story is original, not published exclusively
+                elsewhere, and I accept the Only on Storytime agreement (v
+                {ONLY_ON_STORYTIME_AGREEMENT_VERSION}).
               </span>
             </label>
           )}
