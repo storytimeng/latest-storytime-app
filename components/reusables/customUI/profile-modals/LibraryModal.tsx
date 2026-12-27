@@ -7,7 +7,7 @@ import { storiesControllerGetMyLibrary } from "@/src/client/sdk.gen";
 import useSWR from "swr";
 import { Skeleton } from "@heroui/skeleton";
 import { Link } from "@/components/AppLink";
-import { Eye } from "lucide-react";
+import { Eye, BookOpen } from "lucide-react";
 
 export const LibraryModal = () => {
   const { data, isLoading, error } = useSWR(
@@ -80,7 +80,7 @@ export const LibraryModal = () => {
               <Link key={story.id} href={`/story/${story.id}`}>
                 <div className="flex items-center gap-3 p-3 bg-accent-shade-1 rounded-lg hover:bg-accent-shade-2 transition-colors cursor-pointer">
                   <div className="w-12 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded flex items-center justify-center flex-shrink-0">
-                    <span className="text-white text-xs">📚</span>
+                    <BookOpen className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3

@@ -2,7 +2,20 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Trash2, CheckCheck } from "lucide-react";
+import {
+  ChevronRight,
+  Trash2,
+  CheckCheck,
+  Trophy,
+  GraduationCap,
+  Heart,
+  MessageCircle,
+  Handshake,
+  Clock,
+  PenTool,
+  Megaphone,
+  Bell,
+} from "lucide-react";
 import {
   Modal,
   ModalContent,
@@ -70,25 +83,24 @@ const NotificationView = () => {
   const getIconForType = (type: string) => {
     switch (type) {
       case "achievement":
-        return "🏆";
+        return <Trophy className="w-4 h-4 text-amber-500" aria-hidden="true" />;
       case "milestone":
-        return "🎓";
+        return <GraduationCap className="w-4 h-4 text-complimentary-colour" aria-hidden="true" />;
       case "story_like":
-        return "❤️";
+        return <Heart className="w-4 h-4 text-red-500" aria-hidden="true" />;
       case "story_comment":
-        return "💬";
+        return <MessageCircle className="w-4 h-4 text-sky-600" aria-hidden="true" />;
       case "story_collaboration":
-        return "🤝";
+        return <Handshake className="w-4 h-4 text-emerald-600" aria-hidden="true" />;
       case "reminder_read":
-        return "⏰";
+        return <Clock className="w-4 h-4 text-complimentary-colour" aria-hidden="true" />;
       case "reminder_write":
-        return "✍️";
+        return <PenTool className="w-4 h-4 text-primary-colour" aria-hidden="true" />;
       case "admin_message":
-        return "📢";
       case "system":
-        return "📢";
+        return <Megaphone className="w-4 h-4 text-complimentary-colour" aria-hidden="true" />;
       default:
-        return "🔔";
+        return <Bell className="w-4 h-4 text-primary-shade-4" aria-hidden="true" />;
     }
   };
 
@@ -173,7 +185,7 @@ const NotificationView = () => {
               <div className="flex items-start gap-3">
                 {/* Logo Icon */}
                 <div className="flex-shrink-0 mt-0.5">
-                  <div className="relative w-6 h-6 flex items-center justify-center text-lg">
+                  <div className="relative w-8 h-8 rounded-full bg-complimentary-colour/10 flex items-center justify-center">
                     {getIconForType(notification.type)}
                   </div>
                 </div>

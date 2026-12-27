@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ModalHeader, ModalBody } from "@heroui/modal";
+import { FileEdit } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { useUserStories } from "@/src/hooks/useUserStories";
@@ -88,7 +89,7 @@ export const DraftsModal = () => {
                 className="flex items-center gap-3 p-3 rounded-lg bg-accent-shade-1 hover:bg-accent-shade-2 transition-colors"
               >
                 <div className="flex items-center justify-center w-12 h-16 rounded bg-grey-3">
-                  <span className="text-xs text-white">📝</span>
+                  <FileEdit className="w-5 h-5 text-white" aria-hidden="true" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3

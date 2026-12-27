@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Button } from "@heroui/button";
+import { Pencil, Trash2 } from "lucide-react";
 import { Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { cn } from "@/lib/utils";
 import { StoryCoverImage } from "./StoryCoverImage";
@@ -88,18 +89,20 @@ const PenStoryCard: React.FC<PenStoryCardProps> = ({
               size="sm"
               variant="solid"
               className="w-6 h-6 text-white bg-orange-500 hover:bg-orange-600 min-w-6"
+              aria-label="Edit story"
               onClick={handleEdit}
             >
-              ✏️
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
             </Button>
             <Button
               isIconOnly
               size="sm"
               variant="solid"
               className="w-6 h-6 text-white bg-red-500 hover:bg-red-600 min-w-6"
+              aria-label="Delete story"
               onClick={handleDelete}
             >
-              🗑️
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -129,9 +132,10 @@ const PenStoryCard: React.FC<PenStoryCardProps> = ({
               size="sm"
               variant="ghost"
               className="w-6 h-6 text-orange-500 hover:bg-orange-50 min-w-6"
+              aria-label="Edit story"
               onClick={handleEdit}
             >
-              ✏️
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
             </Button>
           </div>
 
@@ -146,9 +150,10 @@ const PenStoryCard: React.FC<PenStoryCardProps> = ({
               size="sm"
               variant="ghost"
               className="w-6 h-6 text-red-500 hover:bg-red-50 min-w-6"
+              aria-label="Delete story"
               onClick={handleDelete}
             >
-              🗑️
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             </Button>
           </div>
         </div>

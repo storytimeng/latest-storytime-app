@@ -111,7 +111,7 @@ const LibraryView = () => {
       <div className="px-4 pt-4">
         <div className="flex items-center justify-between">
           <PageHeader
-            title="📚 Library"
+            title="Library"
             showBackButton
             backLink="/home"
             titleClassName={`text-xl text-primary-colour ${Magnetik_Bold.className}`}
@@ -122,7 +122,7 @@ const LibraryView = () => {
               className={`bg-primary-shade-6 text-universal-white px-6 py-2 rounded-full ${Magnetik_Medium.className}`}
               size="sm"
             >
-              ✏️ Pen
+              Write
             </Button>
           </Link>
         </div>

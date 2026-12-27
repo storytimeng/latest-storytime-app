@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ModalHeader, ModalBody } from "@heroui/modal";
+import { Download } from "lucide-react";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 
 export const DownloadsModal = () => {
@@ -14,7 +15,7 @@ export const DownloadsModal = () => {
         <div className="space-y-3">
           <div className="flex items-center gap-3 p-3 bg-accent-shade-1 rounded-lg">
             <div className="w-12 h-16 bg-blue-500 rounded flex items-center justify-center">
-              <span className="text-white text-xs">⬇️</span>
+              <Download className="w-5 h-5 text-white" aria-hidden="true" />
             </div>
             <div className="flex-1">
               <h3 className={`text-sm ${Magnetik_Medium.className}`}>

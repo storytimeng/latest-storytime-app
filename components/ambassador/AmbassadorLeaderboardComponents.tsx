@@ -3,7 +3,7 @@
 import { Link } from "@/components/AppLink";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarDays } from "lucide-react";
+import { ArrowLeft, CalendarDays, Award } from "lucide-react";
 import { cn } from "@/lib";
 import {
   Magnetik_Bold,
@@ -235,7 +235,7 @@ export function LeaderboardEmptyState() {
     <div className="mx-4 rounded-2xl bg-white border border-grey-5 shadow-sm px-6 py-10 text-center space-y-4">
       <div className="mx-auto w-28 h-28 rounded-full bg-accent-shade-1 flex items-center justify-center">
         <div className="w-16 h-16 rounded-full bg-complimentary-colour/15 flex items-center justify-center">
-          <span className="text-3xl">🏅</span>
+          <Award className="w-8 h-8 text-complimentary-colour" aria-hidden="true" />
         </div>
       </div>
       <div className="space-y-2">

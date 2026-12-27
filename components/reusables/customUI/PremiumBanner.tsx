@@ -3,6 +3,7 @@
 import React from "react";
 import { Link } from "@/components/AppLink";
 import { Card } from "@heroui/card";
+import { Crown } from "lucide-react";
 import { Magnetik_Regular, Magnetik_Bold } from "@/lib/font";
 import { usePremiumFeatures } from "@/src/hooks/usePremiumFeatures";
 
@@ -10,6 +11,7 @@ interface PremiumBannerProps {
   title?: string;
   subtitle?: string;
   emoji?: string;
+  icon?: React.ReactNode;
   className?: string;
   link?: string;
 }
@@ -17,7 +19,7 @@ interface PremiumBannerProps {
 const PremiumBanner: React.FC<PremiumBannerProps> = ({
   title = "Go premium",
   subtitle = "To enjoy full benefit on Storytime",
-  emoji = "🚀",
+  icon,
   className = "",
   link = "/premium",
 }) => {
@@ -39,7 +41,7 @@ const PremiumBanner: React.FC<PremiumBannerProps> = ({
     <Link href={link} className={`block mb-4 ${className}`}>
       <div className="bg-[#FFEBD0] rounded-lg shadow-xl transition-opacity hover:opacity-95">
         <Card className="bg-[#FFEBD0] border-none p-4 relative overflow-hidden rounded-lg cursor-pointer">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
                 <p
@@ -54,7 +56,14 @@ const PremiumBanner: React.FC<PremiumBannerProps> = ({
                 {title}
               </span>
             </div>
-            <div className="text-4xl">{emoji}</div>
+            <div className="w-10 h-10 rounded-full bg-[#F8951D]/15 flex items-center justify-center shrink-0">
+              {icon ?? (
+                <Crown
+                  className="w-5 h-5 text-[#F8951D] fill-[#F8951D]"
+                  aria-hidden="true"
+                />
+              )}
+            </div>
           </div>
         </Card>
       </div>

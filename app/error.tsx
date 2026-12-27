@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@heroui/button";
-import { WifiOff, RefreshCw, Home } from "lucide-react";
+import { WifiOff, RefreshCw, Home, AlertTriangle } from "lucide-react";
 import { Magnetik_Bold, Magnetik_Medium } from "@/lib/font";
 
 export default function Error({
@@ -37,7 +37,7 @@ export default function Error({
             </div>
           ) : (
             <div className="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center">
-              <span className="text-4xl">⚠️</span>
+              <AlertTriangle size={40} className="text-red-500" aria-hidden="true" />
             </div>
           )}
         </div>

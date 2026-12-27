@@ -3,6 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { ModalHeader, ModalBody } from "@heroui/modal";
 import { Button } from "@heroui/button";
+import {
+  Smartphone,
+  CheckCircle2,
+  Package,
+  AlertTriangle,
+  XCircle,
+} from "lucide-react";
 import { Magnetik_Bold, Magnetik_Regular } from "@/lib/font";
 import { showToast } from "@/lib/showNotification";
 
@@ -94,7 +101,7 @@ export const CheckUpdateModal: React.FC = () => {
     } catch {
       showToast({
         type: "error",
-        message: "❌ Download failed. Please try again.",
+        message: "Download failed. Please try again.",
         duration: 3000,
       });
       setDownloading(false);
@@ -121,7 +128,9 @@ export const CheckUpdateModal: React.FC = () => {
 
           {updateInfo.kind === "not-native" && (
             <div className="flex flex-col items-center gap-3">
-              <span className="text-5xl">📱</span>
+              <div className="w-16 h-16 rounded-full bg-complimentary-colour/15 flex items-center justify-center">
+                <Smartphone className="w-8 h-8 text-complimentary-colour" aria-hidden="true" />
+              </div>
               <p className={`text-grey-3 ${Magnetik_Regular.className}`}>
                 {updateInfo.message}
               </p>
@@ -130,7 +139,9 @@ export const CheckUpdateModal: React.FC = () => {
 
           {updateInfo.kind === "up-to-date" && (
             <div className="flex flex-col items-center gap-3">
-              <span className="text-5xl">✅</span>
+              <div className="w-16 h-16 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                <CheckCircle2 className="w-8 h-8 text-emerald-600" aria-hidden="true" />
+              </div>
               <p
                 className={`text-lg ${Magnetik_Bold.className} text-primary-colour`}
               >
@@ -153,7 +164,9 @@ export const CheckUpdateModal: React.FC = () => {
 
           {updateInfo.kind === "available" && (
             <div className="flex flex-col items-center gap-3">
-              <span className="text-5xl">📦</span>
+              <div className="w-16 h-16 rounded-full bg-complimentary-colour/15 flex items-center justify-center">
+                <Package className="w-8 h-8 text-complimentary-colour" aria-hidden="true" />
+              </div>
               <p
                 className={`text-lg ${Magnetik_Bold.className} text-primary-colour`}
               >
@@ -191,7 +204,9 @@ export const CheckUpdateModal: React.FC = () => {
 
           {updateInfo.kind === "blocked" && (
             <div className="flex flex-col items-center gap-3">
-              <span className="text-5xl">🚧</span>
+              <div className="w-16 h-16 rounded-full bg-amber-500/15 flex items-center justify-center">
+                <AlertTriangle className="w-8 h-8 text-amber-600" aria-hidden="true" />
+              </div>
               <p
                 className={`text-lg ${Magnetik_Bold.className} text-primary-colour`}
               >
@@ -214,7 +229,9 @@ export const CheckUpdateModal: React.FC = () => {
 
           {updateInfo.kind === "error" && (
             <div className="flex flex-col items-center gap-3">
-              <span className="text-5xl">❌</span>
+              <div className="w-16 h-16 rounded-full bg-red-500/15 flex items-center justify-center">
+                <XCircle className="w-8 h-8 text-red-500" aria-hidden="true" />
+              </div>
               <p className={`text-grey-3 ${Magnetik_Regular.className}`}>
                 {updateInfo.message}
               </p>

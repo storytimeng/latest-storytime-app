@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useRef, useEffect, useCallback } from "react";
+import { BookOpen } from "lucide-react";
 import { PageHeader, StoryGroup } from "@/components/reusables";
 import { useStories } from "@/src/hooks/useStories";
 import {
@@ -162,7 +163,9 @@ const CategoryView = ({
           </>
         ) : (
           <div className="text-center py-12">
-            <div className="mb-4 text-6xl">📚</div>
+            <div className="mb-4 mx-auto w-16 h-16 rounded-full bg-complimentary-colour/15 flex items-center justify-center">
+              <BookOpen className="w-8 h-8 text-complimentary-colour" aria-hidden="true" />
+            </div>
             <h3 className="text-lg font-bold text-grey-3 mb-2">
               No stories found
             </h3>

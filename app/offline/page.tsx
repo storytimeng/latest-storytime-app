@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Button } from "@heroui/button";
-import { WifiOff, RefreshCw, BookOpen } from "lucide-react";
+import { WifiOff, RefreshCw, BookOpen, Lightbulb } from "lucide-react";
 import { Magnetik_Bold, Magnetik_Medium } from "@/lib/font";
 
 export default function OfflinePage() {
@@ -61,9 +61,12 @@ export default function OfflinePage() {
 
         {/* Helpful tip */}
         <div className="mt-8 p-4 bg-primary-colour/5 rounded-lg">
-          <p className={`${Magnetik_Medium.className} text-xs text-grey-2`}>
-            💡 Tip: Download stories while online to read them anytime, even
-            without internet!
+          <p className={`${Magnetik_Medium.className} text-xs text-grey-2 flex items-start justify-center gap-1.5`}>
+            <Lightbulb size={14} className="text-complimentary-colour shrink-0 mt-0.5" aria-hidden="true" />
+            <span>
+              Tip: Download stories while online to read them anytime, even
+              without internet!
+            </span>
           </p>
         </div>
       </div>

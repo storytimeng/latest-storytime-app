@@ -9,6 +9,7 @@ import {
   ModalFooter,
 } from "@heroui/modal";
 import { Button } from "@heroui/button";
+import { AlertTriangle } from "lucide-react";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { cn } from "@/lib/utils";
 
@@ -110,9 +111,12 @@ export const CacheLoadingModal: React.FC<CacheLoadingModalProps> = ({
             </div>
 
             <div className="bg-red/10 border border-red/30 rounded-lg p-3">
-              <p className={cn("text-xs text-red", Magnetik_Regular.className)}>
-                ⚠️ Warning: Discarding will permanently delete your unsaved{" "}
-                {cacheType}. This action cannot be undone.
+              <p className={cn("text-xs text-red flex items-start gap-1.5", Magnetik_Regular.className)}>
+                <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  Warning: Discarding will permanently delete your unsaved{" "}
+                  {cacheType}. This action cannot be undone.
+                </span>
               </p>
             </div>
           </div>
