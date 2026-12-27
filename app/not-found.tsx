@@ -1,4 +1,5 @@
 import { Link } from "@/components/AppLink";
+import Image from "next/image";
 import { Metadata } from "next";
 import { APP_CONFIG } from "@/config/app";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
@@ -13,9 +14,16 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-accent-shade-1 flex flex-col items-center justify-center px-6 text-center">
-      {/* Illustration */}
-      <div className="text-8xl mb-6 select-none" aria-hidden="true">
-        📖
+      {/* Storytime Logo */}
+      <div className="mb-6 select-none">
+        <Image
+          src="/images/storytime-fallback.png"
+          alt="Storytime"
+          width={96}
+          height={96}
+          className="w-24 h-24 object-contain drop-shadow-sm"
+          priority
+        />
       </div>
 
       {/* Headline */}

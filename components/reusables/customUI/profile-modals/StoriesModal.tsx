@@ -7,7 +7,15 @@ import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { useUserStories } from "@/src/hooks/useUserStories";
 import { Skeleton } from "@heroui/skeleton";
 import { Link } from "@/components/AppLink";
-import { Edit, Eye, ThumbsUp, MessageSquare } from "lucide-react";
+import {
+  Edit,
+  Eye,
+  ThumbsUp,
+  MessageSquare,
+  BookOpen,
+  Tv,
+  FileText,
+} from "lucide-react";
 
 export const StoriesModal = () => {
   const { stories, isLoading, error } = useUserStories();
@@ -68,9 +76,13 @@ export const StoriesModal = () => {
                 className="flex items-center gap-3 p-3 bg-accent-shade-1 rounded-lg hover:bg-accent-shade-2 transition-colors"
               >
                 <div className="w-12 h-16 bg-gradient-to-br from-orange-400 to-orange-600 rounded flex items-center justify-center flex-shrink-0">
-                  <span className="text-white text-xs">
-                    {story.chapter ? "📖" : story.episodes ? "📺" : "📝"}
-                  </span>
+                  {story.chapter ? (
+                    <BookOpen className="w-5 h-5 text-white" aria-hidden="true" />
+                  ) : story.episodes ? (
+                    <Tv className="w-5 h-5 text-white" aria-hidden="true" />
+                  ) : (
+                    <FileText className="w-5 h-5 text-white" aria-hidden="true" />
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3
