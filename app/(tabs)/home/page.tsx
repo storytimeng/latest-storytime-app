@@ -8,17 +8,32 @@ import { IS_ANDROID } from "@/lib/platform";
 export const metadata: Metadata = IS_ANDROID
   ? { title: "Storytime" }
   : {
-      title: "Discover Stories",
+      title: "Discover African Stories — Read & Write Online",
       description:
-        "Browse trending, popular, and newly published stories across genres on Storytime.",
+        "Browse trending, popular, and newly published African stories across genres on Storytime.",
       alternates: { canonical: `${APP_CONFIG.url}/home` },
       openGraph: {
-        title: `Discover Stories | ${APP_CONFIG.name}`,
+        title: "Discover African Stories — Read & Write Online",
         description:
-          "Browse trending, popular, and newly published stories across genres on Storytime.",
+          "Browse trending, popular, and newly published African stories across genres on Storytime.",
         url: `${APP_CONFIG.url}/home`,
         siteName: APP_CONFIG.name,
+        images: [
+          {
+            url: `${APP_CONFIG.url}/opengraph-image`,
+            width: 1200,
+            height: 630,
+            alt: "Storytime — Home To Budding Authors & Readers",
+          },
+        ],
         type: "website",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: "Discover African Stories — Read & Write Online",
+        description:
+          "Browse trending, popular, and newly published African stories across genres on Storytime.",
+        images: [`${APP_CONFIG.url}/twitter-image`],
       },
     };
 

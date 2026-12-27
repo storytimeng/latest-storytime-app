@@ -31,11 +31,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: `${label} Stories | ${APP_CONFIG.name}`,
+      title: `${label} Stories`,
       description,
       url,
       siteName: APP_CONFIG.name,
+      images: [
+        {
+          url: `${APP_CONFIG.url}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: `${label} Stories on Storytime`,
+        },
+      ],
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${label} Stories`,
+      description,
+      images: [`${APP_CONFIG.url}/twitter-image`],
     },
   };
 }

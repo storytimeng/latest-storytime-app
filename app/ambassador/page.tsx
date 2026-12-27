@@ -11,14 +11,14 @@ export const metadata: Metadata = {
     description: "Join the Storytime Ambassador programme. Earn rewards and represent African storytelling.",
     url: `${APP_CONFIG.url}/ambassador`,
     siteName: APP_CONFIG.name,
-    images: [{ url: `${APP_CONFIG.url}${APP_CONFIG.images.banner}`, width: 1200, height: 630, alt: "Storytime Ambassador Programme" }],
+    images: [{ url: `${APP_CONFIG.url}/opengraph-image`, width: 1200, height: 630, alt: "Storytime Ambassador Programme" }],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Become a Storytime Ambassador",
     description: "Join the Storytime Ambassador programme. Earn rewards and represent African storytelling.",
-    images: [`${APP_CONFIG.url}${APP_CONFIG.images.banner}`],
+    images: [`${APP_CONFIG.url}/twitter-image`],
   },
 };
 
