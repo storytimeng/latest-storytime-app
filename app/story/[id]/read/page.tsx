@@ -8,11 +8,21 @@ export function generateStaticParams() {
   return [{ id: "index" }];
 }
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ chapterId?: string; episodeId?: string }>;
+};
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
-  return buildStoryMetadata(id ?? "", { isReader: true });
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  return buildStoryMetadata(id ?? "", {
+    isReader: true,
+    chapterId: query?.chapterId,
+    episodeId: query?.episodeId,
+  });
 }
 
 export default async function ReadStoryPage({ params }: Props) {

@@ -84,17 +84,70 @@ export async function fetchPublicStoryForSeo(
   }
 }
 
+export interface SeoPartData {
+  id: string;
+  title?: string;
+  content?: string;
+  chapterNumber?: number;
+  episodeNumber?: number;
+}
+
+async function fetchPublicPartForSeo(
+  storyId: string,
+  kind: "chapter" | "episode",
+  partId?: string,
+): Promise<SeoPartData | null> {
+  if (IS_ANDROID || !storyId || !partId || storyId === "index") return null;
+
+  const endpoint =
+    kind === "chapter"
+      ? `${getServerApiBaseUrl()}/stories/${storyId}/chapters/${partId}`
+      : `${getServerApiBaseUrl()}/stories/${storyId}/episodes/${partId}`;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(endpoint, {
+      next: { revalidate: 300 },
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timer));
+
+    if (!res.ok) return null;
+    const json = await res.json();
+    const part = json?.data ?? json;
+    if (!part || typeof part !== "object") return null;
+    return part as SeoPartData;
+  } catch {
+    return null;
+  }
+}
+
 export async function buildStoryMetadata(
   id: string,
-  options?: { isReader?: boolean },
+  options?: { isReader?: boolean; chapterId?: string; episodeId?: string },
 ): Promise<Metadata> {
   if (IS_ANDROID) {
     return { title: "Storytime" };
   }
 
-  const story = await fetchPublicStoryForSeo(id);
+  const [story, chapter, episode] = await Promise.all([
+    fetchPublicStoryForSeo(id),
+    options?.chapterId
+      ? fetchPublicPartForSeo(id, "chapter", options.chapterId)
+      : Promise.resolve(null),
+    options?.episodeId
+      ? fetchPublicPartForSeo(id, "episode", options.episodeId)
+      : Promise.resolve(null),
+  ]);
+
   const canonicalUrl = `${APP_CONFIG.url}/story/${id}`;
-  const pageUrl = options?.isReader ? `${canonicalUrl}/read` : canonicalUrl;
+  const query = new URLSearchParams();
+  if (options?.chapterId) query.set("chapterId", options.chapterId);
+  if (options?.episodeId) query.set("episodeId", options.episodeId);
+  const qs = query.toString();
+  const pageUrl = options?.isReader
+    ? `${canonicalUrl}/read${qs ? `?${qs}` : ""}`
+    : canonicalUrl;
   const normalizedStatus = String(story?.storyStatus || story?.status || "")
     .trim()
     .toLowerCase();
@@ -104,8 +157,9 @@ export async function buildStoryMetadata(
     ["draft", "drafts", "suspended", "deleted"].includes(normalizedStatus);
 
   if (!story || !story.title) {
+    const fallbackTitle = options?.isReader ? "Read Story" : "Story";
     return {
-      title: options?.isReader ? "Read Story" : "Story",
+      title: fallbackTitle,
       description: APP_CONFIG.shortDescription,
       alternates: { canonical: canonicalUrl },
       robots: {
@@ -113,7 +167,7 @@ export async function buildStoryMetadata(
         follow: true,
       },
       openGraph: {
-        title: `Story | ${APP_CONFIG.name}`,
+        title: fallbackTitle,
         description: APP_CONFIG.shortDescription,
         url: pageUrl,
         siteName: APP_CONFIG.name,
@@ -127,14 +181,36 @@ export async function buildStoryMetadata(
         ],
         type: "article",
       },
+      twitter: {
+        card: "summary_large_image",
+        site: APP_CONFIG.socialMeta.twitterSite,
+        title: fallbackTitle,
+        description: APP_CONFIG.shortDescription,
+        images: [`${APP_CONFIG.url}/twitter-image`],
+      },
     };
   }
 
   const authorName = getAuthorDisplayName(story.author);
-  const titleText = options?.isReader
-    ? `Read ${story.title} by ${authorName}`
-    : `${story.title} by ${authorName}`;
-  const description = truncateDescription(story.description);
+  const activePart = chapter || episode;
+  const partLabel = chapter
+    ? `Chapter ${chapter.chapterNumber ?? ""}`.trim()
+    : episode
+      ? `Episode ${episode.episodeNumber ?? ""}`.trim()
+      : null;
+  const partTitle = activePart?.title?.trim()
+    ? `${partLabel ? `${partLabel}: ` : ""}${activePart.title.trim()}`
+    : partLabel;
+
+  const titleText = partTitle
+    ? `${partTitle} - ${story.title}`
+    : options?.isReader
+      ? `Read ${story.title} by ${authorName}`
+      : `${story.title} by ${authorName}`;
+  const rawPartText = activePart?.content
+    ? activePart.content.replace(/<[^>]+>/g, " ")
+    : undefined;
+  const description = truncateDescription(rawPartText || story.description);
   const ogImage = resolveAbsoluteImageUrl(story.imageUrl);
   const genres = Array.isArray(story.genres)
     ? story.genres.filter(Boolean)
@@ -162,7 +238,9 @@ export async function buildStoryMetadata(
         }
       : {}),
     openGraph: {
-      title: `${story.title} - by ${authorName} | ${APP_CONFIG.name}`,
+      title: partTitle
+        ? `${partTitle} - ${story.title} by ${authorName}`
+        : `${story.title} by ${authorName}`,
       description,
       url: pageUrl,
       siteName: APP_CONFIG.name,
@@ -181,7 +259,9 @@ export async function buildStoryMetadata(
     twitter: {
       card: "summary_large_image",
       site: APP_CONFIG.socialMeta.twitterSite,
-      title: `${story.title} - by ${authorName}`,
+      title: partTitle
+        ? `${partTitle} - ${story.title} by ${authorName}`
+        : `${story.title} by ${authorName}`,
       description,
       images: [ogImage],
     },
