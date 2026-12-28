@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import {cacheableCover} from "../lib/publicImageCache";
 import { defaultCache } from "@serwist/turbopack/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import {
@@ -110,6 +111,16 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: true,
   runtimeCaching: [
+    {
+      matcher:({request,url})=>request.destination==="image" && cacheableCover(url,self.location.origin),
+      handler:new CacheFirst({
+        cacheName:"public-cloudinary-images-v1",
+        plugins:[
+          new CacheableResponsePlugin({statuses:[200]}),
+          new ExpirationPlugin({maxEntries:240,maxAgeSeconds:30*86400,purgeOnQuotaError:true}),
+        ],
+      }),
+    },
     // Must come before defaultCache so it wins for these paths
     {
       matcher: ({ url }: { url: URL }) =>

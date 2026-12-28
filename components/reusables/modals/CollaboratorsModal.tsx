@@ -11,12 +11,15 @@ import {
 import { Button } from "@heroui/button";
 import { Avatar } from "@heroui/avatar";
 import { Magnetik_Bold, Magnetik_Regular, Magnetik_Medium } from "@/lib/font";
+import { FollowButton } from "../AuthorFollowing";
 import { cn } from "@/lib/utils";
 
 interface CollaboratorsModalProps {
   isOpen: boolean;
   onOpenChange: () => void;
   author: any;
+  creatorPenName?: string;
+  accounts?: { name: string }[];
   collaborators: string[] | null;
 }
 
@@ -24,6 +27,8 @@ export const CollaboratorsModal: React.FC<CollaboratorsModalProps> = ({
   isOpen,
   onOpenChange,
   author,
+  creatorPenName,
+  accounts = [],
   collaborators,
 }) => {
   return (
@@ -56,98 +61,68 @@ export const CollaboratorsModal: React.FC<CollaboratorsModalProps> = ({
               </h2>
             </ModalHeader>
             <ModalBody className="py-6">
-              <div className="space-y-6">
-                {/* Author Section */}
-                <div className="space-y-3">
-                  <h3
-                    className={cn(
-                      "text-primary-colour/60 text-xs uppercase tracking-wider font-medium",
-                      Magnetik_Medium.className,
-                    )}
-                  >
-                    Author
-                  </h3>
-                  <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-primary-colour/5 transition-colors">
-                    <Avatar
-                      src={author?.avatar || undefined}
-                      name={(
-                        author?.firstName?.[0] ||
-                        author?.penName?.[0] ||
-                        "A"
-                      ).toUpperCase()}
-                      className="w-12 h-12 text-lg"
-                      isBordered
-                      color="secondary"
-                    />
-                    <div>
-                      <p
-                        className={cn(
-                          "text-primary-colour font-medium",
-                          Magnetik_Bold.className,
-                        )}
-                      >
-                        {author?.penName ||
-                          `${author?.firstName || ""} ${author?.lastName || ""}`.trim() ||
-                          "Anonymous"}
-                      </p>
-                      <p
-                        className={cn(
-                          "text-primary-colour/40 text-xs",
-                          Magnetik_Regular.className,
-                        )}
-                      >
-                        Original Creator
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Collaborators Section */}
-                {collaborators && collaborators.length > 0 && (
-                  <div className="space-y-3">
-                    <h3
+              {[
+                {
+                  penName: creatorPenName,
+                  name:
+                    author?.penName ||
+                    author?.name ||
+                    [author?.firstName, author?.lastName]
+                      .filter(Boolean)
+                      .join(" ") ||
+                    "Storytime writer",
+                  role: "Original creator",
+                },
+                ...Array.from(
+                  new Set(
+                    (collaborators ?? [])
+                      .map((n) => n.trim().toLowerCase())
+                      .filter(
+                        (n) => n && n !== author?.penName?.trim().toLowerCase(),
+                      ),
+                  ),
+                ).map((tag) => {
+                  const account = accounts.find(
+                    (a) => a.name.trim().toLowerCase() === tag,
+                  );
+                  return {
+                    penName: account?.name,
+                    name:
+                      account?.name ||
+                      collaborators
+                        ?.find((n) => n.trim().toLowerCase() === tag)
+                        ?.trim() ||
+                      tag,
+                    role: "Contributor",
+                  };
+                }),
+              ].map((person) => (
+                <div
+                  key={person.role + person.name}
+                  className="flex items-center gap-3 py-3 border-b last:border-0 border-primary-colour/10 text-primary-colour"
+                >
+                  <Avatar
+                    name={person.name[0]?.toUpperCase()}
+                    className="shrink-0 w-10 h-10"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className={cn("break-words", Magnetik_Medium.className)}>
+                      {person.name}
+                    </p>
+                    <p
                       className={cn(
-                        "text-primary-colour/60 text-xs uppercase tracking-wider font-medium",
-                        Magnetik_Medium.className,
+                        "text-xs opacity-70",
+                        Magnetik_Regular.className,
                       )}
                     >
-                      Collaborators
-                    </h3>
-                    <div className="space-y-2">
-                      {collaborators.map((collaborator, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-3 p-2 rounded-lg hover:bg-primary-colour/5 transition-colors"
-                        >
-                          <Avatar
-                            name={collaborator[0]?.toUpperCase()}
-                            className="w-10 h-10 text-sm"
-                            isBordered={false}
-                          />
-                          <div>
-                            <p
-                              className={cn(
-                                "text-primary-colour font-medium",
-                                Magnetik_Regular.className,
-                              )}
-                            >
-                              {collaborator}
-                            </p>
-                            <p
-                              className={cn(
-                                "text-primary-colour/40 text-xs",
-                                Magnetik_Regular.className,
-                              )}
-                            >
-                              Contributor
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                      {person.role}
+                    </p>
                   </div>
-                )}
-              </div>
+                  {person.penName && (
+                    <FollowButton penName={person.penName} compact />
+                  )}
+                </div>
+              ))}
             </ModalBody>
             <ModalFooter>
               <Button

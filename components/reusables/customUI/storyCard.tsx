@@ -34,6 +34,7 @@ interface ExtendedStory extends Omit<StoryResponseDto, "viewCount"> {
 }
 
 interface StoryCardProps {
+  eagerCover?: boolean;
   story: ExtendedStory;
   className?: string;
   mode?: "default" | "pen";
@@ -48,6 +49,7 @@ const StoryCard = ({
   className,
   mode = "default",
   hideStats = false,
+  eagerCover = false,
   onEdit,
   onDelete,
   onClick,
@@ -99,7 +101,7 @@ const StoryCard = ({
             "w-full object-cover rounded-lg transition-transform group-hover:scale-[1.03]",
             isPenMode ? "aspect-[10/9]" : "h-28",
           )}
-          loading="lazy"
+          loading={eagerCover ? "eager" : "lazy"}
           sizes="(max-width: 768px) 160px, 200px"
         />
 
@@ -242,7 +244,7 @@ const StoryCard = ({
 
             {/* Author */}
             <div className="flex items-center gap-2">
-              {story.author?.avatar ? (
+              {!story.anonymous && story.author?.avatar ? (
                 <div className="relative w-4 h-4 overflow-hidden rounded-full">
                   <Image
                     src={story.author.avatar}

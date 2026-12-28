@@ -1089,7 +1089,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     (activeStory as { authorId?: string }).authorId || activeStory.author?.id;
 
   const isStoryAuthor = Boolean(
-    user?.id === storyAuthorId || user?.authorId === storyAuthorId,
+    storyAuthorId && (user?.id === storyAuthorId || user?.authorId === storyAuthorId),
   );
 
   const isExclusiveStoryFlag = Boolean(

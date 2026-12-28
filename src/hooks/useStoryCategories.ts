@@ -90,27 +90,17 @@ export function usePopularStories(options: UseStoryCategoryOptions = {}) {
     setHasMore(true);
   }, []);
 
-  // Memoize stories array to prevent new reference unless content actually changes
-  const memoizedStories = React.useMemo(
-    () => allStories,
-    [
-      allStories.length,
-      allStories[0]?.id,
-      allStories[allStories.length - 1]?.id,
-    ],
-  );
-
   // Track initial loading separately from loading more
   const isInitialLoading = isLoading && allStories.length === 0;
 
   return {
-    stories: memoizedStories,
+    stories: allStories,
     total: (data as StoriesListResponseDto)?.total || 0,
     page: currentPage,
     limit: (data as StoriesListResponseDto)?.limit || limit,
     totalPages: (data as StoriesListResponseDto)?.totalPages || 0,
     isLoading: isInitialLoading,
-    isLoadingMore: isLoading && currentPage > 1,
+    isLoadingMore: isLoading && allStories.length > 0,
     hasMore,
     error,
     mutate,
@@ -180,27 +170,17 @@ export function useRecentlyAddedStories(options: UseStoryCategoryOptions = {}) {
     setHasMore(true);
   }, []);
 
-  // Memoize stories array to prevent new reference unless content actually changes
-  const memoizedStories = React.useMemo(
-    () => allStories,
-    [
-      allStories.length,
-      allStories[0]?.id,
-      allStories[allStories.length - 1]?.id,
-    ],
-  );
-
   // Track initial loading separately from loading more
   const isInitialLoading = isLoading && allStories.length === 0;
 
   return {
-    stories: memoizedStories,
+    stories: allStories,
     total: (data as StoriesListResponseDto)?.total || 0,
     page: currentPage,
     limit: (data as StoriesListResponseDto)?.limit || limit,
     totalPages: (data as StoriesListResponseDto)?.totalPages || 0,
     isLoading: isInitialLoading,
-    isLoadingMore: isLoading && currentPage > 1,
+    isLoadingMore: isLoading && allStories.length > 0,
     hasMore,
     error,
     mutate,
@@ -270,27 +250,17 @@ export function useTrendingStories(options: UseStoryCategoryOptions = {}) {
     setHasMore(true);
   }, []);
 
-  // Memoize stories array to prevent new reference unless content actually changes
-  const memoizedStories = React.useMemo(
-    () => allStories,
-    [
-      allStories.length,
-      allStories[0]?.id,
-      allStories[allStories.length - 1]?.id,
-    ],
-  );
-
   // Track initial loading separately from loading more
   const isInitialLoading = isLoading && allStories.length === 0;
 
   return {
-    stories: memoizedStories,
+    stories: allStories,
     total: (data as StoriesListResponseDto)?.total || 0,
     page: currentPage,
     limit: (data as StoriesListResponseDto)?.limit || limit,
     totalPages: (data as StoriesListResponseDto)?.totalPages || 0,
     isLoading: isInitialLoading,
-    isLoadingMore: isLoading && currentPage > 1,
+    isLoadingMore: isLoading && allStories.length > 0,
     hasMore,
     error,
     mutate,
@@ -367,27 +337,17 @@ export function useOnlyOnStorytimeStories(
     setHasMore(true);
   }, []);
 
-  // Memoize stories array to prevent new reference unless content actually changes
-  const memoizedStories = React.useMemo(
-    () => allStories,
-    [
-      allStories.length,
-      allStories[0]?.id,
-      allStories[allStories.length - 1]?.id,
-    ],
-  );
-
   // Track initial loading separately from loading more
   const isInitialLoading = isLoading && allStories.length === 0;
 
   return {
-    stories: memoizedStories,
+    stories: allStories,
     total: (data as StoriesListResponseDto)?.total || 0,
     page: currentPage,
     limit: (data as StoriesListResponseDto)?.limit || limit,
     totalPages: (data as StoriesListResponseDto)?.totalPages || 0,
     isLoading: isInitialLoading,
-    isLoadingMore: isLoading && currentPage > 1,
+    isLoadingMore: isLoading && allStories.length > 0,
     hasMore,
     error,
     mutate,
@@ -457,18 +417,17 @@ export function useSearchStories(options: UseSearchStoriesOptions) {
     }
   }, [isLoading, hasMore]);
 
-  const memoizedStories = React.useMemo(() => allStories, [allStories]);
 
   const isInitialLoading = shouldFetch && isLoading && allStories.length === 0;
 
   return {
-    stories: memoizedStories,
+    stories: allStories,
     total: (data as StoriesListResponseDto)?.total || 0,
     page: currentPage,
     limit: (data as StoriesListResponseDto)?.limit || limit,
     totalPages: (data as StoriesListResponseDto)?.totalPages || 0,
     isLoading: isInitialLoading,
-    isLoadingMore: isLoading && currentPage > 1,
+    isLoadingMore: isLoading && allStories.length > 0,
     hasMore,
     error,
     mutate,

@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils";
 import { searchCollaborators } from "@/src/client";
 
 interface Collaborator {
-  id: string;
   penName: string;
   firstName?: string;
   lastName?: string;
@@ -111,7 +110,6 @@ export const CollaboratorInput: React.FC<CollaboratorInputProps> = ({
         .map((name) => name.trim())
         .filter(Boolean);
       const collaborators = penNames.map((penName) => ({
-        id: penName, // Use penName as ID for initial values
         penName,
       }));
       setSelectedCollaborators(collaborators);
@@ -270,7 +268,7 @@ export const CollaboratorInput: React.FC<CollaboratorInputProps> = ({
         >
           {suggestions.map((suggestion) => (
             <button
-              key={suggestion.id}
+              key={suggestion.penName}
               type="button"
               onClick={() => handleSelectCollaborator(suggestion)}
               className="w-full flex items-center gap-3 px-4 py-3 hover:bg-accent-shade-1 transition-colors text-left first:rounded-t-lg last:rounded-b-lg"

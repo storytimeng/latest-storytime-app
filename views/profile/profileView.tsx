@@ -128,6 +128,13 @@ const ProfileView = () => {
       path: "/library",
     },
     {
+      id: "following",
+      label: "Authors you follow",
+      icon: "\u270D\uFE0F",
+      type: "page",
+      path: "/library/following",
+    },
+    {
       id: "drafts",
       label: "My Drafts",
       icon: "📝",

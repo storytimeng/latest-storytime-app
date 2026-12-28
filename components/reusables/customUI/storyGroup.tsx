@@ -6,7 +6,7 @@ import React from "react";
 import { Magnetik_Bold } from "@/lib/font";
 import { cn } from "@/lib/utils";
 import StoryCard from "./storyCard";
-import { useInfiniteScroll } from "@/src/hooks/useInfiniteScroll";
+import { useCoverLookahead } from "@/src/hooks/useCoverLookahead";
 import { Link } from "@/components/AppLink";
 import { rewriteForCapacitor } from "@/lib/linkRewrite";
 
@@ -44,19 +44,10 @@ const StoryGroup = React.memo(
     isLoadingMore = false,
   }: StoryGroupProps) => {
     const router = useRouter();
-    const scrollRef = React.useRef<HTMLDivElement>(null);
-
-    // Trigger loadMore when user scrolls 70% through the horizontal list
-    useInfiniteScroll(
-      scrollRef,
-      () => {
-        if (onLoadMore && hasMore && !isLoadingMore) {
-          onLoadMore();
-        }
-      },
-      { threshold: 0.7, enabled: layout === "horizontal" && !!onLoadMore },
+    const { ref: scrollRef, until } = useCoverLookahead(
+      layout === "horizontal" ? (stories?.length ?? 0) : 0,
+      hasMore && !isLoadingMore ? onLoadMore : undefined,
     );
-
     if (!stories || stories.length === 0) {
       return (
         <div className={cn("px-4", className)}>
@@ -117,9 +108,13 @@ const StoryGroup = React.memo(
             visibility="auto"
             className={cn("w-full scrollbar-hide", scrollClassName)}
           >
-            <div className={cn("flex gap-4", containerClassName)}>
-              {stories.map((story) => (
+            <div
+              data-cover-row
+              className={cn("flex gap-4", containerClassName)}
+            >
+              {stories.map((story, index) => (
                 <StoryCard
+                  eagerCover={index < until}
                   key={story.id}
                   story={story}
                   className={cardClassName}

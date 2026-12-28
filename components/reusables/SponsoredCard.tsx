@@ -1,7 +1,7 @@
 "use client";
 
 import { observeAd } from "./adClock";
-import Image from "next/image";
+import { AdCreative, type Variants } from "./ad-creative";
 import { getApiBaseUrl } from "@/src/lib/apiBase";
 import { useEffect, useRef, useState } from "react";
 import { isNativeAndroid } from "@/lib/platform";
@@ -59,6 +59,7 @@ function GoogleUnit({ publisher, slot }: { publisher: string; slot: string }) {
   );
 }
 type Creative = {
+  variants?: Variants;
   title: string;
   description: string;
   imageUrl: string;
@@ -229,34 +230,16 @@ function Rotation({ feed, placement }: { feed: Feed; placement: Placement }) {
       ref={element}
       key={display.id}
       aria-label="Advertisement"
-      className="my-4 rounded-2xl border border-current/20 bg-current/5"
+      className="my-4"
     >
       <a
         href={ad.url}
         onClick={() => record(display, placement, "click")}
         target="_blank"
         rel="sponsored noopener noreferrer"
-        className="block p-4 break-words"
+        className="block"
       >
-        <span className="block text-xs uppercase tracking-widest opacity-80">
-          Sponsored
-        </span>
-        {ad.imageUrl?.startsWith("https://res.cloudinary.com/") && (
-          <Image
-            src={ad.imageUrl}
-            unoptimized
-            alt=""
-            width={800}
-            height={300}
-            className="mt-2 rounded-lg w-full max-h-56 object-contain"
-          />
-        )}
-        <strong className="block mt-1">
-          {ad.title} <span aria-hidden>↗</span>
-        </strong>
-        {ad.description && (
-          <span className="block text-sm">{ad.description}</span>
-        )}
+        <AdCreative ad={ad} placement={placement} />
       </a>
     </aside>
   );

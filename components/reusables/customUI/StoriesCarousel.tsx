@@ -9,7 +9,7 @@ import { StoryResponseDto } from "@/src/client/types.gen";
 import { StoryCoverImage } from "./StoryCoverImage";
 
 interface StoriesCarouselProps {
-  stories: StoryResponseDto[];
+  stories: (StoryResponseDto & { anonymous?: boolean })[];
   autoPlay?: boolean;
   autoPlayInterval?: number;
   showControls?: boolean;
@@ -70,7 +70,7 @@ export function StoriesCarousel({
     );
   }
 
-  const currentStory = stories[currentIndex];
+  const activeIndex = currentIndex % stories.length;
 
   return (
     <div className="relative w-full">
@@ -100,12 +100,13 @@ export function StoriesCarousel({
             );
           }}
         >
-          {stories.map((story) => {
+          {stories.map((story, index) => {
             // Safe access to author name
-            const authorName =
-              (story.author as any)?.penName ||
-              story.author?.name ||
-              "Anonymous";
+            const authorName = story.anonymous
+              ? "Anonymous"
+              : (story.author as any)?.penName ||
+                story.author?.name ||
+                "Anonymous";
 
             return (
               <motion.div
@@ -121,7 +122,13 @@ export function StoriesCarousel({
                     alt={story.title}
                     fill
                     className="object-cover rounded-xl"
-                    priority={story.id === currentStory.id}
+                    loading={
+                      (index - activeIndex + stories.length) % stories.length <=
+                      2
+                        ? "eager"
+                        : "lazy"
+                    }
+                    fetchPriority={index === activeIndex ? "high" : "auto"}
                     sizes="(max-width: 768px) 100vw, 1200px"
                   />
 

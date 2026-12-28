@@ -1,5 +1,6 @@
 "use client";
 
+import { Recommendations } from "@/components/reusables/AuthorFollowing";
 import { SponsoredCard } from "@/components/reusables/SponsoredCard";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/AppLink";
@@ -367,6 +368,8 @@ const HomeView = () => {
           Home to budding authors and readers.
         </p>
       </section>
+
+      {hasMounted && isOnline && !selectedGenres.length && <Recommendations freeOnly={freeOnly}/>}
 
       {/* Only on Storytime - Carousel (hidden when Free-to-Read filter is active) */}
       {!selectedGenres.length &&

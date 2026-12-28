@@ -13,15 +13,15 @@
  */
 export const APP_CACHE_KEYS = {
   // Home feed sections (already used by the home view).
-  homeExclusive: "home:exclusive:page1",
-  homeRecent: "home:recent:page1",
-  homeTrending: "home:trending:page1",
-  homePopular: "home:popular:page1",
+  homeExclusive: "home:exclusive:page1:v2",
+  homeRecent: "home:recent:page1:v2",
+  homeTrending: "home:trending:page1:v2",
+  homePopular: "home:popular:page1:v2",
   homeGenres: "home:genres",
 
   // User's own library / pen (used by /library, /pen, profile modals).
   myLibrary: "pen:my-stories:page1",
-  readingHistory: "library:reading-history:page1",
+  readingHistory: "library:reading-history:page1:v2",
 
   // Profile page data.
   userProfile: "profile:user",

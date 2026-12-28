@@ -1218,7 +1218,9 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
       setIsSubmittingRating(false);
     }
   };
-  const collaborators = storyData.collaborate as string[] | null;
+  const anonymous = !!storyData.anonymous;
+  const collaborators = anonymous ? [] : (storyData.collaborate as string[] | null);
+  const showCredits = !anonymous && !!(storyAuthorId || collaborators?.length || author?.penName);
 
   return (
     <div className="relative pb-20 min-h-screen bg-accent-shade-1">
@@ -1234,7 +1236,9 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
       <CollaboratorsModal
         isOpen={isCollaboratorsOpen}
         onOpenChange={onCollaboratorsOpenChange}
-        author={author}
+        author={anonymous ? null : author}
+        creatorPenName={showCredits && !usingOfflineFallback ? author?.penName : undefined}
+        accounts={showCredits && !usingOfflineFallback ? storyData.contributorAccounts : []}
         collaborators={collaborators}
       />
 
@@ -1370,6 +1374,9 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                   </button>
                 </DropdownTrigger>
                 <DropdownMenu aria-label="Story options">
+                  {showCredits ? <DropdownItem key="writers" onPress={onOpenCollaborators}>
+                    Writers &amp; Cast &middot; Follow authors
+                  </DropdownItem> : null}
                   <DropdownItem
                     key="bookmark"
                     startContent={<Bookmark size={16} />}
@@ -1567,7 +1574,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           </div>
         )}
 
-        <button
+        {showCredits ? <button
           onClick={onOpenCollaborators}
           className="flex items-center gap-2 mb-4 text-primary/50 hover:text-primary/70 text-xs uppercase tracking-wider transition-colors"
         >
@@ -1579,9 +1586,9 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
               ` and ${collaborators.length} more`}
           </span>
           <ChevronRight size={14} />
-        </button>
+        </button> : <p className="text-sm mb-4 text-primary-colour/70">Anonymous</p>}
         {!usingOfflineFallback && <div className="flex items-center gap-4 flex-wrap mb-4">
-          {!storyData?.anonymous && storyAuthorId && storyAuthorId !== currentUser?.id && <FollowButton authorId={storyAuthorId}/>}
+          {!anonymous && author?.penName && !isAuthor && <FollowButton penName={author.penName}/>}
           <button type="button" className="text-sm underline py-2" onClick={()=>router.push(`/support?type=report&targetType=story&targetId=${storyId}&subject=${encodeURIComponent(storyData?.title || "Story")}`)}>Report story</button>
         </div>}
       </div>
