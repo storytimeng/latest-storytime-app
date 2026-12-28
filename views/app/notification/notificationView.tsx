@@ -1,5 +1,6 @@
 "use client";
 
+import { SponsoredCard } from "@/components/reusables/SponsoredCard";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -64,6 +65,15 @@ const NotificationView = () => {
   const [selectedNotification, setSelectedNotification] = useState<any | null>(
     null,
   );
+  const meta = selectedNotification?.metadata;
+  const link = meta?.deepLink;
+  const destination = typeof link === "string" && /^\/(?![\/\\])[^\s\\]*$/.test(link)
+    ? link
+    : meta?.storyId ? "/story/" + encodeURIComponent(meta.storyId)
+    : selectedNotification?.type === "reminder_write" ? "/pen"
+    : selectedNotification?.type === "reminder_read" ? "/library"
+    : meta?.certificateUrl ? "/profile?modal=certificate" : null;
+
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleViewNotification = (notification: any) => {
@@ -161,6 +171,7 @@ const NotificationView = () => {
           description="Receive instant alerts for story updates, comments, and daily reminders."
           className="mb-3"
         />
+      <SponsoredCard placement="notifications" />
         {isLoading ? (
           <NotificationsListSkeleton count={5} />
         ) : notifications.length === 0 ? (
@@ -343,16 +354,12 @@ const NotificationView = () => {
               Delete
             </Button>
             <div className="flex items-center gap-2">
-              {(selectedNotification?.metadata?.deepLink ||
-                selectedNotification?.metadata?.storyId) && (
+              {destination && (
                 <Button
                   variant="bordered"
                   onPress={() => {
-                    const target =
-                      selectedNotification?.metadata?.deepLink ||
-                      `/story/${selectedNotification.metadata.storyId}`;
                     handleCloseModal();
-                    router.push(rewriteForCapacitor(target));
+                    router.push(rewriteForCapacitor(destination));
                   }}
                   className={`border-complimentary-colour text-complimentary-colour ${Magnetik_Medium.className}`}
                 >

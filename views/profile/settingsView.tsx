@@ -71,15 +71,16 @@ const SettingsView = () => {
             });
             return;
           }
-          if (pushPermission !== "unsupported") {
-            await subscribePush();
+          if (pushPermission === "unsupported" || !(await subscribePush())) {
+            throw new Error("Unable to register this browser for notifications.");
           }
         } else if (isPushSubscribed) {
           await unsubscribePush();
         }
         const token = await ensureValidToken();
-        if (token) {
-          await fetch(`${getApiBaseUrl()}/users/preferences`, {
+        if (!token) throw new Error("Please sign in again.");
+        {
+          const response = await fetch(`${getApiBaseUrl()}/users/preferences`, {
             method: "PATCH",
             headers: {
               "Content-Type": "application/json",
@@ -87,6 +88,7 @@ const SettingsView = () => {
             },
             body: JSON.stringify({ pushNotificationsEnabled: enabled }),
           });
+          if (!response.ok) throw new Error("Could not save notification preferences.");
         }
         showToast({
           type: "success",
@@ -114,7 +116,7 @@ const SettingsView = () => {
       opt.id === "notifications"
         ? {
             ...opt,
-            isEnabled: isPushSubscribed || pushPermission === "granted",
+            isEnabled: isPushSubscribed,
             onToggle: handleToggleNotifications,
           }
         : opt,

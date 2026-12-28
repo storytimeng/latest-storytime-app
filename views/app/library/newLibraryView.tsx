@@ -32,6 +32,7 @@ import { ensureValidToken } from "@/src/lib/tokenManager";
 import { getApiBaseUrl } from "@/src/lib/apiBase";
 import { StoryGridSkeleton } from "@/components/skeletons/AppSkeletons";
 import { Skeleton } from "@heroui/skeleton";
+import { FollowedAuthors } from "@/components/reusables/AuthorFollowing";
 import { WorkspaceReminderBar } from "@/components/reusables/WorkspaceReminderBar";
 
 type LibraryTab = "saved" | "history" | "liked" | "downloads";
@@ -73,13 +74,13 @@ const NewLibraryView = () => {
   } = useReadingHistory(page, 20);
 
   // Reading progress map
-  const { data: readingProgress = {} } = useSWR<Record<string, number>>(
-    isOnline ? "/users/reading-progress?limit=100" : null,
+  const { data: progressData, isLoading: loadingProgress, error: progressError, mutate: retryProgress } = useSWR(
+    isOnline ? "/users/reading-progress?limit=100&resume=1" : null,
     async () => {
       const response = await usersControllerGetAllReadingProgress({
         query: { page: 1, limit: 100 },
       });
-      if (response.error || !response.data) return {};
+      if (response.error || !response.data) throw new Error("Unable to load reading progress");
       const raw = response.data as any;
       const list =
         raw?.data?.progress ??
@@ -93,10 +94,13 @@ const NewLibraryView = () => {
           }
         }
       }
-      return map;
+      const latest = Array.isArray(list) ? list.find(item => item?.story?.id && !item.story.deletedAt && !item.story.isSuspended && Number(item.percentageRead) < 95) : null;
+      return { map, latest };
     },
     { revalidateOnFocus: false },
   );
+
+  const readingProgress: Record<string, number> = progressData?.map ?? {};
 
   // Saved / bookmarked stories (separate from Likes & History!)
   const {
@@ -233,10 +237,9 @@ const NewLibraryView = () => {
   );
 
   // Most recent readable story for Continue Reading banner
-  const continueStory = useMemo(
-    () => historyStories.find((s: any) => !s.isDeleted && s.id),
-    [historyStories],
-  );
+  const latest = progressData?.latest;
+  const continueStory = latest ? mapStory(latest.story) : undefined;
+  const resumePart = latest?.lastReadChapter ?? latest?.lastReadEpisode;
 
   const currentStories =
     activeTab === "saved"
@@ -325,14 +328,17 @@ const NewLibraryView = () => {
         </Link>
       </div>
 
+      {isOnline && <FollowedAuthors />}
       {/* Continue Reading Banner */}
       {isOnline && (
         <div className="px-4 md:px-6 lg:px-8 pb-3">
-          {isLoadingHistory && !continueStory ? (
+          {progressError ? (
+            <button type="button" className="p-3 underline" onClick={() => retryProgress()}>Retry loading reading progress</button>
+          ) : loadingProgress && !continueStory ? (
             <Skeleton className="h-20 w-full rounded-2xl" />
           ) : continueStory ? (
             <Link
-              href={`/story/${continueStory.id}/read`}
+              href={`/story/${continueStory.id}/read${resumePart ? "?resumePart=" + resumePart : ""}`}
               className="flex items-center gap-3 rounded-2xl border border-light-grey-2 bg-white p-3 shadow-sm hover:border-complimentary-colour/60 transition-colors"
             >
               <div className="relative w-12 h-16 rounded-lg overflow-hidden shrink-0">
@@ -347,7 +353,7 @@ const NewLibraryView = () => {
                 <p
                   className={`text-[10px] uppercase tracking-wider text-complimentary-colour ${Magnetik_Bold.className}`}
                 >
-                  Continue Reading
+                  Continue Reading{resumePart ? " - " + (latest.lastReadChapter ? "Chapter " : "Episode ") + resumePart : ""}
                 </p>
                 <p
                   className={`text-sm text-primary-colour truncate ${Magnetik_Bold.className}`}

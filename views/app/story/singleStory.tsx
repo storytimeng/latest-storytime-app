@@ -57,6 +57,7 @@ import { useOfflineStories } from "@/src/hooks/useOfflineStories";
 import { showToast } from "@/lib/showNotification";
 import { useUserStore } from "@/src/stores/useUserStore";
 import { useAuthStore } from "@/src/stores/useAuthStore";
+import { FollowButton } from "@/components/reusables/AuthorFollowing";
 import { useAuthModalStore } from "@/src/stores/useAuthModalStore";
 import { CollaboratorsModal } from "@/components/reusables/modals/CollaboratorsModal";
 import { ImagePreviewModal } from "@/components/reusables/modals/ImagePreviewModal";
@@ -323,7 +324,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
     useDisclosure();
 
   const { data: ratingData, mutate: mutateRating } = useSWR(
-    storyId && !usingOfflineFallback ? `story-rating-${storyId}` : null,
+    storyId && !usingOfflineFallback ? `story-rating-${storyId}-${storeUser?.id ?? "guest"}` : null,
     async () => {
       const res = await client.get({ url: `/stories/${storyId}/rating` });
       return ((res?.data as any)?.data ?? res?.data) as
@@ -1026,6 +1027,10 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
     if (isSingleStory && activeTab === "episodes") setActiveTab("details");
   }, [isSingleStory, activeTab]);
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("commentId")) setActiveTab("reviews");
+  }, [storyId]);
+
   const handleReviewSubmit = async () => {
     if (!reviewText.trim() || !storyId) return;
     if (!isAuthenticated()) {
@@ -1574,6 +1579,10 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           </span>
           <ChevronRight size={14} />
         </button>
+        {!usingOfflineFallback && <div className="flex items-center gap-4 flex-wrap mb-4">
+          {!storyData?.anonymous && storyAuthorId && storyAuthorId !== currentUser?.id && <FollowButton authorId={storyAuthorId}/>}
+          <button type="button" className="text-sm underline py-2" onClick={()=>router.push(`/support?type=report&targetType=story&targetId=${storyId}&subject=${encodeURIComponent(storyData?.title || "Story")}`)}>Report story</button>
+        </div>}
       </div>
 
       <div className="top-0 z-30 sticky backdrop-blur-xl px-4 border-white/5 border-b bg-accent-shade-1/95">

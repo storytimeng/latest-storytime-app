@@ -1,5 +1,6 @@
 "use client";
 
+import { READER_THEME_STYLES, type ReaderTheme } from "@/src/hooks/useReaderSettings";
 import React from "react";
 import { Modal, ModalContent, ModalHeader, ModalBody } from "@heroui/modal";
 import { Check, BookOpen } from "lucide-react";
@@ -7,6 +8,7 @@ import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
 import { cn } from "@/lib/utils";
 
 interface ChapterDrawerProps {
+  readerTheme?: ReaderTheme;
   isOpen: boolean;
   onClose: () => void;
   storyTitle: string;
@@ -18,6 +20,7 @@ interface ChapterDrawerProps {
 
 export const ChapterDrawer = React.memo(
   ({
+    readerTheme = "paper",
     isOpen,
     onClose,
     storyTitle,
@@ -26,6 +29,7 @@ export const ChapterDrawer = React.memo(
     partLabel,
     onSelectChapter,
   }: ChapterDrawerProps) => {
+    const theme = READER_THEME_STYLES[readerTheme];
     return (
       <Modal
         isOpen={isOpen}
@@ -34,21 +38,21 @@ export const ChapterDrawer = React.memo(
         scrollBehavior="inside"
         backdrop="blur"
         classNames={{
-          base: "bg-accent-shade-1 max-h-[75vh] m-0 sm:m-auto rounded-t-2xl sm:rounded-2xl max-w-[28rem] md:max-w-lg w-full",
-          header: "border-b border-light-grey-2 pb-3",
+          base: `${theme.containerClass} max-h-[75vh] m-0 sm:m-auto rounded-t-2xl sm:rounded-2xl max-w-[28rem] md:max-w-lg w-full`,
+          header: "border-b border-current/20 pb-3",
           body: "py-2 px-0",
         }}
       >
         <ModalContent>
           <ModalHeader className="flex flex-col gap-0.5 pr-10">
-            <div className="flex items-center gap-2 text-primary-colour">
+            <div className="flex items-center gap-2 text-inherit">
               <BookOpen className="w-4 h-4 text-complimentary-colour shrink-0" />
               <span className={`text-base truncate ${Magnetik_Bold.className}`}>
                 {storyTitle}
               </span>
             </div>
             <p
-              className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
+              className={`text-xs text-inherit ${Magnetik_Regular.className}`}
             >
               {navigationList.length}{" "}
               {navigationList.length === 1
@@ -76,7 +80,7 @@ export const ChapterDrawer = React.memo(
                       "w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors",
                       isCurrent
                         ? "bg-complimentary-colour/10 text-complimentary-colour"
-                        : "text-primary-colour hover:bg-black/5",
+                        : "text-inherit hover:bg-black/5",
                     )}
                   >
                     <span
@@ -85,7 +89,7 @@ export const ChapterDrawer = React.memo(
                         Magnetik_Medium.className,
                         isCurrent
                           ? "bg-complimentary-colour text-white"
-                          : "bg-primary-colour/10 text-primary-colour",
+                          : "bg-primary-colour/10 text-inherit",
                       )}
                     >
                       {number}

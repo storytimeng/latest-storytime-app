@@ -1,5 +1,6 @@
 "use client";
 
+import { SponsoredCard } from "@/components/reusables/SponsoredCard";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/AppLink";
 import { useMemo, useEffect, useState } from "react";
@@ -401,6 +402,7 @@ const HomeView = () => {
           </div>
         )}
 
+      <SponsoredCard placement="home" />
       {/* Genre Pick */}
       <div className="top-[72px] z-40 sticky mb-6 py-2 bg-accent-shade-1">
         <div className="flex justify-between items-center">

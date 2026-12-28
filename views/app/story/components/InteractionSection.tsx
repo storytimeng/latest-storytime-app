@@ -9,7 +9,7 @@ interface InteractionSectionProps {
   isLiked: boolean;
   showComments?: boolean; // Optional, not used anymore
   onToggleLike: () => void;
-  onToggleComments?: () => void; // Optional, not used anymore
+  onToggleComments?: () => void;
 }
 
 export const InteractionSection = React.memo(
@@ -18,6 +18,7 @@ export const InteractionSection = React.memo(
     commentCount,
     isLiked,
     onToggleLike,
+    onToggleComments,
   }: InteractionSectionProps) => {
     return (
       <div className="p-3 space-y-2 rounded-lg bg-accent-shade-2">
@@ -48,14 +49,14 @@ export const InteractionSection = React.memo(
         </div>
 
         <div className="flex items-center justify-between pt-1">
-          <div className="flex items-center gap-1">
+          <button type="button" onClick={onToggleComments} className="flex min-h-11 items-center gap-1">
             <MessageCircle className="w-4 h-4 text-primary-shade-1" />
             <span
               className={`text-xs ${Magnetik_Regular.className} text-primary-colour`}
             >
               Comment
             </span>
-          </div>
+          </button>
           <span
             className={`${Magnetik_Regular.className} flex items-center gap-1 text-xs text-primary-colour`}
           >

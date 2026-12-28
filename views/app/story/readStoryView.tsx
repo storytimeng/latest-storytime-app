@@ -60,6 +60,8 @@ import { ReaderSettingsSheet } from "./components/ReaderSettingsSheet";
 
 import { StoryContent } from "./components/StoryContent";
 
+import { SponsoredCard } from "@/components/reusables/SponsoredCard";
+import { ReaderFeedback } from "./components/ReaderFeedback";
 import { InteractionSection } from "./components/InteractionSection";
 
 import { NavigationBar } from "./components/NavigationBar";
@@ -381,7 +383,9 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
 
     syncEpisodeIfNeeded,
 
-    initialContentId: initialContentId || undefined,
+    initialContentId: initialContentId || (hasChapters ? effectiveChapters : effectiveEpisodes)
+      .find((part: {chapterNumber?: number; episodeNumber?: number}) =>
+        Number(part.chapterNumber ?? part.episodeNumber) === Number(searchParams.get("resumePart")))?.id,
   });
 
   // Stable cache key for the per-chapter local accumulator.
@@ -432,6 +436,8 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     (contentId: string) => {
       const params = new URLSearchParams(searchParams.toString());
 
+      params.delete("resumePart");
+      params.delete("commentId");
       params.delete("chapterId");
 
       params.delete("episodeId");
@@ -930,6 +936,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
   useEffect(() => {
     if (
       !currentProgress ||
+      searchParams.has("commentId") ||
       hasRestoredScrollRef.current ||
       isContentLoading ||
       !contentContainerRef.current
@@ -959,7 +966,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
         hasRestoredScrollRef.current = true;
       }, 500);
     }
-  }, [currentProgress, isContentLoading]);
+  }, [currentProgress, isContentLoading, searchParams]);
 
   // Local-only progress tick loop. We do this on a short interval
   // (5s) to keep the locally tracked percentage/words fresh for
@@ -1186,7 +1193,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
           }
           onReport={() =>
             router.push(
-              `/support?subject=${encodeURIComponent(`Report story: ${activeStory.title}`)}`,
+              `/support?type=report&targetType=story&targetId=${storyId}&subject=${encodeURIComponent(activeStory.title)}${selectedChapterId ? "&partId="+selectedChapterId+"&partType="+(hasChapters?"chapter":"episode") : ""}`,
             )
           }
         />
@@ -1194,6 +1201,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
         {/* Table of Contents Drawer */}
         {hasNavigation && navigationList && (
           <ChapterDrawer
+            readerTheme={readerSettings.theme}
             isOpen={showChapterDrawer}
             onClose={() => setShowChapterDrawer(false)}
             storyTitle={activeStory.title}
@@ -1277,7 +1285,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
               </div>
             ) : (
               <div className="px-4 md:px-12 lg:px-24 xl:px-32 pt-24 pb-12 text-center">
-                <p className="text-primary-colour/60 text-sm">
+                <p className="text-inherit opacity-80 text-sm">
                   No content available for this{" "}
                   {hasNavigation ? partLabel.toLowerCase() : "story"} yet.
                 </p>
@@ -1285,14 +1293,14 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
             )}
 
             {isFirstPreviewUnit && (
-              <div className="space-y-3 bg-gradient-to-br from-[#FFF4E6] to-[#FFE7C7] mx-4 md:mx-12 lg:mx-24 xl:mx-32 mb-6 p-5 border border-complimentary-colour/30 rounded-2xl text-center">
+              <div className="space-y-3 bg-current/5 mx-4 md:mx-12 lg:mx-24 xl:mx-32 mb-6 p-5 border border-complimentary-colour/30 rounded-2xl text-center">
                 <p className="font-bold text-complimentary-colour text-xs uppercase tracking-wider">
                   End of Free Preview
                 </p>
-                <h3 className="font-bold text-[#361B17] text-base">
+                <h3 className="font-bold text-inherit text-base">
                   Keep reading with Storytime Premium
                 </h3>
-                <p className="mx-auto max-w-md text-[#5A3528] text-xs">
+                <p className="mx-auto max-w-md text-inherit text-xs">
                   Unlock the remaining{" "}
                   {hasNavigation
                     ? `${Math.max(1, navigationList.length - 1)} ${partLabel.toLowerCase()}${navigationList.length - 1 === 1 ? "" : "s"}`
@@ -1329,14 +1337,19 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
             {/* Interaction Section (only when online) */}
 
             {isOnline && (
-              <div className="px-4 md:px-12 lg:px-24 xl:px-32 pb-6">
+              <div className={`px-4 md:px-12 lg:px-24 xl:px-32 pb-6 ${readerSettings.theme === "night" ? "dark" : ""} [&_.bg-accent-shade-2]:bg-current/5 [&_.text-primary-colour]:text-inherit [&_.text-primary-shade-1]:text-inherit [&_.text-primary-shade-3]:text-inherit [&_.text-foreground]:text-inherit [&_.border-primary-shade-1]:border-current/20`}>
+                <SponsoredCard placement="reader" />
+                {user?.id && storyId && (
+                  <ReaderFeedback key={storyId + currentIndex} storyId={storyId} userId={user.id}
+                    onComment={() => commentsSectionRef.current?.querySelector("textarea")?.focus()} />
+                )}
                 <InteractionSection
                   likeCount={displayLikeCount}
                   commentCount={displayCommentCount}
                   isLiked={isLiked || false}
                   showComments={true}
                   onToggleLike={toggleLike}
-                  onToggleComments={() => {}}
+                  onToggleComments={() => commentsSectionRef.current?.querySelector("textarea")?.focus()}
                 />
 
                 {/* Comments Section */}
@@ -1350,6 +1363,8 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
                     }
                   >
                     <CommentsSection
+                      partId={selectedChapterId ?? undefined}
+                      partType={hasChapters ? "chapter" : hasEpisodes ? "episode" : undefined}
                       comments={comments || []}
                       onSubmitComment={handleCreateComment}
                       onUpdateComment={handleUpdateComment}
@@ -1377,6 +1392,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
 
             {readingMode === "listen" && (
               <StoryAudioBar
+                readerTheme={readerSettings.theme}
                 isVisible={isNavVisible}
                 isLoading={storyAudio.isLoading}
                 error={storyAudio.error}

@@ -7,10 +7,8 @@ export function OnboardingGate() {
   const router = useRouter();
 
   useEffect(() => {
-    const onboardingCompleted = localStorage.getItem("storyTimeOnboarding");
-    if (!onboardingCompleted || onboardingCompleted === "false") {
-      router.push("/auth/onboarding");
-    }
+    const done = document.cookie.split(/;\s*/).includes("storyTimeOnboarding=true");
+    router.replace(done ? "/home" : "/auth/onboarding");
   }, [router]);
 
   return null;

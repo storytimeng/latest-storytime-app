@@ -55,10 +55,10 @@ export const StoryPartFooter = React.memo(
 
     return (
       <div className="px-4 pb-6">
-        <div className="rounded-2xl border border-light-grey-2 bg-white p-4 space-y-3">
+        <div className="rounded-2xl border border-current/20 bg-current/5 p-4 space-y-3">
           <p
             className={cn(
-              "text-center text-xs text-primary-shade-4",
+              "text-center text-xs text-inherit opacity-80",
               Magnetik_Regular.className,
             )}
           >
@@ -87,7 +87,7 @@ export const StoryPartFooter = React.memo(
           ) : (
             <p
               className={cn(
-                "text-center text-sm text-primary-shade-4 py-2",
+                "text-center text-sm text-inherit opacity-80 py-2",
                 Magnetik_Regular.className,
               )}
             >
@@ -101,7 +101,7 @@ export const StoryPartFooter = React.memo(
               onClick={onPrevious}
               disabled={isLoading}
               className={cn(
-                "w-full flex items-center justify-center gap-2 rounded-xl border border-light-grey-2 text-primary-colour py-2.5 px-4 transition-colors hover:bg-accent-shade-1",
+                "w-full flex items-center justify-center gap-2 rounded-xl border border-current/20 text-inherit py-2.5 px-4 transition-colors hover:bg-current/10",
                 Magnetik_Medium.className,
                 isLoading && "opacity-60 cursor-not-allowed",
               )}

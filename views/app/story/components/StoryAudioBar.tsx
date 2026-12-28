@@ -1,5 +1,6 @@
 "use client";
 
+import { READER_THEME_STYLES, type ReaderTheme } from "@/src/hooks/useReaderSettings";
 import React, { useCallback, useMemo, useState } from "react";
 import { Button } from "@heroui/button";
 import { Slider } from "@heroui/slider";
@@ -28,6 +29,7 @@ import { PremiumGate } from "@/components/reusables/PremiumGate";
 import { useStoryAudioVoices } from "@/src/hooks/useStoryAudioVoices";
 
 interface StoryAudioBarProps {
+  readerTheme?: ReaderTheme;
   isVisible: boolean;
   isLoading?: boolean;
   error?: string | null;
@@ -50,6 +52,7 @@ interface StoryAudioBarProps {
 
 export const StoryAudioBar = React.memo(
   ({
+    readerTheme = "paper",
     isVisible,
     isLoading = false,
     error,
@@ -68,6 +71,7 @@ export const StoryAudioBar = React.memo(
     onUseDeviceTts,
     onSwitchBackToNatural,
   }: StoryAudioBarProps) => {
+    const theme = READER_THEME_STYLES[readerTheme];
     const store = useTTSStore();
     const { voices, isLoading: isLoadingVoices } = useStoryAudioVoices();
     const [showSpeedPopover, setShowSpeedPopover] = useState(false);
@@ -133,7 +137,7 @@ export const StoryAudioBar = React.memo(
 
     return (
       <div
-        className={`fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl bg-accent-shade-1/95 backdrop-blur-md z-40 transition-transform duration-300 ease-in-out border-t border-light-grey-2 shadow-lg ${
+        className={`fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[28rem] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl ${theme.headerClass} backdrop-blur-md z-40 transition-transform duration-300 ease-in-out border-t border-current/20 shadow-lg ${
           isVisible ? "translate-y-0" : "translate-y-full pointer-events-none"
         }`}
       >
@@ -142,14 +146,14 @@ export const StoryAudioBar = React.memo(
           <div className="flex justify-center items-center gap-2">
             <Headphones className="w-4 h-4 text-complimentary-colour" />
             <span
-              className={`text-xs text-primary-shade-4 ${Magnetik_Medium.className}`}
+              className={`text-xs text-inherit ${Magnetik_Medium.className}`}
             >
               {usingDeviceTtsFallback
                 ? "Device voice narration (fallback)"
                 : "Natural voice narration"}
             </span>
             {isLoading && (
-              <Loader2 className="w-3.5 h-3.5 text-primary-shade-4 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 text-inherit animate-spin" />
             )}
           </div>
 
@@ -195,7 +199,7 @@ export const StoryAudioBar = React.memo(
               aria-label="Back 15 seconds"
               onPress={handleSkipBack15}
               isDisabled={isLoading || store.elapsedSeconds <= 0}
-              className="hover:bg-black/5 w-12 h-12 text-primary-colour"
+              className="hover:bg-black/5 w-12 h-12 text-inherit"
             >
               <div className="flex flex-col items-center leading-none">
                 <RotateCcw className="w-5 h-5" />
@@ -232,7 +236,7 @@ export const StoryAudioBar = React.memo(
               aria-label="Forward 15 seconds"
               onPress={handleSkipForward15}
               isDisabled={isLoading || !store.estimatedDurationSeconds}
-              className="hover:bg-black/5 w-12 h-12 text-primary-colour"
+              className="hover:bg-black/5 w-12 h-12 text-inherit"
             >
               <div className="flex flex-col items-center leading-none">
                 <RotateCw className="w-5 h-5" />
@@ -243,7 +247,7 @@ export const StoryAudioBar = React.memo(
 
           <div className="flex items-center gap-3">
             <span
-              className={`text-xs text-primary-shade-4 w-10 text-right ${Magnetik_Regular.className}`}
+              className={`text-xs text-inherit w-10 text-right ${Magnetik_Regular.className}`}
             >
               {formatDuration(store.elapsedSeconds)}
             </span>
@@ -264,7 +268,7 @@ export const StoryAudioBar = React.memo(
               }}
             />
             <span
-              className={`text-xs text-primary-shade-4 w-10 ${Magnetik_Regular.className}`}
+              className={`text-xs text-inherit w-10 ${Magnetik_Regular.className}`}
             >
               {formatDuration(store.estimatedDurationSeconds)}
             </span>
@@ -285,7 +289,7 @@ export const StoryAudioBar = React.memo(
                     <Button
                       size="sm"
                       variant="light"
-                      className={`text-xs text-primary-shade-4 ${Magnetik_Medium.className}`}
+                      className={`text-xs text-inherit ${Magnetik_Medium.className}`}
                     >
                       {store.playbackRate}x
                     </Button>
@@ -321,7 +325,7 @@ export const StoryAudioBar = React.memo(
                     size="sm"
                     variant="light"
                     isDisabled={isLoadingVoices || voices.length === 0}
-                    className={`text-xs text-primary-shade-4 max-w-[5.5rem] truncate ${Magnetik_Medium.className}`}
+                    className={`text-xs text-inherit max-w-[5.5rem] truncate ${Magnetik_Medium.className}`}
                     startContent={<Mic className="w-3.5 h-3.5 shrink-0" />}
                   >
                     {selectedVoice?.name ?? "Voice"}
@@ -362,13 +366,13 @@ export const StoryAudioBar = React.memo(
                     aria-label={`Previous ${partLabel.toLowerCase()}`}
                     disabled={currentIndex === 0}
                     onClick={onPreviousChapter}
-                    className="flex items-center gap-0.5 disabled:opacity-30 px-1.5 py-1 rounded text-[11px] text-primary-shade-4 hover:text-primary-colour"
+                    className="flex items-center gap-0.5 disabled:opacity-30 px-1.5 py-1 rounded text-[11px] text-inherit hover:text-inherit"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Prev</span>
                   </button>
                   <span
-                    className={`text-xs text-primary-shade-4 truncate ${Magnetik_Regular.className}`}
+                    className={`text-xs text-inherit truncate ${Magnetik_Regular.className}`}
                   >
                     {partLabel} {currentIndex + 1}/{totalChapters}
                   </span>
@@ -377,7 +381,7 @@ export const StoryAudioBar = React.memo(
                     aria-label={`Next ${partLabel.toLowerCase()}`}
                     disabled={currentIndex >= totalChapters - 1}
                     onClick={onNextChapter}
-                    className="flex items-center gap-0.5 disabled:opacity-30 px-1.5 py-1 rounded text-[11px] text-primary-shade-4 hover:text-primary-colour"
+                    className="flex items-center gap-0.5 disabled:opacity-30 px-1.5 py-1 rounded text-[11px] text-inherit hover:text-inherit"
                   >
                     <span className="hidden sm:inline">Next</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -385,7 +389,7 @@ export const StoryAudioBar = React.memo(
                 </>
               ) : (
                 <span
-                  className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
+                  className={`text-xs text-inherit ${Magnetik_Regular.className}`}
                 >
                   Listen mode
                 </span>
@@ -398,7 +402,7 @@ export const StoryAudioBar = React.memo(
                 variant="light"
                 size="sm"
                 onPress={handleVolumeToggle}
-                className="text-primary-shade-4"
+                className="text-inherit"
               >
                 {store.volume === 0 ? (
                   <VolumeX className="w-4 h-4" />
@@ -412,7 +416,7 @@ export const StoryAudioBar = React.memo(
                   size="sm"
                   variant="light"
                   onPress={onStop}
-                  className={`text-xs text-primary-shade-4 ${Magnetik_Medium.className}`}
+                  className={`text-xs text-inherit ${Magnetik_Medium.className}`}
                 >
                   Stop
                 </Button>

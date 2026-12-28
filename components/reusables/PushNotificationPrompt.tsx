@@ -55,13 +55,18 @@ export const PushNotificationPrompt: React.FC<PushNotificationPromptProps> = ({
   if (!forceShow && (dismissed || permission === "denied")) return null;
 
   const handleEnable = async () => {
-    await subscribe();
+    const saved = await subscribe();
+    if (!saved) {
+      showToast({ type: "error", message: "Push registration failed. Check browser permissions and try again." });
+      return;
+    }
     const currentPerm = getPermissionState();
     if (currentPerm === "granted") {
       try {
         const token = await ensureValidToken();
-        if (token) {
-          await fetch(`${getApiBaseUrl()}/users/preferences`, {
+        if (!token) throw new Error();
+        {
+          const response = await fetch(`${getApiBaseUrl()}/users/preferences`, {
             method: "PATCH",
             headers: {
               "Content-Type": "application/json",
@@ -69,9 +74,11 @@ export const PushNotificationPrompt: React.FC<PushNotificationPromptProps> = ({
             },
             body: JSON.stringify({ pushNotificationsEnabled: true }),
           });
+          if (!response.ok) throw new Error();
         }
       } catch {
-        // Non-fatal preference sync failure
+        showToast({ type: "error", message: "Could not save your notification preference. Check Settings." });
+        return;
       }
       showToast({
         type: "success",

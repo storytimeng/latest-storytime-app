@@ -25,6 +25,8 @@ interface Comment {
 }
 
 interface CommentsSectionProps {
+  partType?: "chapter" | "episode";
+  partId?: string;
   comments: Comment[];
   onSubmitComment: (text: string, parentId?: string) => Promise<any>;
   onUpdateComment?: (id: string, text: string) => Promise<void>;
@@ -38,6 +40,7 @@ interface CommentsSectionProps {
 }
 
 export const CommentsSection = ({
+  partType,partId,
   comments,
   onSubmitComment,
   onUpdateComment,
@@ -392,6 +395,20 @@ export const CommentsSection = ({
     });
   };
 
+  const visitedComment = React.useRef<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("commentId");
+    if (!id || visitedComment.current === id) return;
+    const target = document.getElementById("comment-" + id);
+    if (!target) return;
+    const frame = requestAnimationFrame(() => {
+      visitedComment.current = id;
+      target.scrollIntoView({ block: "center" });
+      target.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [organizedComments]);
+
   const renderComment = (comment: Comment, depth: number = 0) => {
     const isCollapsed = collapsedThreads.has(comment.id);
     const hasReplies = comment.replies && comment.replies.length > 0;
@@ -401,11 +418,13 @@ export const CommentsSection = ({
     return (
       <motion.div
         key={comment.id}
+        id={"comment-" + comment.id}
+        tabIndex={-1}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.3 }}
-        className="relative"
+        className="relative focus:ring-2 focus:ring-complimentary-colour rounded-xl"
       >
         {/* Vertical line for threading - thicker and more visible like Reddit */}
         {depth > 0 && (
@@ -560,9 +579,9 @@ export const CommentsSection = ({
                     <Link
                       href={`/support?type=report&targetType=comment&targetId=${encodeURIComponent(
                         comment.id,
-                      )}&title=${encodeURIComponent(
+                      )}&subject=${encodeURIComponent(
                         `Comment by ${comment.user.penName || "Reader"}`,
-                      )}`}
+                      )}${partType && partId ? "&partType="+partType+"&partId="+partId : ""}`}
                       className="flex items-center gap-1 hover:bg-default-200 px-2 py-1 rounded font-medium text-default-400 hover:text-red-500 text-xs transition-colors"
                     >
                       <Flag size={11} />

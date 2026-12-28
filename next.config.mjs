@@ -28,6 +28,17 @@ const nextConfig = {
   ...(isAndroid
     ? {}
     : {
+        async rewrites() {
+          return [{ source: "/ads.txt", destination: "/api/ads-text" }];
+        },
+        async redirects() {
+          return [{
+            source: "/",
+            missing: [{ type: "cookie", key: "storyTimeOnboarding", value: "true" }],
+            destination: "/auth/onboarding",
+            permanent: false,
+          }];
+        },
         async headers() {
           return [
             {

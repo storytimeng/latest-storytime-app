@@ -43,14 +43,14 @@ export const ReaderSettingsSheet = React.memo(
         placement="bottom"
         backdrop="blur"
         classNames={{
-          base: "bg-accent-shade-1 max-w-[28rem] md:max-w-lg w-full m-0 sm:m-auto rounded-t-2xl sm:rounded-2xl",
-          header: "border-b border-light-grey-2 pb-3",
+          base: `${READER_THEME_STYLES[settings.theme].containerClass} max-w-[28rem] md:max-w-lg w-full m-0 sm:m-auto rounded-t-2xl sm:rounded-2xl`,
+          header: "border-b border-current/20 pb-3",
           body: "py-4 space-y-5",
         }}
       >
         <ModalContent>
           <ModalHeader className="flex items-center justify-between pr-10">
-            <span className={`text-base text-primary-colour ${Magnetik_Bold.className}`}>
+            <span className={`text-base text-inherit ${Magnetik_Bold.className}`}>
               Reading Appearance
             </span>
           </ModalHeader>
@@ -59,7 +59,7 @@ export const ReaderSettingsSheet = React.memo(
             {/* Theme */}
             <div className="space-y-2">
               <p
-                className={`text-xs uppercase tracking-wider text-primary-shade-4 ${Magnetik_Medium.className}`}
+                className={`text-xs uppercase tracking-wider text-inherit ${Magnetik_Medium.className}`}
               >
                 Page Theme
               </p>
@@ -92,7 +92,7 @@ export const ReaderSettingsSheet = React.memo(
             {/* Font Family */}
             <div className="space-y-2">
               <p
-                className={`text-xs uppercase tracking-wider text-primary-shade-4 ${Magnetik_Medium.className}`}
+                className={`text-xs uppercase tracking-wider text-inherit ${Magnetik_Medium.className}`}
               >
                 Font
               </p>
@@ -110,8 +110,8 @@ export const ReaderSettingsSheet = React.memo(
                       className={cn(
                         "rounded-xl border px-3 py-2.5 text-sm transition-all text-left flex items-center justify-between",
                         active
-                          ? "border-complimentary-colour bg-complimentary-colour/10 text-primary-colour font-semibold"
-                          : "border-light-grey-2 bg-white/70 text-primary-shade-5 hover:bg-white",
+                          ? "border-complimentary-colour bg-complimentary-colour/10 text-inherit font-semibold"
+                          : "border-current/20 bg-current/5 text-inherit hover:bg-current/10",
                       )}
                     >
                       <span>{font.label}</span>
@@ -126,12 +126,12 @@ export const ReaderSettingsSheet = React.memo(
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <p
-                  className={`text-xs uppercase tracking-wider text-primary-shade-4 ${Magnetik_Medium.className}`}
+                  className={`text-xs uppercase tracking-wider text-inherit ${Magnetik_Medium.className}`}
                 >
                   Text Size
                 </p>
                 <span
-                  className={`text-xs text-primary-colour ${Magnetik_Medium.className}`}
+                  className={`text-xs text-inherit ${Magnetik_Medium.className}`}
                 >
                   {settings.fontSize}px
                 </span>
@@ -146,13 +146,13 @@ export const ReaderSettingsSheet = React.memo(
                   onPress={() =>
                     onUpdate({ fontSize: settings.fontSize - 1 })
                   }
-                  className="border-light-grey-2 text-primary-colour"
+                  className="border-current/20 text-inherit"
                 >
                   <Minus className="w-4 h-4" />
                 </Button>
                 <div className="flex-1 text-center">
                   <span
-                    className={`text-primary-colour ${Magnetik_Regular.className}`}
+                    className={`text-inherit ${Magnetik_Regular.className}`}
                     style={{
                       fontSize: `${Math.min(settings.fontSize, 22)}px`,
                     }}
@@ -169,7 +169,7 @@ export const ReaderSettingsSheet = React.memo(
                   onPress={() =>
                     onUpdate({ fontSize: settings.fontSize + 1 })
                   }
-                  className="border-light-grey-2 text-primary-colour"
+                  className="border-current/20 text-inherit"
                 >
                   <Plus className="w-4 h-4" />
                 </Button>
@@ -179,7 +179,7 @@ export const ReaderSettingsSheet = React.memo(
             {/* Line Spacing */}
             <div className="space-y-2">
               <p
-                className={`text-xs uppercase tracking-wider text-primary-shade-4 ${Magnetik_Medium.className}`}
+                className={`text-xs uppercase tracking-wider text-inherit ${Magnetik_Medium.className}`}
               >
                 Line Spacing
               </p>
@@ -196,7 +196,7 @@ export const ReaderSettingsSheet = React.memo(
                         Magnetik_Medium.className,
                         active
                           ? "border-complimentary-colour bg-complimentary-colour text-white"
-                          : "border-light-grey-2 bg-white/70 text-primary-colour hover:bg-white",
+                          : "border-current/20 bg-current/5 text-inherit hover:bg-current/10",
                       )}
                     >
                       {opt.label}
@@ -210,7 +210,7 @@ export const ReaderSettingsSheet = React.memo(
             <Button
               variant="flat"
               size="sm"
-              className="w-full bg-black/5 text-primary-colour"
+              className="w-full bg-black/5 text-inherit"
               startContent={<RotateCcw className="w-3.5 h-3.5" />}
               onPress={onReset}
             >

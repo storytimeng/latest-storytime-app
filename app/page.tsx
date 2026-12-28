@@ -13,10 +13,5 @@ export const metadata: Metadata = IS_ANDROID
     };
 
 export default function AuthPage() {
-  return (
-    <>
-      <OnboardingGate />
-      <HomePage />
-    </>
-  );
+  return IS_ANDROID ? <OnboardingGate /> : <HomePage />;
 }

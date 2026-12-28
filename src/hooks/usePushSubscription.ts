@@ -21,7 +21,7 @@ export interface UsePushSubscriptionResult {
   /** Last error message, if any. */
   error: string | null;
   /** Trigger the native permission prompt and subscribe. */
-  subscribe: () => Promise<void>;
+  subscribe: () => Promise<boolean>;
   /** Unsubscribe and tell the backend to drop the subscription. */
   unsubscribe: () => Promise<void>;
 }
@@ -52,15 +52,6 @@ export function usePushSubscription(
       try {
         const sub = await getExistingSubscription();
         if (!cancelled) setIsSubscribed(!!sub);
-        // If browser permission is already granted, ensure backend has the active subscription synced
-        if (!cancelled && perm === "granted" && !sub) {
-          try {
-            await subscribeToPush(opts);
-            if (!cancelled) setIsSubscribed(true);
-          } catch {
-            // Silent background sync
-          }
-        }
       } catch {
         // Ignore - permission/subscription not available.
       } finally {
@@ -79,10 +70,12 @@ export function usePushSubscription(
       await subscribeToPush(opts);
       setIsSubscribed(true);
       setPermission("granted");
+      return true;
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       setError(msg);
       setPermission(getPermissionState());
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -93,7 +86,7 @@ export function usePushSubscription(
     setError(null);
     try {
       const ok = await unsubscribeFromPush(opts);
-      setIsSubscribed(!ok && false);
+      if (ok) setIsSubscribed(false);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       setError(msg);

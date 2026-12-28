@@ -21,6 +21,7 @@ export interface PremiumFeatures {
 
 export interface UsePremiumFeaturesReturn {
   isPremium: boolean;
+  canShowAds: boolean;
   features: PremiumFeatures;
   isLoading: boolean;
   checkFeature: (feature: keyof PremiumFeatures) => boolean;
@@ -77,6 +78,7 @@ export const usePremiumFeatures = (): UsePremiumFeaturesReturn => {
 
   return {
     isPremium,
+    canShowAds: !isLoggedIn || (!error && data?.isPremium === false && !user?.isPremium),
     features,
     isLoading: isLoggedIn ? isLoading && !data && !error : false,
     checkFeature,

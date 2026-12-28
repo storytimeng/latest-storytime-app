@@ -521,7 +521,7 @@ export const StoryContent = React.memo(
         {contextMenu.isOpen && (
           <div
             role="menu"
-            className="fixed z-[100] bg-white rounded-xl shadow-xl border border-light-grey-2 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+            className={`fixed z-[100] ${themeStyle.containerClass} rounded-xl shadow-xl border border-light-grey-2 overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
             style={{
               left: Math.min(
                 Math.max(contextMenu.x, 100),
@@ -535,7 +535,7 @@ export const StoryContent = React.memo(
             <button
               type="button"
               role="menuitem"
-              className="flex items-center gap-2 px-4 py-3 text-sm text-primary-colour hover:bg-accent-shade-1 transition-colors w-full active:bg-accent-colour whitespace-nowrap"
+              className="flex items-center gap-2 px-4 py-3 text-sm text-inherit hover:bg-current/10 transition-colors w-full active:bg-accent-colour whitespace-nowrap"
               onClick={handlePlayFromHere}
             >
               <Play className="w-4 h-4 text-complimentary-colour fill-complimentary-colour shrink-0" />

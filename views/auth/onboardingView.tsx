@@ -26,13 +26,12 @@ export default function OnboardingView() {
     const step = ONBOARDING_STEPS.find((s) => s.id === stepId);
     if (step && typeof window !== "undefined") {
       const newHash = `#${step.hashId}`;
-      window.history.replaceState(null, "", `/onboarding${newHash}`);
+      window.history.replaceState(null, "", newHash);
     }
   };
 
   useEffect(() => {
     router.prefetch(ONBOARDING_CONFIG.routes.onComplete);
-    router.prefetch(ONBOARDING_CONFIG.routes.onSkip);
 
     const stepFromHash = getStepFromHash();
     setCurrentStep(stepFromHash);
@@ -57,6 +56,11 @@ export default function OnboardingView() {
     (step) => step.id === currentStep,
   );
 
+  const finish = () => {
+    document.cookie = "storyTimeOnboarding=true; Path=/; Max-Age=31536000; SameSite=Lax";
+    router.replace(ONBOARDING_CONFIG.routes.onComplete);
+  };
+
   const handleNext = () => {
     if (currentStep < ONBOARDING_STEPS.length) {
       setDirection("forward");
@@ -64,17 +68,11 @@ export default function OnboardingView() {
       setCurrentStep(nextStep);
       updateHash(nextStep);
     } else {
-      // Mark onboarding as completed before navigating
-      localStorage.setItem("storyTimeOnboarding", "true");
-      router.push(ONBOARDING_CONFIG.routes.onComplete);
+      finish();
     }
   };
 
-  const handleSkip = () => {
-    // Mark onboarding as completed even when skipping
-    localStorage.setItem("storyTimeOnboarding", "true");
-    router.push(ONBOARDING_CONFIG.routes.onSkip);
-  };
+  const handleSkip = finish;
 
   const goToStep = (stepId: number) => {
     setDirection(stepId > currentStep ? "forward" : "backward");

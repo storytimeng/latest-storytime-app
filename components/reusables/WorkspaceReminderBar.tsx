@@ -1,5 +1,6 @@
 "use client";
 
+import { PushNotificationPrompt } from "./PushNotificationPrompt";
 import React, { useEffect, useMemo, useState } from "react";
 import { Bell, BellOff, Check, Clock, Pencil, Trash2, X } from "lucide-react";
 import { Button } from "@heroui/button";
@@ -73,7 +74,7 @@ export const WorkspaceReminderBar: React.FC<WorkspaceReminderBarProps> = ({
 
   const hasSavedTime = Boolean(savedTimeRaw && String(savedTimeRaw).trim());
   const isDisabled =
-    savedScheduleRaw === "off" || savedScheduleRaw === "none";
+    !savedScheduleRaw || savedScheduleRaw === "off" || savedScheduleRaw === "none";
   const isActive = hasSavedTime && !isDisabled;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -354,6 +355,10 @@ export const WorkspaceReminderBar: React.FC<WorkspaceReminderBarProps> = ({
             </Button>
           </div>
         </div>
+      )}
+      {isActive && !isOpen && (
+        <PushNotificationPrompt className="mt-3" title="Get reminders on this device"
+          description="Your reminder appears in Notifications. Enable browser alerts to see it outside Storytime." />
       )}
     </div>
   );

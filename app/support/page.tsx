@@ -73,6 +73,7 @@ function SupportFormInner() {
   });
   const [email, setEmail] = useState(user?.email || "");
   const [subject, setSubject] = useState(initialSubject);
+  const [reason,setReason] = useState("inappropriate_content");
   const [details, setDetails] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
@@ -126,6 +127,9 @@ function SupportFormInner() {
           category,
           targetType,
           targetId,
+          reason: category === "content_report" ? reason : undefined,
+          partId: searchParams.get("partId") || undefined,
+          partType: searchParams.get("partType") || undefined,
           subject: subject.trim(),
           details: details.trim(),
         }),
@@ -264,6 +268,15 @@ function SupportFormInner() {
               />
             </div>
 
+            {category === "content_report" && <label className="block text-sm text-primary-colour">Reason for reporting
+              <select className="mt-1 w-full rounded-xl border border-light-grey-2 bg-white p-3" value={reason} onChange={e=>setReason(e.target.value)}>
+                <option value="inappropriate_content">Inappropriate content</option>
+                <option value="offensive_language">Offensive words or language</option>
+                <option value="plagiarism">Plagiarism or copied work</option>
+                <option value="harassment">Harassment or bullying</option>
+                <option value="other">Something else</option>
+              </select>
+            </label>}
             <div>
               <label
                 htmlFor="report-subject"
@@ -295,7 +308,7 @@ function SupportFormInner() {
                 required
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
-                placeholder="Describe what happened or what account/data action you are requesting..."
+                maxLength={5000} placeholder={category === "content_report" && reason === "plagiarism" ? "Include the original title, author, source link and matching passages." : "Describe the issue and where it happened."}
                 className={`w-full rounded-xl border border-light-grey-2 p-3.5 text-sm text-primary-colour focus:outline-none focus:border-complimentary-colour ${Magnetik_Regular.className}`}
               />
             </div>

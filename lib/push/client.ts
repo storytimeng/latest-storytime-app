@@ -72,8 +72,8 @@ export async function getExistingSubscription(): Promise<PushSubscription | null
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
     return null;
   }
-  const reg = await navigator.serviceWorker.ready;
-  return reg.pushManager.getSubscription();
+  const reg = await navigator.serviceWorker.getRegistration();
+  return reg?.pushManager?.getSubscription() ?? null;
 }
 
 /**
@@ -103,7 +103,8 @@ export async function subscribeToPush(
     );
   }
 
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (!reg?.active) throw new Error("Push service isn't ready. Reload and try again.");
   const subscription = await reg.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(vapidKey),
@@ -129,6 +130,7 @@ export async function subscribeToPush(
   });
 
   if (!res.ok) {
+    await subscription.unsubscribe();
     throw new Error(`Failed to save push subscription (${res.status})`);
   }
 
