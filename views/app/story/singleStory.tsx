@@ -1,4 +1,5 @@
 "use client";
+import {guestReadTarget} from "@/src/lib/guestPreview";
 import {Discovery} from "@/components/ReaderInsights";
 import { Link } from "@/components/AppLink";
 import { useRouter } from "next/navigation";
@@ -979,7 +980,11 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
         (hasContent ? contentList[0]?.id : undefined);
 
       if (!isAuthenticated()) {
-        openAuthModal("choice", buildReadUrl(targetId, mode));
+        const preview = storyId && !usingOfflineFallback
+          ? guestReadTarget(storyId, contentId, contentList[0]?.id, mode)
+          : null;
+        if (preview) router.push(preview);
+        else openAuthModal("choice", buildReadUrl(targetId, mode));
         return;
       }
       const isFirstPart =
@@ -1011,6 +1016,8 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
     },
     [
       previewParts,
+      storyId,
+      usingOfflineFallback,
       buildReadUrl,
       checkFeature,
       contentList,

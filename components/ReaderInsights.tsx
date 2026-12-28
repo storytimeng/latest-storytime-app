@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTTSStore } from "@/src/stores/useTTSStore";
-import { usePathname } from "next/navigation";
+import { previewHref } from "@/src/lib/guestPreview";
+import { useStory } from "@/src/hooks/useStoryDetail";
+import { usePathname, useRouter } from "next/navigation";
 import useSWR from "swr";
 import { getApiBaseUrl } from "@/src/lib/apiBase";
 import { useAuthStore } from "@/src/stores/useAuthStore";
@@ -122,10 +124,7 @@ export function Discovery({
 }) {
   const policy = usePolicy(),
     signedIn = useAuthStore((s) => !!s.token),
-    open = useAuthModalStore((s) => s.openModal);
-  const [sample, setSample] = useState<Sample>(),
-    [loading, setLoading] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
+    router = useRouter();
   useEffect(() => {
     const record = () => {
       if (!document.hidden) void event(story, "detail");
@@ -134,6 +133,47 @@ export function Discovery({
     document.addEventListener("visibilitychange", record);
     return () => document.removeEventListener("visibilitychange", record);
   }, [story]);
+  if (signedIn || !policy?.guestEnabled || !available) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => router.push(previewHref(story))}
+      className="mb-5 w-full rounded-full border border-current/25 py-3 text-sm font-semibold"
+    >
+      Read a free sample
+    </button>
+  );
+}
+
+export function GuestReader({ story }: { story: string }) {
+  const router = useRouter();
+  const open = useAuthModalStore((s) => s.openModal);
+  const signedIn = useAuthStore((s) => !!s.token);
+  const { story: details } = useStory(story);
+  const [attempt, retry] = useState(0);
+  const [sample, setSample] = useState<Sample>();
+  const end = useRef<HTMLDivElement>(null);
+  const storyPath = IS_ANDROID
+    ? rewriteForCapacitor("/story/" + story)
+    : "/story/" + story;
+  useEffect(() => {
+    let cancelled = false;
+    if (signedIn) return;
+    async function load() {
+      try {
+        const data = visitor()
+          ? await insights<Sample>(story + "/sample", {})
+          : { reason: "login", offset: 0 };
+        if (!cancelled) setSample(data);
+      } catch {
+        if (!cancelled) setSample({ reason: "error", offset: 0 });
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [story, attempt, signedIn]);
   useEffect(() => {
     const node = end.current;
     if (!sample?.content || !node || !window.IntersectionObserver) return;
@@ -146,7 +186,6 @@ export function Discovery({
     observer.observe(node);
     return () => observer.disconnect();
   }, [sample, story]);
-  if (signedIn || !policy?.guestEnabled || !available) return null;
   function login() {
     const params = new URLSearchParams();
     if (sample?.part)
@@ -154,82 +193,98 @@ export function Discovery({
     if (sample?.offset) params.set("previewWords", String(sample.offset));
     params.set("fromPreview", "1");
     const href = "/story/" + story + "/read?" + params;
-    void event(story, "loginPrompt", { part: sample?.part });
-    open("choice", IS_ANDROID ? rewriteForCapacitor(href) : href);
-  }
-  async function request() {
-    setLoading(true);
-    try {
-      if (!visitor()) {
-        login();
-        return;
-      }
-      const data = await insights<Sample>(story + "/sample", {});
-      if (data.reason === "login") {
-        login();
-        return;
-      }
-      setSample(data);
-    } catch {
-      setSample({ reason: "error", offset: 0 });
-    } finally {
-      setLoading(false);
+    const destination = IS_ANDROID ? rewriteForCapacitor(href) : href;
+    if (signedIn) {
+      router.replace(destination);
+      return;
     }
+    void event(story, "loginPrompt", { part: sample?.part });
+    open("choice", destination);
   }
-  if (!sample)
-    return (
-      <button
-        type="button"
-        disabled={loading}
-        onClick={request}
-        className="mb-5 w-full rounded-full border border-current/25 py-3 text-sm font-semibold"
-      >
-        {loading ? "Opening preview..." : "Read a free sample"}
-      </button>
-    );
   return (
-    <section className="mb-6 space-y-4 rounded-2xl border border-current/15 p-5">
-      <div className="text-xs font-bold tracking-widest uppercase">
-        Free preview
-      </div>
-      {sample.content && (
-        <div
-          className="whitespace-pre-line pb-6 leading-8 text-base"
-          style={{
-            maskImage:
-              "linear-gradient(black calc(100% - 2.5rem), transparent)",
-          }}
-        >
-          {decode(sample.content)}
-        </div>
-      )}
-      <div ref={end} className="text-center space-y-2" aria-live="polite">
-        <strong>
-          {sample.reset
-            ? "Preview limit reached"
-            : sample.content
-              ? "Enjoying this story?"
-              : sample.reason === "error"
-                ? "Preview unavailable"
-                : "Sign in to read this short story"}
-        </strong>
-        {sample.reset && (
-          <p className="text-sm">
-            More samples available {new Date(sample.reset).toLocaleString()}.
-          </p>
-        )}
-        <p className="text-sm opacity-80">
-          Sign in or create a free account to keep reading and save your place.
-        </p>
+    <main className="min-h-dvh bg-accent-shade-1 text-primary">
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-current/10 bg-accent-shade-1 px-5 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
         <button
-          className="rounded-full bg-complimentary-colour text-white font-bold py-3 px-6"
           type="button"
-          onClick={login}
+          onClick={() => router.replace(storyPath)}
+          className="text-sm font-semibold"
         >
-          Continue reading
+          &larr; Story details
         </button>
-      </div>
-    </section>
+        <span className="text-xs font-bold uppercase tracking-widest">
+          Free preview
+        </span>
+      </header>
+      <article className="mx-auto max-w-2xl px-6 py-9 sm:px-10">
+        <h1 className="mb-7 text-2xl font-bold leading-tight">
+          {details?.title}
+        </h1>
+        {!sample && !signedIn && <p role="status">Opening preview...</p>}
+        {sample?.content && (
+          <div
+            className="whitespace-pre-line pb-8 text-lg leading-9"
+            style={{
+              maskImage:
+                "linear-gradient(black calc(100% - 3rem), transparent)",
+            }}
+          >
+            {decode(sample.content)}
+          </div>
+        )}
+        {(sample || signedIn) && (
+          <div
+            ref={end}
+            className="space-y-3 rounded-2xl border border-current/15 p-6 text-center"
+            aria-live="polite"
+          >
+            <h2 className="text-lg font-bold">
+              {signedIn
+                ? "Ready to read?"
+                : sample?.reset
+                  ? "Preview limit reached"
+                  : sample?.content
+                    ? "Enjoying this story?"
+                    : sample?.reason === "error"
+                      ? "Preview unavailable"
+                      : sample?.reason === "login"
+                        ? "Sign in to read"
+                        : "Sign in to read this short story"}
+            </h2>
+            {sample?.reset && !signedIn && (
+              <p className="text-sm">
+                More samples available {new Date(sample.reset).toLocaleString()}
+                .
+              </p>
+            )}
+            {!signedIn && (
+              <p className="text-sm opacity-80">
+                Sign in or create a free account to keep reading and save your
+                place.
+              </p>
+            )}
+            {sample?.reason === "error" && !signedIn && (
+              <button
+                type="button"
+                className="block mx-auto underline text-sm"
+                onClick={() => {
+                  setSample(undefined);
+                  retry((n) => n + 1);
+                }}
+              >
+                Retry preview
+              </button>
+            )}
+            <button
+              className="rounded-full bg-complimentary-colour px-6 py-3 font-bold text-white"
+              type="button"
+              onClick={login}
+            >
+              Continue reading
+            </button>
+          </div>
+        )}
+      </article>
+    </main>
   );
 }
 function decode(text: string) {

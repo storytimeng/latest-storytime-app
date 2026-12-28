@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { X, ArrowLeft, LogIn, UserPlus } from "lucide-react";
+import { previewAfterDismiss } from "@/src/lib/guestPreview";
 import { useAuthModalStore } from "@/src/stores/useAuthModalStore";
 import LoginView from "@/views/auth/loginView";
 import SignupView from "@/views/auth/signupView";
@@ -128,6 +129,15 @@ export const AuthModal = () => {
 
   if (!isOpen) return null;
 
+  const keepBrowsing = () => {
+    const preview = previewAfterDismiss(
+      useAuthModalStore.getState().redirectTo,
+      window.location.href,
+    );
+    closeModal();
+    if (preview) router.push(preview);
+  };
+
   const handleSuccess = () => {
     const target = consumeRedirect();
     closeModal();
@@ -232,7 +242,7 @@ export const AuthModal = () => {
 
       <button
         type="button"
-        onClick={closeModal}
+        onClick={keepBrowsing}
         className={`w-full text-center text-xs text-primary-shade-3 hover:text-primary-colour pt-1 ${Magnetik_Regular.className}`}
       >
         Maybe later, keep browsing

@@ -2,6 +2,7 @@
 
 import { Suspense, lazy } from "react";
 import { useSearchParams } from "next/navigation";
+import { GuestReader } from "@/components/ReaderInsights";
 import { Skeleton } from "@heroui/skeleton";
 
 // Lazy load ReadStoryView
@@ -27,6 +28,10 @@ export default function StoryClientPage() {
         <p className="text-primary">Please select a story to view.</p>
       </div>
     );
+  }
+
+  if (mode === "preview" && /^[\w-]+$/.test(id)) {
+    return <GuestReader key={id} story={id} />;
   }
 
   // Render Reader Mode if mode=read
