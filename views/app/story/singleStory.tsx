@@ -1,4 +1,5 @@
 "use client";
+import {Discovery} from "@/components/ReaderInsights";
 import { Link } from "@/components/AppLink";
 import { useRouter } from "next/navigation";
 import React, {
@@ -941,6 +942,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
   }, [storyProgress, contentList, structure, aggregatedData]);
 
   const isExclusive = Boolean(storyData?.onlyOnStorytime);
+  const previewParts=Number((storyData as {freeParts?:number})?.freeParts || 1);
   const isExclusiveLocked =
     isExclusive && !isAuthor && !checkFeature("exclusiveStories");
 
@@ -983,7 +985,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
       const isFirstPart =
         !hasContent ||
         isSingleStory ||
-        (contentList[0]?.id && targetId === contentList[0]?.id);
+        contentList.slice(0,previewParts).some((item:{id:string})=>targetId===item.id);
 
       // Allow Chapter/Episode 1 (or single-story excerpt) as a Free Preview (Checklist A.2)
       if (
@@ -1008,6 +1010,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
       router.push(buildReadUrl(targetId, mode));
     },
     [
+      previewParts,
       buildReadUrl,
       checkFeature,
       contentList,
@@ -1552,7 +1555,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           )}
         </div>
 
-        {structure != "single" && (
+        {effectiveStory.description && (
           <div className="mb-4">
             <p
               className={cn(
@@ -1574,6 +1577,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
           </div>
         )}
 
+        {storyId && !usingOfflineFallback && <Discovery key={storyId} story={storyId} available={isSingleStory || !!contentList.length}/>}
         {showCredits ? <button
           onClick={onOpenCollaborators}
           className="flex items-center gap-2 mb-4 text-primary/50 hover:text-primary/70 text-xs uppercase tracking-wider transition-colors"
@@ -1834,12 +1838,12 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
                         {item.title ||
                           `${structure === "chapters" ? "Chapter" : "Episode"} ${index + 1}`}
                       </h3>
-                      {isExclusive && index === 0 && (
+                      {isExclusive && index < previewParts && (
                         <span className="bg-[#E8F5E9] px-1.5 py-0.5 border border-[#C8E6C9] rounded font-bold text-[#1B5E20] text-[9px] uppercase tracking-wider shrink-0">
                           Free Preview
                         </span>
                       )}
-                      {isExclusiveLocked && index > 0 && (
+                      {isExclusiveLocked && index >= previewParts && (
                         <span className="inline-flex items-center gap-0.5 bg-complimentary-colour/15 px-1.5 py-0.5 rounded font-bold text-[9px] text-complimentary-colour uppercase tracking-wider shrink-0">
                           <Lock size={9} />
                           Premium

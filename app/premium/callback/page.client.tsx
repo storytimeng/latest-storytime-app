@@ -9,6 +9,8 @@ import {
   Magnetik_Regular,
   Magnetik_SemiBold,
 } from "@/lib/font";
+import { insights } from "@/components/ReaderInsights";
+import { authDestination } from "@/src/lib/routeAccess";
 import { verifySubscription } from "@/src/lib/subscriptions";
 import { usePremiumFeatures } from "@/src/hooks/usePremiumFeatures";
 import { useAuthStore } from "@/src/stores/useAuthStore";
@@ -104,6 +106,12 @@ export default function PremiumCallbackPage() {
           sessionStorage.removeItem(PENDING_PAYMENT_REFERENCE_KEY);
           refreshPremiumStatusRef.current();
           setStatus("success");
+          try {
+            const saved=JSON.parse(sessionStorage.getItem("premiumReader")||"null");
+            if(saved && Date.now()-saved.time<86400000 && /^[a-f0-9-]{36}$/i.test(saved.story)){
+              void insights(saved.story+"/events",{id:crypto.randomUUID(),kind:"upgrade"}).catch(()=>undefined)
+            }
+          }catch{/* Storage is optional. */}
           setMessage(
             "Payment successful. Premium is now active on your account.",
           );
@@ -185,7 +193,15 @@ export default function PremiumCallbackPage() {
           {status === "success" && (
             <Button
               className={`w-full bg-primary-shade-6 text-universal-white ${Magnetik_Medium.className}`}
-              onPress={() => router.push("/home")}
+              onPress={()=>{
+                let target="/home";
+                try{
+                  const saved=JSON.parse(sessionStorage.getItem("premiumReader")||"null");
+                  sessionStorage.removeItem("premiumReader");
+                  if(saved && Date.now()-saved.time<86400000 && /^\/story[/?]/.test(saved.path))target=authDestination(saved.path,location.origin)||target;
+                }catch{/* No stored reader. */}
+                window.location.assign(target)
+              }}
             >
               Start reading
             </Button>

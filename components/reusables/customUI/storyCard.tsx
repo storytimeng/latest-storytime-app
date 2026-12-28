@@ -1,4 +1,5 @@
 "use client";
+import {useImpression} from "@/components/ReaderInsights";
 
 import { Card } from "@heroui/card";
 import { ThumbsUp, Pencil, Trash2, Eye, Crown } from "lucide-react";
@@ -79,6 +80,7 @@ const StoryCard = ({
       "Anonymous";
   const displayGenre = story.genres?.[0] || "Uncategorized";
 
+  const impression=useImpression(String(story.id));
   const storyLink = `/story/${story.id}`;
 
   const cardContent = (
@@ -282,7 +284,7 @@ const StoryCard = ({
   }
 
   return (
-    <Link href={storyLink} className="block">
+    <Link ref={impression} href={storyLink} className="block">
       {cardContent}
     </Link>
   );

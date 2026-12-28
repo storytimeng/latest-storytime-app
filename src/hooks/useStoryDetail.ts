@@ -1,4 +1,5 @@
 import React from "react";
+import {useAuthStore} from "@/src/stores/useAuthStore";
 import useSWR, { preload } from "swr";
 import {
   storiesControllerFindOne,
@@ -48,8 +49,9 @@ const unwrap = (response: any) => {
 
 // Hook to fetch a single story by ID
 export function useStory(storyId: string | undefined) {
+  const viewer=useAuthStore(s=>s.token);
   const { data, error, isLoading, mutate } = useSWR(
-    storyId ? `/stories/${storyId}` : null,
+    storyId ? [`/stories/${storyId}`,viewer] : null,
     async () => {
       if (!storyId) return null;
       const response = await storiesControllerFindOne({
@@ -61,6 +63,7 @@ export function useStory(storyId: string | undefined) {
       return unwrap(response);
     },
     {
+      keepPreviousData:false,
       revalidateOnFocus: false,
     },
   );
@@ -291,8 +294,9 @@ export function useStoryComments(storyId: string | undefined) {
 
 // Hook to fetch story chapters
 export function useStoryChapters(storyId: string | undefined) {
+  const viewer=useAuthStore(s=>s.token);
   const { data, error, isLoading, mutate } = useSWR(
-    storyId ? `/stories/${storyId}/chapters` : null,
+    storyId ? [`/stories/${storyId}/chapters`,viewer] : null,
     async () => {
       if (!storyId) return null;
       const response = await storiesControllerGetStoryChapters({
@@ -312,8 +316,9 @@ export function useStoryChapters(storyId: string | undefined) {
 
 // Hook to fetch story episodes
 export function useStoryEpisodes(storyId: string | undefined) {
+  const viewer=useAuthStore(s=>s.token);
   const { data, error, isLoading, mutate } = useSWR(
-    storyId ? `/stories/${storyId}/episodes` : null,
+    storyId ? [`/stories/${storyId}/episodes`,viewer] : null,
     async () => {
       if (!storyId) return null;
       const response = await storiesControllerGetStoryEpisodes({
@@ -347,8 +352,9 @@ export async function fetchEpisodeById(episodeId: string) {
 
 // Hook to fetch a single chapter by ID
 export function useChapter(chapterId: string | undefined) {
+  const viewer=useAuthStore(s=>s.token);
   const { data, error, isLoading, mutate } = useSWR(
-    chapterId ? `/stories/chapters/${chapterId}` : null,
+    chapterId ? [`/stories/chapters/${chapterId}`,viewer] : null,
     async () => {
       if (!chapterId) return null;
       const response = await storiesControllerGetChapterById({
@@ -357,7 +363,7 @@ export function useChapter(chapterId: string | undefined) {
       return unwrap(response);
     },
     {
-      keepPreviousData: true,
+      keepPreviousData: false,
       revalidateOnFocus: false,
     },
   );
@@ -373,8 +379,9 @@ export function useChapter(chapterId: string | undefined) {
 
 // Hook to fetch a single episode by ID
 export function useEpisode(episodeId: string | undefined) {
+  const viewer=useAuthStore(s=>s.token);
   const { data, error, isLoading, mutate } = useSWR(
-    episodeId ? `/stories/episodes/${episodeId}` : null,
+    episodeId ? [`/stories/episodes/${episodeId}`,viewer] : null,
     async () => {
       if (!episodeId) return null;
       const response = await storiesControllerGetEpisodeById({
@@ -383,7 +390,7 @@ export function useEpisode(episodeId: string | undefined) {
       return unwrap(response);
     },
     {
-      keepPreviousData: true,
+      keepPreviousData: false,
       revalidateOnFocus: false,
     },
   );

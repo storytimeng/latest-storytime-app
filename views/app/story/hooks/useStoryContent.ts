@@ -372,7 +372,7 @@ export function useStoryContent({
     ? currentOfflinePart?.content || ""
     : isChapterMode || isEpisodeMode
       ? resolvedPart?.content || ""
-      : activeStory?.content || activeStory?.description || "";
+      : activeStory?.content || "";
 
   const currentTitle = isUsingOfflineData
     ? currentOfflinePart?.title || activeStory?.title

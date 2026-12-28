@@ -1,4 +1,5 @@
 "use client";
+import {Paywall,useReadSession} from "@/components/ReaderInsights";
 
 import React, {
   useState,
@@ -792,9 +793,10 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
   const lastFlushedReadingTimeRef = useRef(0);
   const hasFlushedCompletionRef = useRef(false);
 
+  const previewOnly=Boolean((activeStory as {previewOnly?:boolean}|undefined)?.previewOnly);
   const flushProgressToServer = useCallback(
     async (options?: { abortable?: boolean }) => {
-      if (!isOnline || !user) return;
+      if (!isOnline || !user || previewOnly) return;
 
       const localState = localProgress.getLocal();
       const deltaReadingTime = Math.max(
@@ -860,6 +862,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     [
       isOnline,
       user,
+      previewOnly,
       localProgress,
       hasChapters,
       hasEpisodes,
@@ -1033,6 +1036,8 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
     hasFlushedCompletionRef.current = false;
   }, [selectedChapterId]);
 
+  useReadSession(storyId,hasNavigation?selectedChapterId||undefined:undefined,isUsingOfflineData||isPartLoading?undefined:currentContent,storyContentRef,readingMode==="listen");
+
   // Loading state - keep the skeleton up until BOTH the network fetch
   // and the offline (IndexedDB) check have settled. Without the second
   // clause, an offline user would see a single render of the
@@ -1109,7 +1114,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
   const isFirstPreviewUnit =
     isExclusiveStoryFlag &&
     !canReadFullExclusive &&
-    (!hasNavigation || currentIndex === 0);
+    (!hasNavigation || currentIndex < ((activeStory as {freeParts?:number}).freeParts || 1));
 
   const isExclusiveLocked =
     !isUsingOfflineData &&
@@ -1292,34 +1297,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
               </div>
             )}
 
-            {isFirstPreviewUnit && (
-              <div className="space-y-3 bg-current/5 mx-4 md:mx-12 lg:mx-24 xl:mx-32 mb-6 p-5 border border-complimentary-colour/30 rounded-2xl text-center">
-                <p className="font-bold text-complimentary-colour text-xs uppercase tracking-wider">
-                  End of Free Preview
-                </p>
-                <h3 className="font-bold text-inherit text-base">
-                  Keep reading with Storytime Premium
-                </h3>
-                <p className="mx-auto max-w-md text-inherit text-xs">
-                  Unlock the remaining{" "}
-                  {hasNavigation
-                    ? `${Math.max(1, navigationList.length - 1)} ${partLabel.toLowerCase()}${navigationList.length - 1 === 1 ? "" : "s"}`
-                    : "story"}
-                  , plus natural voice narration and offline downloads.
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    router.push(
-                      `/premium?storyId=${encodeURIComponent(storyId)}&reason=exclusiveStory`,
-                    )
-                  }
-                  className="inline-flex justify-center items-center bg-complimentary-colour hover:opacity-90 shadow-sm px-6 py-2.5 rounded-full font-semibold text-white text-sm transition-opacity"
-                >
-                  Unlock with Premium
-                </button>
-              </div>
-            )}
+            {isFirstPreviewUnit && (!nextPart || currentIndex+1>=((activeStory as {freeParts?:number}).freeParts||1)) && <Paywall story={storyId} onClick={()=>router.push("/premium?storyId="+encodeURIComponent(storyId)+"&reason=exclusiveStory")}/>}
 
             {hasNavigation ? (
               <StoryPartFooter

@@ -1,4 +1,5 @@
 "use client";
+import {WriterInsights} from "@/components/WriterInsights";
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { Button } from "@heroui/button";
@@ -414,7 +415,7 @@ const PenView = () => {
           <p
             className={`text-[10px] text-primary-shade-4 ${Magnetik_Regular.className}`}
           >
-            Total Views
+            Total Reads
           </p>
         </div>
         <div className="border-light-grey-2 border-l">
@@ -431,6 +432,7 @@ const PenView = () => {
         </div>
       </div>
 
+      <WriterInsights stories={((effectiveStories??[]) as ExtendedStory[]).filter(s=>storyStatusKind(s)!=="draft").map(s=>({id:String(s.id),title:s.title||"Untitled"}))}/>
       {/* Resume Draft Shortcut */}
       {latestDraft && (
         <button
