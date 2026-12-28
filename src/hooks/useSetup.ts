@@ -5,6 +5,7 @@
  */
 
 import { useState, useCallback, useEffect, useMemo } from "react";
+import { useAuthModalStore } from "@/src/stores/useAuthModalStore";
 import { useRouter } from "next/navigation";
 import useSWRMutation from "swr/mutation";
 
@@ -412,10 +413,18 @@ export function useSetup() {
   );
 
   /**
-   * Complete setup and navigate to home
+   * Return to the requested page after account verification and setup
    */
   const completeSetup = useCallback(() => {
-    router.push(SETUP_CONFIG.routes.onComplete);
+    const target = useAuthModalStore.getState().consumeRedirect();
+    router.push(
+      target &&
+        !["/setup", "/auth/setup"].includes(
+          target.split(/[?#]/)[0].replace(/\/+$/, ""),
+        )
+        ? target
+        : SETUP_CONFIG.routes.onComplete,
+    );
   }, [router]);
 
   /**

@@ -4,14 +4,19 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/src/stores/useAuthStore";
 import { useAuthModalStore } from "@/src/stores/useAuthModalStore";
 import { prepareAuthSession } from "@/src/lib/authSession";
-import { isAuthRestrictedPath } from "@/src/lib/routeAccess";
+import {
+  authDestination,
+  guestFallback,
+  isAuthRestrictedPath,
+} from "@/src/lib/routeAccess";
 export {
   isAuthRestrictedPath,
   AUTH_RESTRICTED_PATHS,
 } from "@/src/lib/routeAccess";
 
-export function useAuthGate() {
-  const path = usePathname();
+export function useAuthGate(route?: string) {
+  const pathname = usePathname();
+  const path = route ?? pathname;
   const router = useRouter();
   const token = useAuthStore((s) => s.token);
   const open = useAuthModalStore((s) => s.openModal);
@@ -22,12 +27,11 @@ export function useAuthGate() {
       const valid = await prepareAuthSession().catch(() => null);
       if (cancelled) return;
       if (!valid && isAuthRestrictedPath(path, !navigator.onLine)) {
-        open("choice");
-        router.replace(
-          /^\/story\/[^/]+\/read\/?$/.test(path)
-            ? path.replace(/\/read\/?$/, "")
-            : "/home",
+        open(
+          "choice",
+          authDestination(window.location.href, window.location.origin),
         );
+        router.replace(guestFallback(path));
         return;
       }
       setAllowed({ path, token: useAuthStore.getState().token });
@@ -60,12 +64,12 @@ export function useAuthGate() {
       const url = new URL(link.href, window.location.href);
       if (
         url.origin !== window.location.origin ||
-        !isAuthRestrictedPath(url.pathname, !navigator.onLine)
+        !isAuthRestrictedPath(url.pathname + url.search, !navigator.onLine)
       )
         return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      open("choice");
+      open("choice", authDestination(url.href, window.location.origin));
     };
     document.addEventListener("click", intercept, true);
     return () => document.removeEventListener("click", intercept, true);

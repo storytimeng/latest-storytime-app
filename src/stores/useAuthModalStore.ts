@@ -13,6 +13,7 @@ interface AuthModalStore {
   redirectTo: string | null;
   openModal: (view?: AuthViewType, redirectTo?: string | null) => void;
   closeModal: () => void;
+  continueSignup: () => void;
   setView: (view: AuthViewType) => void;
   consumeRedirect: () => string | null;
 }
@@ -23,7 +24,9 @@ export const useAuthModalStore = create<AuthModalStore>((set, get) => ({
   redirectTo: null,
   openModal: (view = "choice", redirectTo = null) =>
     set({ isOpen: true, view, redirectTo }),
-  closeModal: () => set({ isOpen: false }),
+  closeModal: () => set({ isOpen: false, redirectTo: null }),
+  // Signup still needs OTP verification and setup before navigation.
+  continueSignup: () => set({ isOpen: false }),
   setView: (view) => set({ view }),
   consumeRedirect: () => {
     const target = get().redirectTo;

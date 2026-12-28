@@ -15,7 +15,7 @@ const FOCUSABLE_SELECTOR =
 
 export const AuthModal = () => {
   const router = useRouter();
-  const { isOpen, view, closeModal, setView, consumeRedirect } =
+  const { isOpen, view, closeModal, continueSignup, setView, consumeRedirect } =
     useAuthModalStore();
   const [dragY, setDragY] = useState(0);
   const touchStartYRef = useRef<number | null>(null);
@@ -254,7 +254,7 @@ export const AuthModal = () => {
       case "signup":
         return (
           <SignupView
-            onSuccess={handleSuccess}
+            onSuccess={continueSignup}
             onSwitchView={handleSwitchView}
           />
         );
@@ -274,8 +274,14 @@ export const AuthModal = () => {
     <div
       data-auth-modal
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 backdrop-blur-sm p-4 overflow-y-auto"
-      onClick={closeModal}
     >
+      <button
+        type="button"
+        aria-label="Dismiss sign-in"
+        tabIndex={-1}
+        className="absolute inset-0"
+        onClick={closeModal}
+      />
       <div
         ref={dialogRef}
         role="dialog"
@@ -283,7 +289,6 @@ export const AuthModal = () => {
         aria-label={dialogTitle}
         tabIndex={-1}
         data-auth-allow
-        onClick={(e) => e.stopPropagation()}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -292,7 +297,7 @@ export const AuthModal = () => {
             ? { transform: `translateY(${dragY}px)`, transition: "none" }
             : undefined
         }
-        className="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 max-h-[88vh] overflow-y-auto no-scrollbar focus:outline-none"
+        className="relative bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 max-h-[88vh] overflow-y-auto no-scrollbar focus:outline-none"
       >
         {/* Swipe handle + top bar */}
         <div className="flex items-center justify-between mb-2">
