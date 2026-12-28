@@ -8,7 +8,6 @@ import {
   LeaderboardHeader,
   LeaderboardResetCard,
   LeaderboardSkeletonList,
-  ViewMoreRankingsButton,
 } from "@/components/ambassador/AmbassadorLeaderboardComponents";
 import {
   fetchAmbassadorDashboard,
@@ -21,13 +20,16 @@ import {
   type LeaderboardScope,
 } from "@/src/lib/leaderboard";
 import { useRequireAmbassador } from "@/src/hooks/useRequireAmbassador";
-import { useUserProfile } from "@/src/hooks/useUserProfile";
+import { RankWindow } from "@/components/reusables/RankWindow";
+import { useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { showToast } from "@/lib/showNotification";
 
 export default function AmbassadorLeaderboardView() {
   const { isLoading: guardLoading, isAmbassador } = useRequireAmbassador();
-  const { user } = useUserProfile();
+  const requestId = useRef(0);
+  const [ownRank, setOwnRank] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
   const [scope, setScope] = useState<LeaderboardScope>("campus");
   const [entries, setEntries] = useState<AmbassadorLeaderboardEntry[]>([]);
   const [nextResetDate, setNextResetDate] = useState("");
@@ -58,6 +60,8 @@ export default function AmbassadorLeaderboardView() {
 
   const loadLeaderboard = useCallback(
     async (nextScope: LeaderboardScope, offset = 0, append = false) => {
+      const request = ++requestId.current;
+      setFailed(false);
       if (offset === 0) {
         setLoading(true);
       } else {
@@ -71,20 +75,26 @@ export default function AmbassadorLeaderboardView() {
           offset,
         });
 
+        if (request !== requestId.current) return;
+        setOwnRank(data.ownRank);
         setEntries((current) =>
           append ? [...current, ...data.leaderboard] : data.leaderboard,
         );
         setNextResetDate(data.nextResetDate);
         setHasMore(data.hasMore);
       } catch {
+        if (request !== requestId.current) return;
+        setFailed(true);
         if (!append) {
           setEntries([]);
           setHasMore(false);
         }
         showToast({ type: "error", message: "Failed to load leaderboard" });
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
+        if (request === requestId.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
     [],
@@ -106,7 +116,6 @@ export default function AmbassadorLeaderboardView() {
   };
 
   const showEmptyState = !loading && entries.length === 0;
-  const currentUserId = user?.id;
 
   if (guardLoading || !isAmbassador) {
     return (
@@ -131,22 +140,34 @@ export default function AmbassadorLeaderboardView() {
         ) : showEmptyState ? (
           <LeaderboardEmptyState />
         ) : (
-          <div className="mx-4 space-y-2">
-            {entries.map((entry) => (
-              <LeaderboardEntryCard
-                key={`${entry.ambassadorId}-${entry.rank}`}
-                entry={entry}
-                isCurrentUser={entry.user?.id === currentUserId}
-              />
-            ))}
+          <div className="mx-4">
+            <RankWindow
+              key={scope}
+              label="Ambassador rankings"
+              rows={entries}
+              ownRank={ownRank}
+              more={hasMore}
+              loading={loadingMore}
+              error={failed}
+              onMore={handleLoadMore}
+              render={(entry, mine) => (
+                <LeaderboardEntryCard entry={entry} isCurrentUser={mine} />
+              )}
+              unloaded={
+                <div className="p-4 font-semibold text-sm text-primary-colour">
+                  #{ownRank} &middot; You
+                </div>
+              }
+            />
           </div>
         )}
-
-        {!loading && !showEmptyState && hasMore && (
-          <ViewMoreRankingsButton
-            loading={loadingMore}
-            onClick={handleLoadMore}
-          />
+        {showEmptyState && failed && (
+          <button
+            className="mx-4 underline"
+            onClick={() => loadLeaderboard(scope)}
+          >
+            Retry rankings
+          </button>
         )}
 
         {nextResetDate && (

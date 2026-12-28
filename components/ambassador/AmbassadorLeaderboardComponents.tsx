@@ -192,7 +192,7 @@ export function LeaderboardEntryCard({
             "text-sm text-primary-colour truncate",
           )}
         >
-          {displayName}
+          {displayName}{isCurrentUser?" (You)":""}
         </p>
         <p
           className={cn(

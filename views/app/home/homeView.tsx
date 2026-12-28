@@ -1,7 +1,8 @@
 "use client";
 
 import { Recommendations } from "@/components/reusables/AuthorFollowing";
-import { SponsoredCard } from "@/components/reusables/SponsoredCard";
+import { AnimatePresence } from "framer-motion";
+import { useSponsoredSlot } from "@/components/reusables/SponsoredCard";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/AppLink";
 import { useMemo, useEffect, useState } from "react";
@@ -222,6 +223,19 @@ const HomeView = () => {
       : popularStories;
   }, [popularStories, freeOnly]);
 
+  const slot = useSponsoredSlot(
+    "home",
+    !selectedGenres.length && !freeOnly && exclusiveStories.length > 0,
+    isOnline,
+  );
+  const card = slot?.kind === "card" ? slot.content : null;
+  const recentAd = effectiveRecent.length ? card : null;
+  const trendingAd = !recentAd && effectiveTrending.length ? card : null;
+  const popularAd = !recentAd && !trendingAd ? card : null;
+  const strip = (
+    <AnimatePresence>{slot?.kind === "strip" && slot.content}</AnimatePresence>
+  );
+
   // Memoize story sections to prevent whole view re-render
   const RecentStoriesSection = useMemo(() => {
     if (!effectiveRecent.length) {
@@ -231,6 +245,7 @@ const HomeView = () => {
       <StoryGroup
         title="Recently Added Stories"
         stories={effectiveRecent}
+        sponsor={recentAd}
         categorySlug="recently-added"
         onLoadMore={loadMoreRecent}
         hasMore={hasMoreRecent}
@@ -238,6 +253,7 @@ const HomeView = () => {
       />
     );
   }, [
+    recentAd,
     effectiveRecent,
     recentLoading,
     hasMoreRecent,
@@ -253,6 +269,7 @@ const HomeView = () => {
       <StoryGroup
         title="Trending Now"
         stories={effectiveTrending}
+        sponsor={trendingAd}
         categorySlug="trending"
         onLoadMore={loadMoreTrending}
         hasMore={hasMoreTrending}
@@ -260,6 +277,7 @@ const HomeView = () => {
       />
     );
   }, [
+    trendingAd,
     effectiveTrending,
     trendingLoading,
     hasMoreTrending,
@@ -275,6 +293,7 @@ const HomeView = () => {
       <StoryGroup
         title="Popular This Week"
         stories={effectivePopular}
+        sponsor={popularAd}
         categorySlug="popular"
         onLoadMore={loadMorePopular}
         hasMore={hasMorePopular}
@@ -282,6 +301,7 @@ const HomeView = () => {
       />
     );
   }, [
+    popularAd,
     effectivePopular,
     popularLoading,
     hasMorePopular,
@@ -369,7 +389,9 @@ const HomeView = () => {
         </p>
       </section>
 
-      {hasMounted && isOnline && !selectedGenres.length && <Recommendations freeOnly={freeOnly}/>}
+      {hasMounted && isOnline && !selectedGenres.length && (
+        <Recommendations freeOnly={freeOnly} />
+      )}
 
       {/* Only on Storytime - Carousel (hidden when Free-to-Read filter is active) */}
       {!selectedGenres.length &&
@@ -396,6 +418,7 @@ const HomeView = () => {
             ) : (
               <StoriesCarousel
                 stories={exclusiveStories.slice(0, 5)}
+                sponsor={slot?.kind === "carousel" ? slot.content : null}
                 autoPlay={true}
                 autoPlayInterval={5000}
                 showControls={true}
@@ -405,7 +428,6 @@ const HomeView = () => {
           </div>
         )}
 
-      <SponsoredCard placement="home" />
       {/* Genre Pick */}
       <div className="top-[72px] z-40 sticky mb-6 py-2 bg-accent-shade-1">
         <div className="flex justify-between items-center">
@@ -487,10 +509,15 @@ const HomeView = () => {
         {selectedGenres.length > 0 ? (
           <>
             {/* Show filtered results - separate section for each selected genre */}
-            {selectedGenres.map((genre) => (
-              <GenreSection key={genre} genre={genre} />
+            {selectedGenres.map((genre, index) => (
+              <GenreSection
+                key={genre}
+                genre={genre}
+                sponsor={index === 0 ? card : null}
+              />
             ))}
 
+            {strip}
             {/* Show clear filters button if needed */}
             <div className="flex justify-center pt-4">
               <Button
@@ -545,6 +572,7 @@ const HomeView = () => {
 
             {/* Show all stories when no filters - using memoized sections */}
             {RecentStoriesSection}
+            {strip}
             {TrendingStoriesSection}
             {PopularStoriesSection}
           </>

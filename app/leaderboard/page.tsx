@@ -12,7 +12,9 @@ import {
   Info,
 } from "lucide-react";
 import { Link } from "@/components/AppLink";
-import { Avatar } from "@heroui/avatar";
+import useSWRInfinite from "swr/infinite";
+import { RankWindow } from "@/components/reusables/RankWindow";
+import { useUserStore } from "@/src/stores/useUserStore";
 import { Switch } from "@heroui/switch";
 import { Skeleton } from "@heroui/skeleton";
 import { Magnetik_Bold, Magnetik_Medium, Magnetik_Regular } from "@/lib/font";
@@ -25,23 +27,152 @@ import { showToast } from "@/lib/showNotification";
 type BoardTab = "readers" | "authors" | "time";
 type BoardPeriod = "week" | "month" | "all";
 
+type Row = { rank: number; score: number; name: string; mine: boolean };
+type Page = { entries: Row[]; me: Row | null; hasMore: boolean };
+function Standings({
+  board,
+  period,
+  viewer,
+}: {
+  board: BoardTab;
+  period: BoardPeriod;
+  viewer: boolean;
+}) {
+  const userKey = useUserStore((s) => s.user?.id);
+  const { data, error, isValidating, size, setSize, mutate } =
+    useSWRInfinite<Page>(
+      (index, prev: Page | null) =>
+        prev && !prev.hasMore
+          ? null
+          : [
+              "standings",
+              board,
+              period,
+              index,
+              viewer,
+              viewer ? userKey : null,
+            ],
+      async ([, , , index]: [
+        string,
+        string,
+        string,
+        number,
+        boolean,
+        string | null | undefined,
+      ]) => {
+        const token = viewer ? await ensureValidToken() : null;
+        const response = await fetch(
+          getApiBaseUrl() +
+            "/users/leaderboard/standings?board=" +
+            board +
+            "&period=" +
+            period +
+            "&offset=" +
+            index * 20,
+          {
+            headers: token ? { Authorization: "Bearer " + token } : {},
+            cache: "no-store",
+          },
+        );
+        if (!response.ok) throw Error("Unable to load rankings");
+        const json = await response.json();
+        return json.data ?? json;
+      },
+      {
+        keepPreviousData: false,
+        revalidateFirstPage: false,
+        dedupingInterval: 1000,
+      },
+    );
+  if (!data)
+    return error ? (
+      <button onClick={() => mutate()} className="text-sm underline">
+        Retry rankings
+      </button>
+    ) : (
+      <Skeleton className="h-64 rounded-2xl" />
+    );
+  const rows = data.flatMap((page) => page.entries);
+  const me = data[0]?.me;
+  const render = (item: Row, mine: boolean) => {
+    const metric =
+      board === "time"
+        ? Math.round(item.score / 60).toLocaleString() + " min"
+        : item.score.toLocaleString() +
+          (item.score === 1 ? " story" : " stories") +
+          (board === "authors" ? " published" : " read");
+    return (
+      <div
+        className={
+          "flex items-center gap-3 px-3 py-4 text-primary-colour " +
+          (mine ? "bg-orange-50 border-y border-orange-200" : "")
+        }
+      >
+        <span className="text-center font-semibold text-sm min-w-9">
+          #{item.rank}
+        </span>
+        <span className="rounded-full size-9 shrink-0 grid place-items-center bg-orange-100 font-semibold">
+          {item.name[0]?.toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{item.name}</p>
+          <p className="text-xs opacity-70">{metric}</p>
+        </div>
+        {item.rank <= 5 && (
+          <Trophy className="size-4 text-orange-600" aria-label="Top five" />
+        )}
+        {mine && (
+          <span className="rounded-full bg-orange-200 px-2 py-1 text-xs font-semibold">
+            You
+          </span>
+        )}
+      </div>
+    );
+  };
+  return (
+    <div className="space-y-2">
+      {viewer && !me && (
+        <p className="text-xs text-primary-shade-4">
+          You have no public rank for this period.
+        </p>
+      )}
+      {rows.length ? (
+        <RankWindow
+          label="Community rankings"
+          rows={rows}
+          ownRank={me?.rank}
+          render={render}
+          unloaded={me && render(me, true)}
+          more={!!data[data.length - 1]?.hasMore}
+          loading={isValidating || (!error && size > data.length)}
+          error={!!error}
+          onMore={() => {
+            if (error) void mutate();
+            else void setSize(data.length + 1);
+          }}
+        />
+      ) : (
+        <p className="p-6 text-sm text-center">
+          No qualifying entries for this period yet.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function LeaderboardPage() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const signedIn = useAuthStore((s) => s.isAuthenticated());
+  const viewerId = useUserStore((s) => s.user?.id);
   const { stats } = useApiUserStats();
 
   const [activeTab, setActiveTab] = useState<BoardTab>("readers");
   const [period, setPeriod] = useState<BoardPeriod>("month");
-  const [isLoading, setIsLoading] = useState(true);
-  const [boards, setBoards] = useState<Record<BoardTab, any[]>>({
-    readers: [],
-    authors: [],
-    time: [],
-  });
+  const [changing, setChanging] = useState(false);
   const [publicOptIn, setPublicOptIn] = useState<boolean>(true);
   const [prefsLoaded, setPrefsLoaded] = useState(false);
 
   useEffect(() => {
-    if (!isAuthenticated()) return;
+    if (!signedIn) return;
     let mounted = true;
     (async () => {
       try {
@@ -65,62 +196,10 @@ export default function LeaderboardPage() {
     return () => {
       mounted = false;
     };
-  }, [isAuthenticated]);
-
-  useEffect(() => {
-    let mounted = true;
-    setIsLoading(true);
-    (async () => {
-      try {
-        const base = getApiBaseUrl();
-        const [readersRes, authorsRes, timeRes] = await Promise.all([
-          fetch(`${base}/users/leaderboard/readers?limit=15&period=${period}`),
-          fetch(`${base}/users/leaderboard/authors?limit=15&period=${period}`),
-          fetch(
-            `${base}/users/leaderboard/reading-time?limit=15&period=${period}`,
-          ),
-        ]);
-
-        const parseBoard = async (res: Response) => {
-          if (!res.ok) return [];
-          const json = await res.json();
-          const list = json?.data?.leaderboard ?? json?.leaderboard ?? [];
-          return Array.isArray(list) ? list : [];
-        };
-
-        const [readers, authors, time] = await Promise.all([
-          parseBoard(readersRes),
-          parseBoard(authorsRes),
-          parseBoard(timeRes),
-        ]);
-
-        if (mounted) {
-          setBoards({
-            readers,
-            authors,
-            time: time.filter(
-              (item: any) =>
-                Number(
-                  item?.totalReadingTime ?? item?.totalReadingTimeSeconds ?? 0,
-                ) >= 60,
-            ),
-          });
-        }
-      } catch (err) {
-        console.error("Failed to fetch leaderboard:", err);
-      } finally {
-        if (mounted) setIsLoading(false);
-      }
-    })();
-
-    return () => {
-      mounted = false;
-    };
-  }, [period, publicOptIn]);
+  }, [signedIn, viewerId]);
 
   const handleToggleOptIn = async (nextValue: boolean) => {
-    const previous = publicOptIn;
-    setPublicOptIn(nextValue);
+    setChanging(true);
     try {
       const token = await ensureValidToken();
       if (!token) throw new Error("Please log in first");
@@ -133,6 +212,7 @@ export default function LeaderboardPage() {
         body: JSON.stringify({ publicLeaderboardOptIn: nextValue }),
       });
       if (!res.ok) throw new Error("Could not update preference");
+      setPublicOptIn(nextValue);
       showToast({
         type: "success",
         message: nextValue
@@ -140,15 +220,14 @@ export default function LeaderboardPage() {
           : "Hidden from public leaderboards",
       });
     } catch (error: any) {
-      setPublicOptIn(previous);
       showToast({
         type: "error",
         message: error?.message || "Could not update ranking visibility",
       });
+    } finally {
+      setChanging(false);
     }
   };
-
-  const rows = boards[activeTab] || [];
 
   const tabs: Array<{
     id: BoardTab;
@@ -204,7 +283,9 @@ export default function LeaderboardPage() {
               <Users className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <p className={`text-sm text-[#361B17] ${Magnetik_Bold.className}`}>
+              <p
+                className={`text-sm text-[#361B17] ${Magnetik_Bold.className}`}
+              >
                 Storytime Ambassador Programme
               </p>
               <p
@@ -218,7 +299,7 @@ export default function LeaderboardPage() {
         </Link>
 
         {/* Your Progress & Public Ranking Opt-In (signed-in users) */}
-        {isAuthenticated() && (
+        {signedIn && (
           <div className="rounded-2xl border border-light-grey-2 bg-white p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -230,14 +311,15 @@ export default function LeaderboardPage() {
                 <p
                   className={`text-[11px] text-primary-shade-4 ${Magnetik_Regular.className}`}
                 >
-                  Opt in to share your rank publicly, or turn off to track privately
+                  Opt in to share your rank publicly, or turn off to track
+                  privately
                 </p>
               </div>
               <Switch
                 size="sm"
                 color="warning"
                 aria-label="Appear on public leaderboards"
-                isDisabled={!prefsLoaded}
+                isDisabled={!prefsLoaded || changing}
                 isSelected={publicOptIn}
                 onValueChange={handleToggleOptIn}
               />
@@ -340,86 +422,12 @@ export default function LeaderboardPage() {
           })}
         </div>
 
-        {/* List */}
-        <div className="rounded-2xl border border-light-grey-2 bg-white divide-y divide-light-grey-2/70 overflow-hidden">
-          {isLoading ? (
-            Array.from({ length: 6 }).map((_, idx) => (
-              <div key={idx} className="flex items-center gap-3 p-4">
-                <Skeleton className="w-8 h-8 rounded-full" />
-                <div className="flex-1 space-y-1.5">
-                  <Skeleton className="h-4 w-36 rounded" />
-                  <Skeleton className="h-3 w-20 rounded" />
-                </div>
-              </div>
-            ))
-          ) : rows.length === 0 ? (
-            <div className="p-10 text-center space-y-1">
-              <p
-                className={`text-sm text-primary-colour ${Magnetik_Medium.className}`}
-              >
-                No qualifying entries for this period yet
-              </p>
-              <p
-                className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
-              >
-                Start reading or publishing to claim the top spot.
-              </p>
-            </div>
-          ) : (
-            rows.map((item: any, idx: number) => {
-              const user = item.user || item;
-              const name =
-                user?.penName?.trim() ||
-                `${user?.firstName || ""} ${user?.lastName || ""}`.trim() ||
-                "Storytime Reader";
-              const avatar = user?.avatar || undefined;
-              const totalSeconds = Number(
-                item.totalReadingTime ?? item.totalReadingTimeSeconds ?? 0,
-              );
-              const metric =
-                activeTab === "readers"
-                  ? `${Number(item.storiesRead || 0).toLocaleString()} ${Number(item.storiesRead) === 1 ? "story" : "stories"} read`
-                  : activeTab === "authors"
-                    ? `${Number(item.storiesWritten || 0).toLocaleString()} ${Number(item.storiesWritten) === 1 ? "story" : "stories"} published`
-                    : `${Math.max(1, Math.round(totalSeconds / 60)).toLocaleString()} mins read`;
-
-              return (
-                <div
-                  key={user?.id || idx}
-                  className="flex items-center gap-3 px-4 py-3.5"
-                >
-                  <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs shrink-0 ${Magnetik_Bold.className} ${
-                      idx === 0
-                        ? "bg-amber-100 text-amber-700"
-                        : idx === 1
-                          ? "bg-slate-100 text-slate-700"
-                          : idx === 2
-                            ? "bg-orange-100 text-orange-700"
-                            : "bg-black/5 text-primary-shade-4"
-                    }`}
-                  >
-                    {idx + 1}
-                  </span>
-                  <Avatar src={avatar} name={name} size="sm" />
-                  <div className="flex-1 min-w-0">
-                    <p
-                      className={`text-sm text-primary-colour truncate ${Magnetik_Medium.className}`}
-                    >
-                      {name}
-                    </p>
-                    <p
-                      className={`text-xs text-primary-shade-4 ${Magnetik_Regular.className}`}
-                    >
-                      {metric}
-                    </p>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-
+        <Standings
+          key={[activeTab, period, viewerId, signedIn, publicOptIn].join("-")}
+          board={activeTab}
+          period={period}
+          viewer={signedIn && publicOptIn}
+        />
         {/* How Rankings Work (Checklist A.8) */}
         <div className="rounded-2xl border border-light-grey-2 bg-white/80 p-4 flex items-start gap-2.5">
           <Info className="w-4 h-4 text-complimentary-colour shrink-0 mt-0.5" />
@@ -428,9 +436,13 @@ export default function LeaderboardPage() {
               How rankings are calculated
             </p>
             <p className={Magnetik_Regular.className}>
-              <strong>Top Readers</strong> counts distinct stories with verified reading engagement (30s+ active reading &amp; 25%+ progress, or full completion on short pieces).{" "}
-              <strong>Top Authors</strong> counts published non-draft stories.{" "}
-              <strong>Reading Time</strong> sums active foreground reading time (minimum 1 minute). Only members who opt into public rankings appear above.
+              <strong>Top Readers</strong> counts distinct stories with verified
+              reading engagement (30s+ active reading &amp; 25%+ progress, or
+              full completion on short pieces). <strong>Top Authors</strong>{" "}
+              counts public, non-anonymous releases.{" "}
+              <strong>Reading Time</strong> sums active foreground reading time
+              (minimum 1 minute). Only members who opt into public rankings
+              appear above.
             </p>
           </div>
         </div>

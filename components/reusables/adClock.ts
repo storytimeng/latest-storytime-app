@@ -1,7 +1,7 @@
 // Rotation accumulates visible time. A view requires one uninterrupted second.
 export function observeAd(
   el: HTMLElement,
-  seconds: number,
+  seconds: number | undefined,
   endsAt: number,
   onView: () => void,
   next: () => void,
@@ -28,8 +28,16 @@ export function observeAd(
         onView();
       }, 1000);
     }
+    if (!seconds || elapsed >= seconds * 1000) return;
     started = performance.now();
-    rotation = window.setTimeout(next, seconds * 1000 - elapsed);
+    rotation = window.setTimeout(
+      () => {
+        pause();
+        elapsed = seconds * 1000;
+        next();
+      },
+      seconds * 1000 - elapsed,
+    );
   };
   const observer = new IntersectionObserver(
     (entries) => {

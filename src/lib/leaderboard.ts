@@ -18,6 +18,7 @@ export interface AmbassadorLeaderboardEntry {
 }
 
 export interface AmbassadorLeaderboardResponse {
+  ownRank: number | null;
   leaderboard: AmbassadorLeaderboardEntry[];
   scope: LeaderboardScope;
   total: number;

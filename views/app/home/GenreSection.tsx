@@ -6,20 +6,15 @@ import { useStories } from "@/src/hooks/useStories";
 
 interface GenreSectionProps {
   genre: string;
+  sponsor?: React.ReactNode;
 }
 
-const GenreSection: React.FC<GenreSectionProps> = ({ genre }) => {
-  const {
-    stories,
-    isLoading,
-    loadMore,
-    hasMore,
-    isLoadingMore,
-    total,
-  } = useStories({
-    genre,
-    limit: 10,
-  });
+const GenreSection: React.FC<GenreSectionProps> = ({ genre, sponsor }) => {
+  const { stories, isLoading, loadMore, hasMore, isLoadingMore, total } =
+    useStories({
+      genre,
+      limit: 10,
+    });
 
   const Section = useMemo(() => {
     if (!stories.length && !isLoading) return null;
@@ -44,13 +39,23 @@ const GenreSection: React.FC<GenreSectionProps> = ({ genre }) => {
       <StoryGroup
         title={`${genre} Stories (${total})`}
         stories={stories}
-        categorySlug={`${genre.toLowerCase().replace(/\s+/g, '-')}`}
+        sponsor={sponsor}
+        categorySlug={`${genre.toLowerCase().replace(/\s+/g, "-")}`}
         onLoadMore={loadMore}
         hasMore={hasMore}
         isLoadingMore={isLoadingMore}
       />
     );
-  }, [stories, isLoading, total, loadMore, hasMore, isLoadingMore, genre]);
+  }, [
+    sponsor,
+    stories,
+    isLoading,
+    total,
+    loadMore,
+    hasMore,
+    isLoadingMore,
+    genre,
+  ]);
 
   return Section;
 };

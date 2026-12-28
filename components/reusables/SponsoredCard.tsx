@@ -1,7 +1,8 @@
 "use client";
 
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { observeAd } from "./adClock";
-import { AdCreative, type Variants } from "./ad-creative";
+import { AdCreative, defaults, type Variants } from "./ad-creative";
 import { getApiBaseUrl } from "@/src/lib/apiBase";
 import { useEffect, useRef, useState } from "react";
 import { isNativeAndroid } from "@/lib/platform";
@@ -52,7 +53,7 @@ function GoogleUnit({ publisher, slot }: { publisher: string; slot: string }) {
         style={{ display: "block" }}
         data-ad-client={publisher}
         data-ad-slot={slot}
-        data-ad-format="auto"
+        data-ad-format="horizontal"
         data-full-width-responsive="true"
       />
     </aside>
@@ -64,7 +65,7 @@ type Creative = {
   description: string;
   imageUrl: string;
   url: string;
-  seconds: number;
+  seconds?: number;
   every: number;
   dailyCap: number;
 };
@@ -120,21 +121,52 @@ function record(
   }).catch(() => {});
 }
 
-function Rotation({ feed, placement }: { feed: Feed; placement: Placement }) {
+const empty: Feed = { campaigns: [], google: {} };
+function slotKind(c: Campaign, placement: Placement) {
+  const format =
+    c.creative.variants?.[placement]?.layout ?? defaults[placement];
+  return format === "card" || format === "carousel" ? format : "strip";
+}
+export function useSponsoredSlot(
+  placement: Placement,
+  carouselAvailable = false,
+  enabled = true,
+) {
+  const { canShowAds } = usePremiumFeatures();
+  const { data } = useSWR(
+    canShowAds && enabled ? "campaign-feed" : null,
+    async () => {
+      const result = await client.get({ url: "/ads/feed" });
+      if (result.error) throw Error("Ad feed unavailable");
+      const payload = result.data as Feed & { data?: Feed };
+      return payload.data ?? payload;
+    },
+    { refreshInterval: 60000, shouldRetryOnError: false },
+  );
+
+  const reduce = useReducedMotion();
+  const feed = canShowAds && enabled && data?.campaigns ? data : empty;
+  const [element, setElement] = useState<HTMLElement | null>(null);
+
   const [display, setDisplay] = useState<Display | null>();
   const visits = useRef(new Map<string, number>());
-  const element = useRef<HTMLElement>(null);
   const [finished, setFinished] = useState(false);
   const wasCustom = useRef(false);
   const counted = useRef("");
-  const current = feed.campaigns.find((c) => c.id === display?.campaignId);
+  const current = feed.campaigns.find(
+    (c) =>
+      c.id === display?.campaignId &&
+      c.placements.includes(placement) &&
+      (carouselAvailable || slotKind(c, placement) !== "carousel"),
+  );
   const google = feed.google[placement];
 
   useEffect(() => {
-    if (finished || (display === null && google)) return;
+    if (feed === empty || finished || (display === null && google)) return;
     const candidates = feed.campaigns.filter((c) => {
       if (
         !c.placements.includes(placement) ||
+        (!carouselAvailable && slotKind(c, placement) === "carousel") ||
         Date.parse(c.endsAt) <= Date.now()
       )
         return false;
@@ -162,14 +194,16 @@ function Rotation({ feed, placement }: { feed: Feed; placement: Placement }) {
       setDisplay({ id: crypto.randomUUID(), campaignId: selected.id });
     } else if (wasCustom.current) setFinished(true);
     else setDisplay(null);
-  }, [current, feed, placement, finished, display, google]);
+  }, [current, feed, placement, finished, display, google, carouselAvailable]);
 
   useEffect(() => {
-    const el = element.current;
+    const el = element;
     if (!el || !current || !display || finished) return;
     const next = () => {
-      const candidates = feed.campaigns.filter((c) =>
-        c.placements.includes(placement),
+      const candidates = feed.campaigns.filter(
+        (c) =>
+          c.placements.includes(placement) &&
+          slotKind(c, placement) === slotKind(current, placement),
       );
       const index = candidates.indexOf(current);
       const choice = [
@@ -185,7 +219,12 @@ function Rotation({ feed, placement }: { feed: Feed; placement: Placement }) {
       });
       if (choice)
         setDisplay({ id: crypto.randomUUID(), campaignId: choice.id });
-      else setFinished(true);
+      else if (
+        Date.parse(current.endsAt) <= Date.now() ||
+        (counted.current !== display.id &&
+          historyFor(current.id).views >= current.creative.dailyCap)
+      )
+        setFinished(true);
     };
     return observeAd(
       el,
@@ -204,7 +243,7 @@ function Rotation({ feed, placement }: { feed: Feed; placement: Placement }) {
       },
       next,
     );
-  }, [display, current, feed, placement, finished]);
+  }, [display, current, feed, placement, finished, element]);
 
   if (finished) return null;
   if (
@@ -214,49 +253,71 @@ function Rotation({ feed, placement }: { feed: Feed; placement: Placement }) {
     /^ca-pub-\d{16}$/.test(google.publisherId) &&
     /^\d{10}$/.test(google.slotId)
   ) {
-    return (
-      <GoogleUnit
-        key={google.publisherId + google.slotId}
-        publisher={google.publisherId}
-        slot={google.slotId}
-      />
-    );
+    return {
+      kind: "strip",
+      content: (
+        <GoogleUnit
+          key={google.publisherId + google.slotId}
+          publisher={google.publisherId}
+          slot={google.slotId}
+        />
+      ),
+    };
   }
   if (!display || !current) return null;
   const ad = current.creative;
   if (!ad.url.startsWith("https://")) return null;
-  return (
-    <aside
-      ref={element}
-      key={display.id}
-      aria-label="Advertisement"
-      className="my-4"
-    >
-      <a
-        href={ad.url}
-        onClick={() => record(display, placement, "click")}
-        target="_blank"
-        rel="sponsored noopener noreferrer"
-        className="block"
+  const kind = slotKind(current, placement);
+  return {
+    kind,
+    content: (
+      <motion.aside
+        ref={setElement}
+        key={kind}
+        aria-label="Advertisement"
+        className={
+          kind === "card"
+            ? "shrink-0 w-[160px] md:w-[200px] lg:w-[220px] self-stretch relative overflow-hidden"
+            : kind === "carousel"
+              ? "h-full w-full"
+              : "overflow-hidden"
+        }
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={
+          kind === "strip"
+            ? { opacity: 0, height: 0, marginBlock: 0 }
+            : kind === "card"
+              ? { opacity: 0, width: 0, marginRight: -16 }
+              : { opacity: 0 }
+        }
+        transition={{ duration: reduce ? 0 : 0.25 }}
       >
-        <AdCreative ad={ad} placement={placement} />
-      </a>
-    </aside>
-  );
+        <motion.a
+          key={display.id}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduce ? 0 : 0.25 }}
+          href={ad.url}
+          onClick={() => record(display, placement, "click")}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          className={
+            kind === "card"
+              ? "absolute inset-0 block"
+              : kind === "carousel"
+                ? "block h-full"
+                : "block"
+          }
+        >
+          <AdCreative ad={ad} placement={placement} />
+        </motion.a>
+      </motion.aside>
+    ),
+  };
 }
+
 export function SponsoredCard({ placement }: { placement: Placement }) {
-  const { canShowAds } = usePremiumFeatures();
-  const { data } = useSWR(
-    canShowAds ? "campaign-feed" : null,
-    async () => {
-      const result = await client.get({ url: "/ads/feed" });
-      if (result.error) throw Error("Ad feed unavailable");
-      const payload = result.data as Feed & { data?: Feed };
-      return payload.data ?? payload;
-    },
-    { refreshInterval: 60000, shouldRetryOnError: false },
-  );
-  return canShowAds && data?.campaigns ? (
-    <Rotation feed={data} placement={placement} />
-  ) : null;
+  const slot = useSponsoredSlot(placement);
+  return <AnimatePresence>{slot?.content}</AnimatePresence>;
 }

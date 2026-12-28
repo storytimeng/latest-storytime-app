@@ -1,34 +1,11 @@
 "use client";
+import { useAuthGate } from "@/src/hooks/useAuthGate";
 
-import { useEffect } from "react";
-import { usePathname } from "next/navigation";
-import {
-  hydrateAuthFromCookies,
-  prepareAuthSession,
-} from "@/src/lib/authSession";
-
-/**
- * Silently restores auth session from cookies on navigation.
- * Does not show the login modal - that is handled by story views when needed.
- */
-export const AuthGuard = () => {
-  const pathname = usePathname();
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const restoreSession = async () => {
-      hydrateAuthFromCookies();
-      await prepareAuthSession();
-      if (cancelled) return;
-    };
-
-    void restoreSession();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [pathname]);
-
-  return null;
-};
+export function AuthGuard({ children }: { children: React.ReactNode }) {
+  const allowed = useAuthGate();
+  return allowed ? (
+    children
+  ) : (
+    <div className="min-h-screen bg-accent-shade-1" aria-busy="true" />
+  );
+}

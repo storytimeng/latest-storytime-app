@@ -150,7 +150,7 @@ const ProfileView = () => {
     },
     { id: "reading", label: "Reading time", icon: "⏰", type: "modal" },
     { id: "writing", label: "Writing time", icon: "✍️", type: "modal" },
-    { id: "leaderboard", label: "Leaderboard", icon: "🏅", type: "modal" },
+    { id: "leaderboard", label: "Leaderboard", icon: "🏅", type: "page", path:"/community" },
     ambassadorOption,
     {
       id: "history",

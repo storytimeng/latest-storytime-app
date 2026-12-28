@@ -27,6 +27,19 @@ test("viewability, visibility changes, visible rotation time and expiry", (t) =>
       () => views++,
       () => rotations++,
     );
+  const staticAd = observeAd(
+    {},
+    undefined,
+    Date.now() + 120000,
+    () => views++,
+    () => rotations++,
+  );
+  report(1);
+  tick(60000);
+  assert.equal(rotations, 0);
+  assert.equal(views, 1);
+  staticAd();
+  views = 0;
   const stop = watch(60000);
   report(0.49);
   tick(5000);

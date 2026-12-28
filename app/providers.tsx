@@ -141,7 +141,6 @@ export function Providers({ children, themeProps }: ProvidersProps) {
       <HeroUIProvider navigate={router.push}>
         <NextThemesProvider {...themeProps}>
           <ToastProvider placement="top-center" />
-          <AuthGuard />
           <AuthModal />
           <SWRConfig
             value={{
@@ -193,7 +192,7 @@ export function Providers({ children, themeProps }: ProvidersProps) {
               keepPreviousData: true,
             }}
           >
-            {children}
+            <AuthGuard>{children}</AuthGuard>
           </SWRConfig>
         </NextThemesProvider>
       </HeroUIProvider>

@@ -3,6 +3,7 @@ import { ScrollShadow } from "@heroui/scroll-shadow";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { AnimatePresence } from "framer-motion";
 import { Magnetik_Bold } from "@/lib/font";
 import { cn } from "@/lib/utils";
 import StoryCard, { type StoryCardData } from "./storyCard";
@@ -11,6 +12,7 @@ import { Link } from "@/components/AppLink";
 import { rewriteForCapacitor } from "@/lib/linkRewrite";
 
 interface StoryGroupProps {
+  sponsor?: React.ReactNode;
   title?: string;
   stories: StoryCardData[];
   showSeeAll?: boolean;
@@ -30,6 +32,7 @@ const StoryGroup = React.memo(
   ({
     title,
     stories,
+    sponsor,
     showSeeAll = true,
     categorySlug,
     className,
@@ -97,36 +100,47 @@ const StoryGroup = React.memo(
         )}
 
         {layout === "horizontal" ? (
-          <ScrollShadow
-            ref={scrollRef}
-            orientation="horizontal"
-            size={20}
-            hideScrollBar={false}
-            isEnabled={true}
-            visibility="auto"
-            className={cn("w-full scrollbar-hide", scrollClassName)}
-          >
-            <div
-              data-cover-row
-              className={cn("flex gap-4", containerClassName)}
+          <div className="relative" aria-busy={isLoadingMore}>
+            <ScrollShadow
+              ref={scrollRef}
+              orientation="horizontal"
+              size={20}
+              hideScrollBar={false}
+              isEnabled={true}
+              visibility="auto"
+              className={cn("w-full scrollbar-hide", scrollClassName)}
             >
-              {stories.map((story, index) => (
-                <StoryCard
-                  eagerCover={index < until}
-                  key={story.id}
-                  story={story}
-                  className={cardClassName}
-                  onClick={handleStoryCardClick}
-                />
-              ))}
-              {/* Loading indicator */}
-              {isLoadingMore && (
-                <div className="flex items-center justify-center min-w-[160px] h-[240px]">
-                  <div className="w-8 h-8 border-4 border-complimentary-colour border-t-transparent rounded-full animate-spin" />
-                </div>
-              )}
-            </div>
-          </ScrollShadow>
+              <div
+                data-cover-row
+                className={cn("flex gap-4", containerClassName)}
+              >
+                {stories.map((story, index) => (
+                  <React.Fragment key={story.id}>
+                    {index === Math.min(3, stories.length - 1) &&
+                      stories.length > 1 && (
+                        <AnimatePresence>{sponsor}</AnimatePresence>
+                      )}
+                    <StoryCard
+                      eagerCover={index < until}
+                      story={story}
+                      className={cardClassName}
+                      onClick={handleStoryCardClick}
+                    />
+                  </React.Fragment>
+                ))}
+                {stories.length === 1 && (
+                  <AnimatePresence>{sponsor}</AnimatePresence>
+                )}
+              </div>
+            </ScrollShadow>
+            {isLoadingMore && (
+              <span
+                role="status"
+                aria-label="Loading more stories"
+                className="pointer-events-none absolute top-10 right-2 size-5 rounded-full border-2 border-complimentary-colour border-t-transparent motion-safe:animate-spin"
+              />
+            )}
+          </div>
         ) : (
           <div
             className={cn(

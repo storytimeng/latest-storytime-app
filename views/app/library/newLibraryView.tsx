@@ -26,7 +26,6 @@ import { formatBytes } from "@/lib/offline/db";
 import { usersControllerGetAllReadingProgress } from "@/src/client/sdk.gen";
 import { useSearchParams } from "next/navigation";
 import { useOnlineStatus } from "@/src/hooks/useOnlineStatus";
-import { useAuthGate } from "@/src/hooks/useAuthGate";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { ensureValidToken } from "@/src/lib/tokenManager";
 import { getApiBaseUrl } from "@/src/lib/apiBase";
@@ -48,7 +47,6 @@ function resolveTabParam(tabParam: string | null): LibraryTab {
 }
 
 const NewLibraryView = () => {
-  useAuthGate(true);
   const isOnline = useOnlineStatus();
   const { isPremium } = usePremiumFeatures();
   const { stats } = useApiUserStats();

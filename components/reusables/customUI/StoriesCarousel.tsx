@@ -1,6 +1,11 @@
 "use client";
 
-import { motion, useMotionValue, useTransform, animate } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  AnimatePresence,
+  animate,
+} from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/components/AppLink";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -9,6 +14,7 @@ import { StoryResponseDto } from "@/src/client/types.gen";
 import { StoryCoverImage } from "./StoryCoverImage";
 
 interface StoriesCarouselProps {
+  sponsor?: React.ReactNode;
   stories: (StoryResponseDto & { anonymous?: boolean })[];
   autoPlay?: boolean;
   autoPlayInterval?: number;
@@ -18,6 +24,7 @@ interface StoriesCarouselProps {
 
 export function StoriesCarousel({
   stories,
+  sponsor,
   autoPlay = false,
   autoPlayInterval = 5000,
   showControls = true,
@@ -27,50 +34,52 @@ export function StoriesCarousel({
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
+  const slides = [...stories, ...(sponsor ? [null] : [])];
+  const count = slides.length;
+  const activeIndex = Math.min(currentIndex, Math.max(0, count - 1));
 
   // Auto-play functionality
   useEffect(() => {
-    if (!autoPlay || isDragging || stories.length <= 1) return;
+    if (!autoPlay || isDragging || count <= 1) return;
 
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % stories.length);
+      setCurrentIndex((prev) => (prev + 1) % count);
     }, autoPlayInterval);
 
     return () => clearInterval(interval);
-  }, [autoPlay, autoPlayInterval, isDragging, stories.length]);
+  }, [autoPlay, autoPlayInterval, isDragging, count]);
 
   // Animate to current index
   useEffect(() => {
     if (!containerRef.current) return;
     const width = containerRef.current.offsetWidth;
-    animate(x, -currentIndex * width, {
+    const animation = animate(x, -activeIndex * width, {
       type: "spring",
       stiffness: 300,
       damping: 30,
     });
-  }, [currentIndex, x]);
+    return () => animation.stop();
+  }, [activeIndex, x]);
 
   const goToSlide = (index: number) => {
     setCurrentIndex(index);
   };
 
   const goToPrevious = () => {
-    setCurrentIndex((prev) => (prev === 0 ? stories.length - 1 : prev - 1));
+    setCurrentIndex((prev) => (prev === 0 ? count - 1 : prev - 1));
   };
 
   const goToNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % stories.length);
+    setCurrentIndex((prev) => (prev + 1) % count);
   };
 
-  if (stories.length === 0) {
+  if (count === 0) {
     return (
       <div className="relative h-52 md:h-80 rounded-xl bg-accent-colour flex items-center justify-center">
         <p className="text-grey-2">No stories available</p>
       </div>
     );
   }
-
-  const activeIndex = currentIndex % stories.length;
 
   return (
     <div className="relative w-full">
@@ -84,8 +93,7 @@ export function StoriesCarousel({
           style={{ x }}
           drag="x"
           dragConstraints={{
-            left:
-              -(stories.length - 1) * (containerRef.current?.offsetWidth || 0),
+            left: -(count - 1) * (containerRef.current?.offsetWidth || 0),
             right: 0,
           }}
           dragElastic={0.1}
@@ -95,78 +103,88 @@ export function StoriesCarousel({
             const width = containerRef.current?.offsetWidth || 0;
             const offset = x.get();
             const newIndex = Math.round(-offset / width);
-            setCurrentIndex(
-              Math.max(0, Math.min(newIndex, stories.length - 1)),
-            );
+            setCurrentIndex(Math.max(0, Math.min(newIndex, count - 1)));
           }}
         >
-          {stories.map((story, index) => {
-            // Safe access to author name
-            const authorName = story.anonymous
-              ? "Anonymous"
-              : (story.author as any)?.penName ||
-                story.author?.name ||
-                "Anonymous";
+          <AnimatePresence initial={false}>
+            {slides.map((story, index) => {
+              if (!story)
+                return (
+                  <motion.div
+                    key="sponsor"
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="relative h-52 md:h-80 rounded-xl flex-shrink-0 w-full"
+                  >
+                    {sponsor}
+                  </motion.div>
+                );
+              // Safe access to author name
+              const authorName = story.anonymous
+                ? "Anonymous"
+                : (story.author as any)?.penName ||
+                  story.author?.name ||
+                  "Anonymous";
 
-            return (
-              <motion.div
-                key={story.id}
-                className="relative h-52 md:h-80 rounded-xl flex-shrink-0 w-full"
-              >
-                <Link
-                  href={`/story/${story.id}`}
-                  className="block w-full h-full"
+              return (
+                <motion.div
+                  key={story.id}
+                  className="relative h-52 md:h-80 rounded-xl flex-shrink-0 w-full"
                 >
-                  <StoryCoverImage
-                    src={story.imageUrl}
-                    alt={story.title}
-                    fill
-                    className="object-cover rounded-xl"
-                    loading={
-                      (index - activeIndex + stories.length) % stories.length <=
-                      2
-                        ? "eager"
-                        : "lazy"
-                    }
-                    fetchPriority={index === activeIndex ? "high" : "auto"}
-                    sizes="(max-width: 768px) 100vw, 1200px"
-                  />
+                  <Link
+                    href={`/story/${story.id}`}
+                    className="block w-full h-full"
+                  >
+                    <StoryCoverImage
+                      src={story.imageUrl}
+                      alt={story.title}
+                      fill
+                      className="object-cover rounded-xl"
+                      loading={
+                        (index - activeIndex + count) % count <= 2
+                          ? "eager"
+                          : "lazy"
+                      }
+                      fetchPriority={index === activeIndex ? "high" : "auto"}
+                      sizes="(max-width: 768px) 100vw, 1200px"
+                    />
 
-                  {/* Genre Badge */}
-                  {story.genres && story.genres.length > 0 && (
-                    <div className="absolute top-2 right-2 z-10">
-                      <div className="bg-[#FFEBD0] body-text-smallest-medium-auto px-3 py-[3px] rounded-md text-[#361B17] shadow-sm">
-                        {story.genres[0]}
+                    {/* Genre Badge */}
+                    {story.genres && story.genres.length > 0 && (
+                      <div className="absolute top-2 right-2 z-10">
+                        <div className="bg-[#FFEBD0] body-text-smallest-medium-auto px-3 py-[3px] rounded-md text-[#361B17] shadow-sm">
+                          {story.genres[0]}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* Story Info Overlay */}
-                  <div className="absolute inset-x-0 bottom-0 z-[2] pt-16 pb-4 px-4 text-center bg-gradient-to-t from-black/90 via-black/60 to-transparent">
-                    <h3 className="text-white text-lg font-bold mb-1 line-clamp-1">
-                      {story.title}
-                    </h3>
-                    {/* description is not in StoryResponseDto but might be in API response. Casting to any to be safe or omitting if not needed */}
-                    {(story as any).description && (
-                      <p className="text-white/90 text-[10px] leading-relaxed line-clamp-2 mb-1">
-                        {(story as any).description}
-                      </p>
-                    )}
-                    {story.author && (
-                      <span className="text-[10px] font-bold text-complimentary-colour">
-                        by {authorName}
-                      </span>
-                    )}
-                  </div>
-                </Link>
-              </motion.div>
-            );
-          })}
+                    {/* Story Info Overlay */}
+                    <div className="absolute inset-x-0 bottom-0 z-[2] pt-16 pb-4 px-4 text-center bg-gradient-to-t from-black/90 via-black/60 to-transparent">
+                      <h3 className="text-white text-lg font-bold mb-1 line-clamp-1">
+                        {story.title}
+                      </h3>
+                      {/* description is not in StoryResponseDto but might be in API response. Casting to any to be safe or omitting if not needed */}
+                      {(story as any).description && (
+                        <p className="text-white/90 text-[10px] leading-relaxed line-clamp-2 mb-1">
+                          {(story as any).description}
+                        </p>
+                      )}
+                      {story.author && (
+                        <span className="text-[10px] font-bold text-complimentary-colour">
+                          by {authorName}
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
         </motion.div>
       </div>
 
       {/* Navigation Controls */}
-      {showControls && stories.length > 1 && (
+      {showControls && count > 1 && (
         <>
           <button
             onClick={goToPrevious}
@@ -186,18 +204,20 @@ export function StoriesCarousel({
       )}
 
       {/* Pagination Dots */}
-      {showDots && stories.length > 1 && (
+      {showDots && count > 1 && (
         <div className="flex justify-center gap-2 mt-3">
-          {stories.map((_, index) => (
+          {slides.map((_, index) => (
             <button
               key={index}
               onClick={() => goToSlide(index)}
               className={`h-2 rounded-full transition-all ${
-                index === currentIndex
+                index === activeIndex
                   ? "w-6 bg-primary-colour"
                   : "w-2 bg-grey-2"
               }`}
-              aria-label={`Go to slide ${index + 1}`}
+              aria-label={
+                slides[index] ? `Go to slide ${index + 1}` : "Sponsored slide"
+              }
             />
           ))}
         </div>
