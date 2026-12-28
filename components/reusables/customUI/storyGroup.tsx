@@ -5,16 +5,14 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { Magnetik_Bold } from "@/lib/font";
 import { cn } from "@/lib/utils";
-import StoryCard from "./storyCard";
+import StoryCard, { type StoryCardData } from "./storyCard";
 import { useCoverLookahead } from "@/src/hooks/useCoverLookahead";
 import { Link } from "@/components/AppLink";
 import { rewriteForCapacitor } from "@/lib/linkRewrite";
 
-import { StoryResponseDto } from "@/src/client/types.gen";
-
 interface StoryGroupProps {
   title?: string;
-  stories: StoryResponseDto[];
+  stories: StoryCardData[];
   showSeeAll?: boolean;
   categorySlug?: string;
   className?: string;

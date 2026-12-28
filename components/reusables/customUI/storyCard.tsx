@@ -12,15 +12,16 @@ import { StoryCoverImage } from "./StoryCoverImage";
 import { StoryStatusIcon } from "./StoryStatusIcon";
 
 // Extend AuthorDto to include fields that may be in the API response
-interface ExtendedAuthor extends AuthorDto {
+interface ExtendedAuthor extends Partial<AuthorDto> {
   firstName?: string;
   lastName?: string;
   penName?: string;
 }
 
-// Extend the generated type to match the actual API response
-interface ExtendedStory extends Omit<StoryResponseDto, "viewCount"> {
-  author: ExtendedAuthor;
+// Public feeds return card metadata without story content or private account fields.
+export interface StoryCardData extends Pick<StoryResponseDto, "id" | "title" | "genres" | "imageUrl" | "likeCount" | "commentCount"> {
+  author?: ExtendedAuthor | null;
+  createdAt?: string;
   anonymous?: boolean;
   onlyOnStorytime?: boolean;
   storyStatus?: string;
@@ -35,7 +36,7 @@ interface ExtendedStory extends Omit<StoryResponseDto, "viewCount"> {
 
 interface StoryCardProps {
   eagerCover?: boolean;
-  story: ExtendedStory;
+  story: StoryCardData;
   className?: string;
   mode?: "default" | "pen";
   hideStats?: boolean;

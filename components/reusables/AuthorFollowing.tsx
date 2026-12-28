@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
-import { useCoverLookahead } from "@/src/hooks/useCoverLookahead";
+import StoryGroup from "./customUI/storyGroup";
+import type { StoryCardData } from "./customUI/storyCard";
 import Image from "next/image";
 import {
   BookOpen,
@@ -131,7 +132,7 @@ type Book = {
   rating?: number;
   storyStatus: string;
 };
-function useBooks(path: string | null) {
+function useBooks<T = Book>(path: string | null) {
   const id = useUserStore((s) => s.user?.id);
   const signedIn = useAuthStore((s) => s.isAuthenticated());
   return useSWR(
@@ -139,14 +140,14 @@ function useBooks(path: string | null) {
     async () => {
       const res = await client.get({ url: "/users/following/" + path });
       if (res.error) throw Error();
-      type Payload = { books: Book[]; hasMore?: boolean };
+      type Payload = { books: T[]; hasMore?: boolean };
       const body = res.data as Payload & { data?: Payload };
       return body.data ?? body;
     },
     { revalidateOnMount: true },
   );
 }
-function Cover({ book, eager }: { book: Book; eager?: boolean }) {
+function Cover({ book }: { book: Book }) {
   const [failed, setFailed] = useState(false);
   return (
     <Link
@@ -156,7 +157,6 @@ function Cover({ book, eager }: { book: Book; eager?: boolean }) {
       <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-accent-shade-2 flex items-center justify-center">
         {book.imageUrl && !failed ? (
           <Image
-            loading={eager ? "eager" : "lazy"}
             fill
             sizes="160px"
             src={book.imageUrl}
@@ -185,25 +185,17 @@ function Cover({ book, eager }: { book: Book; eager?: boolean }) {
   );
 }
 export function Recommendations({ freeOnly }: { freeOnly: boolean }) {
-  const { data } = useBooks("recommendations?free=" + freeOnly);
-  const { ref, until } = useCoverLookahead(data?.books.length ?? 0);
+  const { data } = useBooks<StoryCardData>("recommendations?free=" + freeOnly);
   if (!data?.books.length) return null;
   return (
-    <section className="py-2 text-primary-colour">
-      <h2 className="text-xl font-bold">Recommended for you</h2>
-      <p className="text-sm opacity-70 mt-1">
-        Unread picks from writers you follow and highly rated stories
-      </p>
-      <div ref={ref} className="flex gap-4 overflow-x-auto snap-x py-4">
-        {data.books.map((book, index) => (
-          <div key={book.id} className="w-32 md:w-40 shrink-0 snap-start">
-            <Cover book={book} eager={index < until} />
-          </div>
-        ))}
-      </div>
-    </section>
+    <StoryGroup
+      title="Recommended for you"
+      stories={data.books}
+      showSeeAll={false}
+    />
   );
 }
+
 export function FollowingPage() {
   const { data: authors, error, mutate } = useFollowing();
   const [tab, setTab] = useState("Stories");
