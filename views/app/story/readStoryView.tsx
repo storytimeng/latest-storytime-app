@@ -1338,7 +1338,7 @@ export const ReadStoryView = ({ storyId }: ReadStoryViewProps) => {
 
             {isOnline && (
               <div className={`px-4 md:px-12 lg:px-24 xl:px-32 pb-6 ${readerSettings.theme === "night" ? "dark" : ""} [&_.bg-accent-shade-2]:bg-current/5 [&_.text-primary-colour]:text-inherit [&_.text-primary-shade-1]:text-inherit [&_.text-primary-shade-3]:text-inherit [&_.text-foreground]:text-inherit [&_.border-primary-shade-1]:border-current/20`}>
-                <SponsoredCard placement="reader" />
+                <SponsoredCard key={selectedChapterId ?? storyId} placement="reader" />
                 {user?.id && storyId && (
                   <ReaderFeedback key={storyId + currentIndex} storyId={storyId} userId={user.id}
                     onComment={() => commentsSectionRef.current?.querySelector("textarea")?.focus()} />

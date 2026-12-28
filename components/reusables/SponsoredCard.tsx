@@ -1,13 +1,15 @@
 "use client";
 
+import { observeAd } from "./adClock";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { getApiBaseUrl } from "@/src/lib/apiBase";
+import { useEffect, useRef, useState } from "react";
 import { isNativeAndroid } from "@/lib/platform";
 import useSWR from "swr";
 import { client } from "@/src/client/client.gen";
 import { usePremiumFeatures } from "@/src/hooks/usePremiumFeatures";
 
-type Placement = "home" | "notifications" | "reader";
+type Placement = "home" | "notifications" | "reader" | "library" | "story";
 function GoogleUnit({ publisher, slot }: { publisher: string; slot: string }) {
   const unit = useRef<HTMLModElement>(null);
   useEffect(() => {
@@ -56,65 +58,185 @@ function GoogleUnit({ publisher, slot }: { publisher: string; slot: string }) {
     </aside>
   );
 }
-type Ads = Partial<
-  Record<
-    Placement,
-    {
-      provider?: string;
-      publisherId?: string;
-      slotId?: string;
-      enabled: boolean;
-      imageUrl?: string;
-      title: string;
-      description: string;
-      url: string;
-    }
-  >
->;
+type Creative = {
+  title: string;
+  description: string;
+  imageUrl: string;
+  url: string;
+  seconds: number;
+  every: number;
+  dailyCap: number;
+};
+type Campaign = {
+  id: string;
+  creative: Creative;
+  placements: Placement[];
+  endsAt: string;
+};
+type Feed = {
+  campaigns: Campaign[];
+  google: Partial<Record<Placement, { publisherId: string; slotId: string }>>;
+};
+type Display = { id: string; campaignId: string };
+type History = { day: string; views: number; visits: number };
+const fallback = new Map<string, History>();
 
-export function SponsoredCard({ placement }: { placement: Placement }) {
-  const { canShowAds } = usePremiumFeatures();
-  const { data } = useSWR(
-    canShowAds ? "sponsored-placements" : null,
-    async () => {
-      const { data } = await client.get({ url: "/app-config/ads" });
-      const result = data as Ads & { data?: Ads };
-      return result?.data ?? result;
-    },
-    { shouldRetryOnError: false, refreshInterval: 300000 },
-  );
-  const ad = data?.[placement];
-  if (!canShowAds || !ad?.enabled) return null;
-  if (ad.provider === "google") {
-    const { publisherId, slotId } = ad;
+function historyFor(id: string): History {
+  let entry = fallback.get(id);
+  try {
+    entry = JSON.parse(localStorage.getItem("st-ad:" + id) ?? "null") ?? entry;
+  } catch {}
+  const day = new Date().toISOString().slice(0, 10);
+  return {
+    day,
+    views: entry?.day === day ? entry.views : 0,
+    visits: entry?.visits ?? 0,
+  };
+}
+function remember(id: string, history: History) {
+  fallback.set(id, history);
+  try {
+    localStorage.setItem("st-ad:" + id, JSON.stringify(history));
+  } catch {}
+}
+
+function record(
+  display: Display,
+  placement: Placement,
+  event: "view" | "click",
+) {
+  void fetch(getApiBaseUrl() + "/ads/events", {
+    method: "POST",
+    keepalive: true,
+    credentials: "omit",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      campaignId: display.campaignId,
+      displayId: display.id,
+      placement,
+      event,
+    }),
+  }).catch(() => {});
+}
+
+function Rotation({ feed, placement }: { feed: Feed; placement: Placement }) {
+  const [display, setDisplay] = useState<Display | null>();
+  const visits = useRef(new Map<string, number>());
+  const element = useRef<HTMLElement>(null);
+  const [finished, setFinished] = useState(false);
+  const wasCustom = useRef(false);
+  const counted = useRef("");
+  const current = feed.campaigns.find((c) => c.id === display?.campaignId);
+  const google = feed.google[placement];
+
+  useEffect(() => {
+    if (finished || (display === null && google)) return;
+    const candidates = feed.campaigns.filter((c) => {
+      if (
+        !c.placements.includes(placement) ||
+        Date.parse(c.endsAt) <= Date.now()
+      )
+        return false;
+      const h = historyFor(c.id);
+      if (!visits.current.has(c.id)) {
+        visits.current.set(c.id, h.visits++);
+        remember(c.id, h);
+      }
+      return (
+        visits.current.get(c.id)! % c.creative.every === 0 &&
+        h.views < c.creative.dailyCap
+      );
+    });
     if (
-      isNativeAndroid() ||
-      placement === "notifications" ||
-      !publisherId ||
-      !slotId ||
-      !/^ca-pub-\d{16}$/.test(publisherId) ||
-      !/^\d{10}$/.test(slotId)
+      current &&
+      current.placements.includes(placement) &&
+      Date.parse(current.endsAt) > Date.now()
     )
-      return null;
+      return;
+    const selected = candidates.sort(
+      (a, b) => historyFor(a.id).views - historyFor(b.id).views,
+    )[0];
+    if (selected) {
+      wasCustom.current = true;
+      setDisplay({ id: crypto.randomUUID(), campaignId: selected.id });
+    } else if (wasCustom.current) setFinished(true);
+    else setDisplay(null);
+  }, [current, feed, placement, finished, display, google]);
+
+  useEffect(() => {
+    const el = element.current;
+    if (!el || !current || !display || finished) return;
+    const next = () => {
+      const candidates = feed.campaigns.filter((c) =>
+        c.placements.includes(placement),
+      );
+      const index = candidates.indexOf(current);
+      const choice = [
+        ...candidates.slice(index + 1),
+        ...candidates.slice(0, index),
+      ].find((c) => {
+        const h = historyFor(c.id);
+        return (
+          Date.parse(c.endsAt) > Date.now() &&
+          h.views < c.creative.dailyCap &&
+          (visits.current.get(c.id) ?? 0) % c.creative.every === 0
+        );
+      });
+      if (choice)
+        setDisplay({ id: crypto.randomUUID(), campaignId: choice.id });
+      else setFinished(true);
+    };
+    return observeAd(
+      el,
+      current.creative.seconds,
+      Date.parse(current.endsAt),
+      () => {
+        if (counted.current === display.id) return;
+        const h = historyFor(current.id);
+        if (h.views >= current.creative.dailyCap) {
+          next();
+          return;
+        }
+        counted.current = display.id;
+        remember(current.id, { ...h, views: h.views + 1 });
+        record(display, placement, "view");
+      },
+      next,
+    );
+  }, [display, current, feed, placement, finished]);
+
+  if (finished) return null;
+  if (
+    display === null &&
+    google &&
+    !isNativeAndroid() &&
+    /^ca-pub-\d{16}$/.test(google.publisherId) &&
+    /^\d{10}$/.test(google.slotId)
+  ) {
     return (
       <GoogleUnit
-        key={publisherId + slotId}
-        publisher={publisherId}
-        slot={slotId}
+        key={google.publisherId + google.slotId}
+        publisher={google.publisherId}
+        slot={google.slotId}
       />
     );
   }
-  if (!ad.url?.startsWith("https://")) return null;
+  if (!display || !current) return null;
+  const ad = current.creative;
+  if (!ad.url.startsWith("https://")) return null;
   return (
     <aside
+      ref={element}
+      key={display.id}
       aria-label="Advertisement"
       className="my-4 rounded-2xl border border-current/20 bg-current/5"
     >
       <a
-        className="block p-4 break-words"
         href={ad.url}
+        onClick={() => record(display, placement, "click")}
         target="_blank"
         rel="sponsored noopener noreferrer"
+        className="block p-4 break-words"
       >
         <span className="block text-xs uppercase tracking-widest opacity-80">
           Sponsored
@@ -138,4 +260,20 @@ export function SponsoredCard({ placement }: { placement: Placement }) {
       </a>
     </aside>
   );
+}
+export function SponsoredCard({ placement }: { placement: Placement }) {
+  const { canShowAds } = usePremiumFeatures();
+  const { data } = useSWR(
+    canShowAds ? "campaign-feed" : null,
+    async () => {
+      const result = await client.get({ url: "/ads/feed" });
+      if (result.error) throw Error("Ad feed unavailable");
+      const payload = result.data as Feed & { data?: Feed };
+      return payload.data ?? payload;
+    },
+    { refreshInterval: 60000, shouldRetryOnError: false },
+  );
+  return canShowAds && data?.campaigns ? (
+    <Rotation feed={data} placement={placement} />
+  ) : null;
 }

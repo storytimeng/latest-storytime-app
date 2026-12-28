@@ -32,6 +32,7 @@ import { ensureValidToken } from "@/src/lib/tokenManager";
 import { getApiBaseUrl } from "@/src/lib/apiBase";
 import { StoryGridSkeleton } from "@/components/skeletons/AppSkeletons";
 import { Skeleton } from "@heroui/skeleton";
+import { SponsoredCard } from "@/components/reusables/SponsoredCard";
 import { FollowedAuthors } from "@/components/reusables/AuthorFollowing";
 import { WorkspaceReminderBar } from "@/components/reusables/WorkspaceReminderBar";
 
@@ -386,6 +387,7 @@ const NewLibraryView = () => {
         </div>
       )}
 
+      {isOnline && <div className="px-4 md:px-6 lg:px-8"><SponsoredCard placement="library" /></div>}
       {/* Reading Activity Summary (Checklist A.8) */}
       {isOnline && stats && (
         <div className="px-4 md:px-6 lg:px-8 pb-3">

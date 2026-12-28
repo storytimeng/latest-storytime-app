@@ -57,6 +57,7 @@ import { useOfflineStories } from "@/src/hooks/useOfflineStories";
 import { showToast } from "@/lib/showNotification";
 import { useUserStore } from "@/src/stores/useUserStore";
 import { useAuthStore } from "@/src/stores/useAuthStore";
+import { SponsoredCard } from "@/components/reusables/SponsoredCard";
 import { FollowButton } from "@/components/reusables/AuthorFollowing";
 import { useAuthModalStore } from "@/src/stores/useAuthModalStore";
 import { CollaboratorsModal } from "@/components/reusables/modals/CollaboratorsModal";
@@ -1585,6 +1586,7 @@ const SingleStory = ({ storyId }: SingleStoryProps) => {
         </div>}
       </div>
 
+      {!usingOfflineFallback && <div className="px-4"><SponsoredCard key={storyId} placement="story" /></div>}
       <div className="top-0 z-30 sticky backdrop-blur-xl px-4 border-white/5 border-b bg-accent-shade-1/95">
         <div className="flex items-center gap-8 overflow-x-auto no-scrollbar">
           {!isSingleStory && (
